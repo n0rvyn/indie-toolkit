@@ -92,11 +92,12 @@ curl -s "https://itunes.apple.com/lookup?id=<trackId>&country=<cc>"   # 上架�
 
 ### Step 6: 产出文案
 
-字段上限：名称 30 · 副标题 30 · 关键词 100 · 推广文本 170 · 描述 4000。**每一条都用脚本数字符数写进文档**，别靠目测 —— 中英混排目测必错。
+名称 30 字符，副标题 30 字符，推广文本 170 字符，描述 4000 字符。关键词 100 UTF-8 字节，逗号也计入。用脚本核对每个字段并记录数值及单位。[Apple 版本字段规格](https://developer.apple.com/help/app-store-connect/reference/app-information/platform-version-information/)
 
 ```bash
 python3 scripts/aso.py check name "佳同步 - 国区国际版活动记录互传"
 python3 scripts/aso.py check subtitle "候选A" "候选B" "候选C"    # 可一次传多个
+python3 scripts/aso.py check keywords "活动同步,运动记录"
 ```
 
 超限时退出码为 1，可直接串进脚本。
@@ -135,7 +136,7 @@ python3 scripts/aso.py check subtitle "候选A" "候选B" "候选C"    # 可一�
 写两个文件：
 
 - 分析文档 —— 全部实拉数据、采集方法、局限说明、复现方式
-- 文案文档 —— 线上现状（已核实）与建议提交分两块，每项带字符数与依据
+- 文案文档 —— 线上现状（已核实）与建议提交分两块，每项带长度、单位与依据
 
 **必须写进文案文档的复检方法**：改动上线后重跑脚本，对同一批词取名次，与分析文档的排名矩阵逐行对比。没有复检方法的 ASO 报告无法证伪。
 
@@ -152,6 +153,6 @@ python3 scripts/aso.py check subtitle "候选A" "候选B" "候选C"    # 可一�
 - 线上现状已从 Apple 接口核实，与项目文档的差异已列出
 - 涉及第三方商标时，逐字段结论已给出，且引用了官方条款原文 + 在架实证 + 用户的被拒历史
 - 排名矩阵、补全词、竞品档案都有实拉数据支撑
-- 每个建议字段都有字符数，且不超限
+- 每个建议字段都有长度和单位，且不超限
 - 复检方法已写入文档
 - 报告里没有任何搜索量 / 难度分之类的编造数字

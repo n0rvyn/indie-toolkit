@@ -271,8 +271,9 @@ LIMITS = {"name": 30, "subtitle": 30, "keywords": 100,
 
 def check(field, text):
     limit = LIMITS[field]
-    return {"field": field, "len": len(text), "limit": limit,
-            "ok": len(text) <= limit, "text": text}
+    length = len(text.encode("utf-8")) if field == "keywords" else len(text)
+    return {"field": field, "len": length, "limit": limit,
+            "ok": length <= limit, "text": text}
 
 
 # --------------------------------------------------------------------------
@@ -375,7 +376,8 @@ def main(argv):
             r = check(field, text)
             flag = "OK  " if r["ok"] else "OVER"
             bad += 0 if r["ok"] else 1
-            print(f"[{flag}] {r['len']:>4}/{r['limit']}  {text}")
+            unit = "UTF-8 bytes" if field == "keywords" else "chars"
+            print(f"[{flag}] {r['len']:>4}/{r['limit']} {unit}  {text}")
         return 1 if bad else 0
     elif cmd == "matrix":
         own, store, terms = argv[2], argv[3], argv[4:]

@@ -23,7 +23,7 @@ claude plugin uninstall apple-skills@apple-skills
 | project-kickoff | New Apple app requests or `/project-kickoff` | New project feasibility + requirements (any platform; iOS/macOS also gets full Apple-native init). Mechanism-dependent ideas also get a domain-literature check that can halt the flow |
 | design-parity-build | `/design-parity-build` | Audit Claude Design ↔ iOS parity, produce classified Gap List, hand off to /write-dev-guide |
 | asc-submit-preview | `/asc-submit-preview` | App Review Guidelines pre-check |
-| asc-listing | `/asc-listing` | ASC listing guidance, scoped metadata/screenshot updates, individual/team-key readback and browser App Review correspondence |
+| asc-listing | `/asc-listing` | ASC listing guidance, screenshot and creative asset specifications, scoped metadata/screenshot updates, individual/team-key readback and browser App Review correspondence |
 | aso-research | `/aso-research` | Data-driven App Store search optimization from Apple's own endpoints |
 
 ## Called by dev-workflow
@@ -47,7 +47,7 @@ These capabilities are usually called by dev-workflow after a plan, phase, or ch
 | apple-swift-context | Called by fix-bug (NOT auto — see note) | Loads platform-specific rules from reference docs |
 | characterization-test | internal route | Behavior-locking tests before refactoring |
 | asc-submit-preview | `/asc-submit-preview` | App Review Guidelines pre-check |
-| asc-listing | `/asc-listing` | ASC listing guidance, scoped metadata/screenshot updates, individual/team-key readback and browser App Review correspondence |
+| asc-listing | `/asc-listing` | ASC listing guidance, screenshot and creative asset specifications, scoped metadata/screenshot updates, individual/team-key readback and browser App Review correspondence |
 | aso-research | `/aso-research` | Data-driven App Store search optimization from Apple's own endpoints |
 | generate-design-system | internal route | Generate SwiftUI design system from tokens |
 | design-parity-build | `/design-parity-build` | Audit Claude Design ↔ iOS parity, produce classified Gap List, hand off to /write-dev-guide |

@@ -2,36 +2,23 @@
 
 ## 1. Previews and Screenshots（预览和截图）⚠️ 必须准备
 
-### 尺寸对照表（ASC 硬校验，错一像素即拒收）
+### 截图尺寸
 
-| 槽位 | 可接受像素 | 机内屏幕 pt | 倍率 |
-|---|---|---|---|
-| iPhone 6.9" | 1290×2796 / 2796×1290 | 430×932 | @3x |
-| iPhone 6.5" | 1284×2778 / 1242×2688 | 428×926 / 414×896 | @3x |
-| iPhone 5.5" | 1242×2208 | 414×736 | @3x |
-| iPad 12.9" / 13" | 2064×2752 / 2048×2732 | 1032×1376 / 1024×1366 | @2x |
-| Mac | 2880×1800 / 2560×1600 | — | @2x |
+开工前通过 API 核对目标平台、版本、本地化、设备槽位和现有素材，再查该槽位的规格及缩放回退。下表按 2026-12-11 的 Apple 规格核对，iPhone 和 iPad 列竖屏像素，横屏交换宽高。每组 1–10 张，PNG 或 JPEG，无透明通道。[Apple 截图规格](https://developer.apple.com/help/app-store-connect/reference/app-information/screenshot-specifications) · [上传截图与预览](https://developer.apple.com/help/app-store-connect/manage-app-information/upload-app-previews-and-screenshots/)
 
-规则：**机内屏幕的 pt 尺寸必须与画布像素同源**（画布像素 ÷ 倍率）。缩放系数 = 机身内屏宽度(px) ÷ 屏幕 pt 宽度。
+| 槽位 | 接受的像素尺寸 | 何时准备 |
+|---|---|---|
+| iPhone Dynamic Island（中） | 1179×2556、1206×2622 | Apple 当前列为 iPhone 必需尺寸 |
+| iPhone Dynamic Island（大） | 1260×2736、1290×2796、1320×2868 | 按目标槽位及实际界面选择 |
+| iPhone Face ID（大） | 1284×2778、1242×2688 | Apple 表列在未提供 Dynamic Island（大）时需要 |
+| iPhone Home Button（大） | 1242×2208 | 按实际界面差异或需要上传 |
+| iPhone Duo 外屏 | 1398×2034 | 2027 年 4 月起，使用 iOS 27.1 SDK 或更新版本时必需 |
+| iPhone Duo 内屏 | 2007×2853 | 同上 |
+| iPad 13 英寸 | 2064×2752、2048×2732 | 支持 iPad 时必需 |
+| iPad 12.9 英寸 | 2048×2732 | 按实际界面差异或需要上传 |
+| Mac | 1280×800、1440×900、2560×1600、2880×1800 | Mac App 必需，16:10 |
 
-一个槽位的图会向下适配更小机型，所以通常只做最大的那档 + iPad（如果 App 支持 iPad）。
-
-#### ⚠️ 「最大的那档」不等于 6.9" —— 两个槽位的实测值（直接用，别再问）
-
-**2026-08-13 在 ASC 上逐字确认（ArtLens 上架流程），两个槽位都记在这里：**
-
-```
-iPhone —— Screenshots dimensions should be:
-1242 × 2688px, 2688 × 1242px, 1284 × 2778px or 2778 × 1284px
-
-iPad ———— Screenshots dimensions should be:
-2064 × 2752px, 2752 × 2064px, 2048 × 2732px or 2732 × 2048px
-```
-
-iPhone 是 **6.5" 档**——里面根本没有 1290×2796。按 6.9" 画完再发现要 6.5"，全套画布、机身、机内屏幕 pt 都要改一遍。
-iPad 两组都收：2064×2752 是 13"（1032×1376 pt），2048×2732 是 12.9"（1024×1366 pt），任选其一。
-
-**唯一真源仍然是 ASC 页面那一行**——但它已经被抄在上面了，所以默认按上面开工。
+从目标形态的实际运行界面取图。机框内的画面尺寸和倍率以捕获设备为准，导出画布按槽位取值。Apple 会对部分槽位缩放回退。先查看回退效果，界面结构或可读性有差异时再制作原生尺寸。Duo 内屏和外屏分别验收各自的布局。其他平台和旧尺寸查 Apple 完整规格。
 
 #### 想知道某个 App 现在挂着哪些槽位
 
@@ -47,16 +34,12 @@ ASC API 的截图**挂在 localization 层，不在 version 层**：
 
 `screenshotDisplayType` 的取值就是槽位名：`APP_IPHONE_65`、`APP_IPHONE_67`、`APP_IPAD_PRO_3GEN_129` 等。
 
-**截图要求**：
-- 每个尺寸最少 1 张，最多 10 张
-- 前 3 张最重要（安装页面预览）
-- 必须是真实 App 界面，不能是 mockup
-- 建议展示核心功能流程
+截图、Header 和 Search Results 的选题、规格与预览方法见 [App Store 素材制作与验收](asc-store-artwork.md)。
 
 **App Preview 视频（可选）**：
 - 15-30 秒
-- 与截图相同尺寸
-- 每个尺寸最多 3 个
+- 每个设备尺寸和本地化最多 3 个
+- 按目标设备组查视频的接受分辨率。例如 iPhone Dynamic Island（中）是竖屏 886×1920 或横屏 1920×886。[Apple App Preview 规格](https://developer.apple.com/help/app-store-connect/reference/app-information/app-preview-specifications/)
 
 ## 2. Promotional Text（宣传文本）
 
@@ -94,9 +77,11 @@ ASC API 的截图**挂在 localization 层，不在 version 层**：
 
 ## 4. Keywords（关键词）
 
-| 限制 | 100 字符，逗号分隔 |
+| 限制 | 100 UTF-8 字节，含分隔逗号 |
 |------|-------------------|
-| 技巧 | 不要重复 App 名称、不要用竞品名、用单词而非短语 |
+| 技巧 | 避免重复 App 名称与竞品名，逗号后省去多余空格 |
+
+描述和更新说明上限各为 4000 字符。更新说明从第二个版本起必填。[Apple 版本字段规格](https://developer.apple.com/help/app-store-connect/reference/app-information/platform-version-information/)
 
 ## 5. URLs
 
@@ -138,6 +123,8 @@ ASC API 的截图**挂在 localization 层，不在 version 层**：
 **注意**：审核员可能会在工作时间（美国时间）打电话
 
 ### Notes（审核备注）
+上限 4000 UTF-8 字节。[Apple 版本字段规格](https://developer.apple.com/help/app-store-connect/reference/app-information/platform-version-information/)
+
 向审核员说明：
 - App 主要功能
 - 如何测试特定功能

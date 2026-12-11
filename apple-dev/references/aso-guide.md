@@ -12,13 +12,13 @@ Optimize App Store metadata following Apple's guidelines and ASO best practices 
 - Reviewing existing metadata for ASO issues
 - Adding new language localizations
 
-## Character Limits
+## Field Length Limits
 
 | Field | Limit | Ranking Weight | Indexed |
 |-------|-------|----------------|---------|
 | **Title** | 30 chars | Highest | Yes |
 | **Subtitle** | 30 chars | 2nd highest | Yes |
-| **Keywords** | 100 chars | 3rd (same as subtitle) | Yes |
+| **Keywords** | 100 UTF-8 bytes | 3rd (same as subtitle) | Yes |
 | **Description** | 4,000 chars | None | No |
 | **Promo Text** | 170 chars | None | No |
 | **Release Notes** | 4,000 chars | None | No |
@@ -31,9 +31,9 @@ keyword1,keyword2,multi word phrase,keyword3
 ```
 
 **Critical formatting:**
-- Comma-separated with NO spaces after commas (saves characters)
+- Comma-separated with NO spaces after commas (saves bytes)
 - Spaces allowed within multi-word phrases
-- 100 characters total
+- 100 UTF-8 bytes total per localization, including commas. [Apple version field specifications](https://developer.apple.com/help/app-store-connect/reference/app-information/platform-version-information/)
 
 ### Must Follow
 
@@ -86,7 +86,7 @@ Apple indexes keywords from multiple locales per territory:
 - **Canada**: English (Canada) + French (Canada)
 - **Australia**: English (AU) + English (UK)
 
-This effectively gives you 200 characters in some markets.
+Each indexed localization has its own 100-byte keyword field.
 
 ## Optimization Workflow
 
@@ -119,7 +119,7 @@ Consider:
 
 - [ ] Title ≤ 30 characters
 - [ ] Subtitle ≤ 30 characters
-- [ ] Keywords ≤ 100 characters (count with no spaces after commas)
+- [ ] Keywords ≤ 100 UTF-8 bytes, including commas
 - [ ] No duplicates across fields
 - [ ] No prohibited terms
 

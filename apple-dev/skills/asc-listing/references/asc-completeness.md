@@ -16,6 +16,7 @@ A listing update is complete only for its explicit fields. Full preparation must
 | Build association | Read the selected version's build relationship, processingState, build number, preReleaseVersion marketing version, platform and encryption status. A local archive or uploaded build list does not prove association. |
 | Submission / release | Read reviewSubmissions state/submittedDate and selected version state/releaseType. Never submit, withdraw, select a build or change releaseType under ordinary metadata authority. |
 | Remaining submission fields | Verify localized required text/URLs, valid current screenshots by supported device, review contact/demo info, export compliance, applicable agreements/trader/tax/compliance states and any App Review validation messages. |
+| Optional Header and Search Results | Record each requested placement by version and locale, including asset identity, processing/placement state and visual preview. Check both slots if sharing a Universal asset. See [creative asset verification](asc-updates.md#header-and-search-results). |
 
 ## Capability evidence
 

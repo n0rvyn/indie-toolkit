@@ -227,7 +227,7 @@ def cmd_show(args):
             a = l["attributes"]
             kw = a.get("keywords") or ""
             print(f"  --- {a['locale']}  (locId {l['id']})")
-            print(f"      keywords ({len(kw)}/100): {kw!r}")
+            print(f"      keywords ({len(kw.encode('utf-8'))}/100 UTF-8 bytes): {kw!r}")
             for f in ("promotionalText", "whatsNew", "description", "supportUrl", "marketingUrl"):
                 val = a.get(f)
                 if val is None:
@@ -243,7 +243,7 @@ def cmd_show(args):
             print("  --- Review Notes: none set for this version (404)")
         else:
             notes = (detail.get("data") or {}).get("attributes", {}).get("notes") or ""
-            print(f"  --- Review Notes ({len(notes)} chars)")
+            print(f"  --- Review Notes ({len(notes.encode('utf-8'))}/4000 UTF-8 bytes)")
             for line in notes.splitlines():
                 print("      " + line)
 
@@ -397,12 +397,14 @@ def cmd_assert(args):
 
     label = f"{source}/{args.field}"
     size = f"{len(found)} chars"
+    if args.field == "keywords":
+        size = f"{len(found.encode('utf-8'))} UTF-8 bytes"
 
     # An emptied field satisfies every --absent test. Without this line, a save
     # that silently dropped the field prints a PASS byte-identical to the one an
     # intact field prints — which is failure mode #1 this tool exists to catch.
     if not found:
-        print(f"⚠️  {label} is EMPTY (0 chars). Any --absent check on an empty field "
+        print(f"⚠️  {label} is EMPTY ({size}). Any --absent check on an empty field "
               f"passes vacuously. If you just saved a value here, it did not commit.")
 
     if args.equals is not None:

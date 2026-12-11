@@ -1,6 +1,6 @@
 ---
 name: asc-listing
-description: "Read or directly update App Store Connect listing metadata/localizations/screenshots, verify readback, and prepare App Review correspondence through the signed-in browser. Everything on the App Store Connect backend: what to put in each box, and what the backend actually holds right now. Use when the user says 'ASC listing', 'asc 上架材料', 'ASC 填写', 'app store listing', 'privacy labels', or asks to read the live state — 'ASC 现在填的是什么', '关键词字段实际是什么', '我改的 ASC 字段存进去了吗', '提交出去了吗', 'read back ASC', 'check ASC state', 'is it actually submitted' — or after any ASC edit that must be confirmed. Covers item-by-item submission material guidance, authenticated read-back of live keywords / name / subtitle / description / promo / What's New / review notes / screenshot checksums, whether a version is really queued with Apple, and version-to-version diffing for post-rejection forensics. Keywords: ASC, App Store Connect, submission, privacy labels, screenshots, review, read-back, submission state. Not for 代码合规检查 — use /asc-submit-preview. Not for 关键词研究 / 商店搜索排名 / 商标能否进名称 — use /aso-research (this skill reads and fills the ASC boxes; that one decides what the text should be, from pulled ranking data)."
+description: "Read or directly update App Store Connect listing metadata/localizations/screenshots, verify readback, prepare App Store screenshots and creative assets (Product Page Header, Search Results, Universal), and prepare App Review correspondence through the signed-in browser. Everything on the App Store Connect backend: what to put in each box, and what the backend actually holds right now. Use when the user says 'ASC listing', 'asc 上架材料', 'ASC 填写', 'app store listing', 'privacy labels', or asks to read the live state — 'ASC 现在填的是什么', '关键词字段实际是什么', '我改的 ASC 字段存进去了吗', '提交出去了吗', 'read back ASC', 'check ASC state', 'is it actually submitted' — or after any ASC edit that must be confirmed. Covers item-by-item submission material guidance, authenticated read-back of live keywords / name / subtitle / description / promo / What's New / review notes / screenshot checksums, whether a version is really queued with Apple, and version-to-version diffing for post-rejection forensics. Keywords: ASC, App Store Connect, submission, privacy labels, screenshots, review, read-back, submission state. Not for 代码合规检查 — use /asc-submit-preview. Not for 关键词研究 / 商店搜索排名 / 商标能否进名称 — use /aso-research (this skill reads and fills the ASC boxes; that one decides what the text should be, from pulled ranking data)."
 effort: medium
 ---
 
@@ -16,7 +16,7 @@ effort: medium
 
 逐项指导 App Store Connect 中 iOS/macOS App 上架需要填写的内容，或执行提交前审计。
 
-参考资料在 `asc-listing/references/` 目录中（相对于 skills 目录），按需加载。
+参考资料在 `asc-listing/references/` 目录中（相对于 skills 目录），按需加载。制作或审看截图、Product Page Header、Search Results 或 Universal 时，读取 [素材制作与验收](references/asc-store-artwork.md) 和 [设备槽位与字段规格](references/asc-version-and-review.md)。
 
 ## Shared Apple App lifecycle check
 
@@ -26,7 +26,7 @@ For app release-preparation work with a selected source project, invoke `apple-d
 
 ### Direct updates and App Review correspondence
 
-When the user requests direct updates/upload, use explicit read → prepare → authorized apply → readback from [references/asc-updates.md](references/asc-updates.md). Existing authorization persists; guidance-mode section confirmations do not override a direct-update request. Metadata permission does not authorize submission/release, privacy declarations or sending correspondence. Read that reference for individual-key authentication, scoped manifests, screenshots and partial-failure recovery.
+When the user requests direct updates/upload, use explicit read → prepare → authorized apply → readback from [references/asc-updates.md](references/asc-updates.md). Existing authorization persists; guidance-mode section confirmations do not override a direct-update request. Metadata permission does not authorize submission/release, privacy declarations or sending correspondence. Read that reference for individual-key authentication, scoped manifests, screenshots, [Header and Search Results](references/asc-updates.md#header-and-search-results) and partial-failure recovery.
 
 For Apple submission messages, use the documented signed-in browser fallback; distinguish these from customer reviews and reviewer notes. Do not claim an API reply capability merely because a library contains resolution-center models.
 
@@ -38,7 +38,7 @@ For Apple submission messages, use the documented signed-in browser fallback; di
 
 **模式 B — 隐私标签**：用户专门问隐私标签。聚焦 App Privacy 部分。
 
-**模式 C — 特定部分**：用户问某个具体字段或部分。加载对应 reference 段落回答。
+**模式 C — 特定部分**：用户问某个具体字段或部分，或要求制作特定位置的素材。加载对应 reference，按请求回答或准备素材。
 
 **模式 D — 读回现状**：用户问「现在填的是什么」「我改的存进去了吗」「提交出去了吗」，或刚在 ASC 后台改完东西要确认。走「读回后端真实内容」一节，用脚本拉，不猜。
 
@@ -80,7 +80,7 @@ For Apple submission messages, use the documented signed-in browser fallback; di
 
 ⛔ 派发失败、返回 `status: blocked`、或返回里没有 Privacy Evidence Table 时：**隐私证据扫描没有跑**。照实说「隐私标签代码证据扫描未执行：{原因}」，不要在主上下文里自己凑一张表，更不能输出一张全 ❌ 的表当「不收集任何数据」。
 
-**模式 C**：直接回答用户问题，引用 reference 中的具体指引。
+**模式 C**：引用 reference 的具体指引回答。制作素材时，按目标位置选择画面、导出并预览。只在获授权时写入 ASC。
 
 **模式 D**：按「读回后端真实内容」一节执行，四条纪律：
 
@@ -88,7 +88,7 @@ For Apple submission messages, use the documented signed-in browser fallback; di
 2. **任何关于「某字段现在是什么」的断言，必须贴 `show` / `assert` 的输出**，不许来自记忆、也不许来自仓库里的文案文档——本地副本与后端会漂移。
 3. **ASC 改完之后，先 `assert --present` 再 `state`**，顺序不能反：字段存进去了不等于提交出去了。
 4. **被拒之后先 `diff` 再提假说。** 先分清哪些字段真的变了。
-5. **报你看到的数字。** 关键词字段上限 100 字符，`show` 直接打实测长度，不要目测估。
+5. **报你看到的数字。** 关键词字段上限 100 UTF-8 字节，含分隔逗号。`show` 直接报告实测字节数。
 
 ### Step 3.5: 描述里的每条功能，回代码找落点（模式 A 必做）
 
@@ -175,7 +175,7 @@ python3 $SC assert <app> --locale zh-Hans --field keywords --present 记账 \
   && python3 $SC state <app>
 ```
 
-⚠️ **确认「存进去了」只能用 `--present` / `--equals`，不能用 `--absent`。** 空字段不含任何违禁词，`--absent` 在一个被静默丢掉的字段上会空过——正是上面失败模式 #1。`assert` 每行都打字符数，0 字符会大声警告，但真正证明写入落地的是 `--present`。`--absent` 留给合规检查。
+⚠️ **确认「存进去了」只能用 `--present` / `--equals`，不能用 `--absent`。** 空字段不含任何违禁词，`--absent` 在一个被静默丢掉的字段上会空过——正是上面失败模式 #1。`assert` 输出字段长度及单位，并警告空字段。`--absent` 留给合规检查。
 
 版本字段只在**选定的那一个版本**内解析（默认最新，或 `--version`），不跨版本回落；输出会打印数据来源（`v1.1/zh-Hans/keywords`）。
 

@@ -7,6 +7,7 @@
 - [ ] App 图标（1024×1024 PNG，无透明度，无圆角）
 - [ ] 当前 Apple 规格要求的真实设备截图（按平台/设备/locale；macOS 不要求 iPhone 截图）
 - [ ] iPad 截图（如支持 iPad）
+- [ ] 核对截图排序及搜索回退。[素材制作与验收](asc-store-artwork.md)
 - [ ] Support URL（支持页面链接）
 - [ ] 隐私政策 URL（iOS/macOS 必需，不因不收集数据而省略）
 
@@ -16,8 +17,15 @@
 - [ ] Subtitle（30 字符内）
 - [ ] Description（4000 字符内）
 - [ ] Keywords（100 UTF-8 字节内）
+- [ ] What's New（第二版起必填，4000 字符内）
 - [ ] Copyright
 - [ ] 审核联系人信息
+
+### 按使用情况核对
+
+- [ ] Header / Search Results 安全区、预览和目标语言的实际槽位。[素材制作与验收](asc-store-artwork.md)
+- [ ] Promotional Text（如提供，170 字符内）
+- [ ] Notes（如提供，4000 UTF-8 字节内）
 
 ### 必须完成的选择
 

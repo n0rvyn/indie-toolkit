@@ -1,21 +1,7 @@
 # apple-swift-context Eval
 
-## Trigger Tests
-- "I'm working on a SwiftUI view"
-- "Fix this SwiftData concurrency issue"
-- "Planning a new iOS feature"
-
-## Negative Trigger Tests
-- "Write a Python script"
-- "Review this Android code"
+Cases: `evals/apple-swift-context/` — run with `claude plugin eval apple-dev --tag apple-swift-context --no-publish`.
 
 ## Output Assertions
-- [ ] Output reads only relevant sections from apple-swift-rules.md (not full file)
-- [ ] Output applies build cycle constraints correctly
-- [ ] Output references concurrency rules when applicable
-
-## Redundancy Risk
-Baseline comparison: Base model knows Swift but lacks project-specific rules and constraints from apple-swift-rules.md
-Last tested model: Opus 4.6
-Last tested date: 2026-03-08
-Verdict: essential
+Not observable: cross-plugin
+- [ ] When `dev-workflow:fix-bug` needs a Swift build, read the relevant build-cycle section and apply its verification timing. Read only the relevant sections. The caller's eval covers the order of reads and edits.

@@ -46,7 +46,7 @@ Use `@State` with `@Observable` classes:
 
 ```swift
 @Observable
-@MainActor  // Always mark @Observable classes with @MainActor
+@MainActor  // This view owns the mutable state.
 final class DataModel {
     var name = "Some Name"
     var count = 0
@@ -66,7 +66,7 @@ struct MyView: View {
 
 **Critical**: When a view *owns* an `@Observable` object, always use `@State` -- not `let`. Without `@State`, SwiftUI may recreate the instance when a parent view redraws, losing accumulated state. `@State` tells SwiftUI to preserve the instance across view redraws. Using `@State` also provides bindings directly (no need for `@Bindable`).
 
-**Note**: You may want to mark `@Observable` classes with `@MainActor` to ensure thread safety with SwiftUI, unless your project or package uses Default Actor Isolation set to `MainActor`—in which case, the explicit attribute is redundant and can be omitted.
+For UI-owned mutable state, prefer main actor isolation. Check the target defaults and inferred isolation before adding an explicit annotation. `@Observable` alone does not determine isolation.
 
 ## Property Wrappers Inside @Observable Classes
 
@@ -286,7 +286,7 @@ struct ChildView: View {
 Is this value owned by this view?
 ├─ YES: Is it a simple value type?
 │       ├─ YES → @State private var
-│       └─ NO (class) → @State private var (with @Observable, mark class @MainActor)
+│       └─ NO (observable class) → @State private var
 │
 └─ NO (passed from parent):
     ├─ Does child need to MODIFY it?
@@ -327,7 +327,7 @@ struct MyView: View {
 ## Key Principles
 
 1. **Use `@Observable` — not `ObservableObject`**
-2. **Mark `@Observable` classes with `@MainActor`** (unless using default actor isolation)
+2. Check actor isolation for UI-owned mutable state
 3. Use `@State` with `@Observable` classes
 4. Use `@Bindable` for injected `@Observable` objects that need bindings
 5. **Always mark `@State` as `private`**

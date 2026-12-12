@@ -127,85 +127,32 @@ private extension TrainingLogViewModel { ... }
 
 ### 3.1 核心原则
 
-1. **单线程优先** - 默认代码运行在主线程
-2. **显式标记并发** - 只有需要并发时才显式指定
-3. **ViewModel 必须 @MainActor** - 所有 UI 相关代码
+- **语言规则**　检查具体声明和访问点的隔离关系，包括显式标注、继承和协议推断。`@Observable` 提供观察能力，`@Model` 提供持久化能力。单凭这两个宏无法判定 `@MainActor` 或 `Sendable`。
+- **模块配置**　Swift 6.2 起，检查目标的 `SWIFT_DEFAULT_ACTOR_ISOLATION`、SwiftPM 的 `.defaultIsolation(...)` 或编译参数 `-default-isolation`。严格并发检查和默认隔离是独立设置。按实际工具链和配置复现诊断，注意 `nonisolated` 和推断例外。见 [SE-0466](https://github.com/swiftlang/swift-evolution/blob/main/proposals/0466-control-default-actor-isolation.md)。
+- **设计建议**　根据谁拥有可变状态选择隔离方式。UI 状态通常由主 actor 管理，独立共享状态可交给专用 actor。审查时指出具体的不安全读写，单独标明项目风格建议。
 
 ### 3.2 @MainActor 使用
 
 ```swift
-// ✅ ViewModel 显式标记
+import Observation
+
+// 示例：明确由主 actor 管理界面状态
 @MainActor
 @Observable
 final class TrainingLogViewModel {
-    var trainingLogs: [TrainingLog] = []
-
-    func fetchLogs() async {
-        let logs = try await service.fetchLogs()  // 后台执行
-        trainingLogs = logs  // 回到主线程
-    }
-}
-
-// ❌ 缺少 @MainActor
-@Observable
-final class TrainingLogViewModel { ... }  // 编译警告
-```
-
-### 3.3 SwiftData 并发（⚠️ 重要）
-
-**核心问题**：`@Model` 不是 `Sendable`，不能跨 actor 边界传递。
-
-```swift
-// ❌ 错误：actor 内访问 @Model
-actor MyService {
-    func process(_ entry: FoodEntry) async { ... }
-}
-
-// ❌ 错误：Task 中捕获 @Model
-func doSomething(entry: FoodEntry) {
-    Task {
-        let name = entry.name  // 编译错误
-    }
-}
-
-// ✅ 正确：跨 Task 边界前提取值
-func doSomething(entry: FoodEntry) {
-    let id = entry.id
-    let name = entry.name
-    Task {
-        await process(id: id, name: name)
-    }
-}
-
-// ✅ 正确：访问 @Model 的 Service 使用 @MainActor
-@MainActor
-final class DataSyncService {
-    static let shared = DataSyncService()
-
-    func syncEntry(_ entry: FoodEntry) async throws {
-        // 同在 MainActor，无隔离问题
-    }
+    var titles: [String] = []
 }
 ```
 
-**Service 类型选择**：
+目标已推断出相同隔离时，无需重复标注。跨域更新界面时调用主 actor 隔离的方法，或在异步上下文中使用 `await MainActor.run { ... }`。`await` 本身不保证切换到后台。纯计算可用 `nonisolated`，前提是无需访问隔离状态。
 
-| 场景 | 推荐类型 |
-|------|----------|
-| 访问 @Model | `@MainActor final class` |
-| 纯网络请求 | `actor` 或 `@MainActor final class` |
-| View 使用的 Service | `@MainActor final class` |
-| 后台计算（无 UI） | `actor` |
+### 3.3 SwiftData 并发
+
+在所属 `ModelContext` 的隔离域内操作模型。`ModelContainer.mainContext` 在主 actor 上使用，独立处理可通过 `@ModelActor` 使用自己的上下文。不要把可变模型或上下文交给另一隔离域共享。跨域传 `Sendable` 快照，或传已保存对象的 `PersistentIdentifier`，在目标上下文重新获取并处理记录已删除的情况。见 [SwiftData 并发支持](https://developer.apple.com/documentation/swiftdata/concurrencysupport)。
 
 ### 3.4 Protocol 隔离
 
-```swift
-// ✅ 访问 @Model 的 Protocol 使用 @MainActor
-@MainActor
-protocol DataServiceProtocol {
-    func fetch() async throws -> [Entry]
-}
-```
+按调用者和实现需要的隔离约定声明协议或成员。只服务主界面的协议可以标注 `@MainActor`。由独立 actor 管理的服务可通过异步方法返回 `Sendable` 值。
 
 ---
 
@@ -343,8 +290,8 @@ Closes #123
 ### 7.1 必查项
 
 - [ ] 命名符合规范（驼峰、清晰、无缩写）
-- [ ] ViewModel 有 @MainActor
-- [ ] @Model 未跨 actor 边界传递
+- [ ] 按目标的实际隔离检查 UI 状态读写
+- [ ] SwiftData 跨域传快照或持久化标识，模型留在所属上下文
 - [ ] UI 文本使用本地化
 - [ ] 错误有 catch 处理
 - [ ] 无硬编码（颜色、尺寸、API Key）
@@ -409,29 +356,16 @@ for item in items {
 
 ### 9.1 SwiftData 常见坑
 
-```swift
-// ❌ 坑：@Model 在 Task 中使用
-Task {
-    let name = entry.name  // 编译错误
-}
+先检查任务的隔离域。`Task { ... }` 可以继承调用处的 actor 隔离。在同一隔离域读取模型无需额外复制。向其他 actor 发送数据时，先在所属上下文读取所需值。
 
-// ✅ 解决：提取值后再使用
-let name = entry.name
-Task {
-    await process(name: name)
-}
+```swift
+let name = entry.name  // String
+await processor.process(name: name)
 ```
 
 ### 9.2 并发常见坑
 
-```swift
-// ❌ 坑：default parameter 访问 @MainActor 属性
-init(service: MyService = MyService.shared) { }
-
-// ✅ 解决：使用 convenience init
-init(service: MyService) { self.service = service }
-convenience init() { self.init(service: MyService.shared) }
-```
+默认参数访问 `@MainActor` 属性时，检查初始化器的隔离。若初始化器需在主 actor 上执行，明确该约定。否则从允许访问该属性的调用处传入可安全传递的依赖。仅换成 `convenience init` 不改变隔离。
 
 ### 9.3 SwiftUI 常见坑
 

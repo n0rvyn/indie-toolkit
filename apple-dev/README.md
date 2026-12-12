@@ -35,7 +35,7 @@ These capabilities are usually called by dev-workflow after a plan, phase, or ch
 | Skill | Preferred caller | Description |
 |-------|------------------|-------------|
 | app-support-entries | New/feature/fix/release Apple app work | Shared checklist intake/closeout; kickoff-generated instruction reference |
-| apple-swift-context | Swift/iOS/macOS work (invoked by another skill) | Loads platform-specific rules from reference docs |
+| apple-swift-context | Swift/iOS/macOS work (invoked by another skill) | Reads common and task-specific rules before the first Swift edit |
 | render-preview | run-phase visual step | 渲染 SwiftUI #Preview 成 PNG（RenderPreview 主 + axe/swiftui-render 无头 fallback） |
 
 ## Full Capability Inventory (14)
@@ -44,7 +44,7 @@ These capabilities are usually called by dev-workflow after a plan, phase, or ch
 
 | Skill | Route | Description |
 |-------|---------|-------------|
-| apple-swift-context | Called by fix-bug (NOT auto — see note) | Loads platform-specific rules from reference docs |
+| apple-swift-context | Called by fix-bug | Reads the applicable rule bodies before edits, including when the caller follows the skill inline |
 | characterization-test | internal route | Behavior-locking tests before refactoring |
 | asc-submit-preview | `/asc-submit-preview` | App Review Guidelines pre-check |
 | asc-listing | `/asc-listing` | ASC listing guidance, screenshot and creative asset specifications, scoped metadata/screenshot updates, individual/team-key readback and browser App Review correspondence |
@@ -96,7 +96,7 @@ Platform-specific sections are tagged with `platform: iOS` or `platform: macOS`.
 | apple-ui-checklist.md | UI code compliance checklist (iOS + macOS sections) |
 | ui-design-principles.md | Professional UI design principles |
 | apple-hig-design-tokens.md | Parameterizable design token system |
-| swift-coding-standards.md | Swift naming and code organization |
+| swift-coding-standards.md | Swift naming, code organization and concurrency checks by target configuration |
 | swiftdata-guide.md | SwiftData best practices |
 | testing-guide.md | Unit test, UI test, TDD |
 | profiling-guide.md | OSSignposter, MetricKit, XCTMetric, anti-patterns, Instruments |

@@ -105,9 +105,8 @@ For deep reviews after major phases, read the plugin's `references/swift-coding-
 - Do booleans use `is/has/should/can` prefix?
 
 **Concurrency**:
-- Does ViewModel have `@MainActor`?
-- Is `@Model` passed across actor boundaries?
-- Does Service correctly choose `@MainActor final class` vs `actor`?
+- Check UI and service state access against target defaults and explicit or inferred isolation. Cite the unsafe access or compiler diagnostic. A missing explicit `@MainActor` alone is not a defect.
+- Do SwiftData instances stay with their owning context, using Sendable snapshots or persistent IDs across isolation boundaries?
 
 **Code organization**:
 - Are MARK groups used?

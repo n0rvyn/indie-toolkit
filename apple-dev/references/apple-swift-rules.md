@@ -3,7 +3,7 @@
      heading it labels. Use Grep("<!-- section:", file) to find sections, then
      Read(file, offset, limit) to fetch only the relevant lines. -->
 
-> Extracted from global CLAUDE.md for plugin-based delivery. These rules are automatically loaded in iOS projects via the apple-dev plugin.
+> `apple-dev:apple-swift-context` reads the sections relevant to the current task.
 
 <!-- section: Build-Check-Fix Cycle keywords: build, xcodebuild, check, fix, compile cycle, timing -->
 ## Build-Check-Fix Cycle
@@ -41,16 +41,14 @@ Write Code -> Apple MCP BuildProject（主）/ swift build·xcodebuild build（f
 必须：写自定义状态管理/手势检测/布局逻辑前，先搜索平台是否提供声明式 API 解决同一问题（Apple 文档 / SwiftUI API 列表）。未搜索就写状态机或手工计算 = 违反本规则
 ```
 
-<!-- section: Swift 6 并发原则 keywords: Swift 6, concurrency, MainActor, Sendable, @Model, actor -->
+<!-- section: Swift 6 并发原则 keywords: Swift 6, concurrency, MainActor, Sendable, @Model, @Observable, actor, isolation -->
 ## Swift 6 并发原则
 
-> 详细规范由 `references/swift-coding-standards.md` 提供。以下为关键要点。
+- 先查目标模块的默认隔离、声明标注和推断结果。`@Observable` 和 `@Model` 本身都不保证 `@MainActor` 或 `Sendable`。声称编译报错前，按目标配置验证。
+- UI 持有的可变状态建议由 `MainActor` 管理。审查读写位置和隔离边界，不能只看有没有写 `@MainActor`。
+- 在所属 `ModelContext` 的隔离域内访问 SwiftData 对象。跨域传 `Sendable` 快照，或传已保存对象的 `PersistentIdentifier`，在目标上下文重新获取。不要共享可变模型实例。
 
-- 所有 `@Model` 类型隐式 `@MainActor`，不可跨 actor 传递
-- Service 单例统一 `@MainActor final class`
-- 跨 actor 边界传递数据时，提取为 `Sendable` 值类型（struct/enum）
-- `nonisolated` 用于不访问 actor 状态的纯计算方法
-- 闭包捕获 `@MainActor` 属性时，用 `MainActor.run { ... }` 包裹
+详见 [Swift 编码规范 §3](swift-coding-standards.md#3-并发编程-swift-6)。
 
 <!-- section: .foregroundColor 迁移策略 keywords: foregroundColor, foregroundStyle, migration, deprecation -->
 ## .foregroundColor 迁移策略
@@ -330,20 +328,9 @@ iOS 26+ 把它渲染成玻璃圆底 + 光秃秃的 `‹`。同一个动作两种
 <!-- section: 错误修复原则 keywords: error fix, bug fix, reproduce, confirm -->
 ## 错误修复原则
 
-> 触发条件：用户指出实现逻辑或行为错误。
-> 不触发：拼写错误、格式错误等显而易见的修正，直接执行。
-> 示例：
->   ✅ 触发：用户说"这个按钮应该触发保存而不是删除"（行为错误）
->   ✅ 触发：用户说"排序逻辑反了"（逻辑错误）
->   ❌ 不触发：用户说"这里少了个右括号"
->   ❌ 不触发：用户说"变量名拼错了"
+用户已授权修复且预期明确时，首次编辑前说明一次现状和预期，随后继续修复。沿用 `/fix-bug` 已给出的说明或 `[预期]` 行，无需再次确认。
 
-用户指出实现错误时，**禁止立即修改代码**。必须先执行：
-
-1. 复述用户指出的问题
-2. 陈述我理解的期望效果
-3. **等待用户确认后再改**
-
+仅询问原因不授权改动。遇到会改变修法的歧义、未定的交互、范围或方案变更，先确认相关决定。用户要求先审方案、流程要求的审批仍然有效。
 
 <!-- section: #Preview Protection keywords: preview, PreviewProvider, visual feedback, unused code, delete -->
 ## #Preview Protection
@@ -548,7 +535,7 @@ _Inline attribution: vendor 自 vabole/apple-skills v1.0.10 `skills/ios-dev/SKIL
 - [ ] Each `ForEach` element produces a constant number of views
 - [ ] `.animation(_:value:)` always includes the `value:` parameter
 - [ ] `@FocusState` properties are `private`
-- [ ] `@Observable` classes are `@MainActor` — Swift 6 strict concurrency requires it
+- [ ] Check UI state access against the target’s effective isolation. A missing explicit `@MainActor` alone is not a defect.
 - [ ] Property wrappers (`@AppStorage`, `@SceneStorage`, `@Query`) inside `@Observable` classes are marked `@ObservationIgnored` — they conflict with the macro and cause compiler errors
 - [ ] No business logic in `body` — use `.task`, `.onChange`, or methods
 - [ ] No `AnyView` unless truly unavoidable — fix with better composition

@@ -1,6 +1,6 @@
 ---
 name: apple-swift-context
-description: "Internal context loader for Apple development rules — build cycle, concurrency, UI patterns, plan-execution principles — read section-targeted from references/apple-swift-rules.md. Not user-invocable; loaded when another skill calls it explicitly (dev-workflow:fix-bug does, for Swift/iOS bugs). NOTE: `paths:` below is a LIMITER, not a trigger — per the official frontmatter reference it only narrows when auto-loading is permitted; relevance routing still decides whether it loads. Measured 2026-08-16: it did not self-trigger on Read, Edit, or Write of a .swift file in 6 headless runs. Write-time rule delivery is handled by the hooks/swift-rule-detectors.py PreToolUse hook instead."
+description: "Internal lookup for Apple development rules. Called explicitly by dev-workflow:fix-bug for Swift and Apple repairs. Read the common and task-specific rules before editing. File patterns alone do not trigger this skill."
 compatibility: Requires macOS and Xcode
 user-invocable: false
 model: sonnet
@@ -12,9 +12,7 @@ effort: low
 
 ## Purpose
 
-This is a context loader, not a daily user entry. `dev-workflow` should call it internally when Swift, iOS, macOS, iPadOS, SwiftUI, or SwiftData file markers are present.
-
-Load the relevant sections of `references/apple-swift-rules.md` based on the current task. Do not read the entire file unless the task requires rules from every section.
+Read the rules for the current task from [apple-swift-rules.md](../../references/apple-swift-rules.md) in the same plugin as this skill. Resolve all reference paths from that plugin.
 
 ## App 常规入口维护
 
@@ -26,16 +24,7 @@ For an Apple app task, return the support-entry check status/reference to the ma
 
 ### Step 1: Identify relevant sections
 
-Grep for section markers in the file:
-
-```
-Grep("<!-- section:", "references/apple-swift-rules.md")
-```
-
-This returns lines like:
-```
-3:<!-- section: Build-Check-Fix Cycle keywords: build, xcodebuild, check, fix -->
-```
+Find the `<!-- section:` markers in `apple-swift-rules.md`. They locate sections. Only the text under each heading supplies the rules.
 
 ### Step 2: Match sections to current task
 
@@ -46,7 +35,7 @@ From the current task description, identify which keyword sets are relevant:
 | Running builds, checking errors | Build-Check-Fix Cycle |
 | Physical iOS/iPadOS XCTest, orientation or test cleanup | `xc-ui-test-guide.md` section 0 (always before device launch/state change and at closeout) |
 | Any Swift code (always apply) | 通用约束 |
-| async/await, actors, @Model, Sendable | Swift 6 并发原则 |
+| async/await, actors, isolation, @MainActor, @Observable, @Model, Sendable | Swift 6 并发原则 |
 | Existing foregroundColor calls | .foregroundColor 迁移策略 |
 | Creating new UI, layout changes | iOS UI 规则（分层生效） |
 | New triggers, data paths, schedulers | 计划阶段架构审查（条件触发） |
@@ -87,13 +76,7 @@ From the current task description, identify which keyword sets are relevant:
 
 Section markers may include a `platform:` attribute (e.g., `platform: iOS`, `platform: macOS`). Sections without a `platform:` tag apply to all platforms (shared).
 
-The target platform is determined by which rows matched in Step 2:
-
-- If Step 2 matched any **macOS keyword row** (rows 50-56: WindowGroup, MenuBarExtra, CommandMenu, keyboardShortcut, NSViewRepresentable, notarization, Sparkle) → the task involves macOS. When grepping `apple-swift-rules.md`, also include sections with `platform: macOS`.
-- If Step 2 matched any **iOS keyword row** (rows 45-48: iOS 18/26 APIs, TabView, glassEffect) → the task involves iOS. When grepping reference files, also include sections with `platform: iOS`.
-- If Step 2 matched any **watchOS keyword row** (any row routing to `watchos-sensor-apis`, or the task mentions Apple Watch / watchOS / complication / workout session / Digital Crown) → the task involves watchOS. When grepping reference files, also include sections with `platform: watchOS`.
-- If Step 2 matched **only shared rows** (rows 33-44: build cycle, concurrency, plan rules, bug fix) → load only sections without a `platform:` tag.
-- Platforms can be active simultaneously (e.g., a multiplatform project, or a Watch app with an iPhone companion — that one is iOS + watchOS).
+Use the project target and the matched topics in Step 2. Keep shared sections plus matching sections for the relevant platforms (for example, iOS and watchOS for a Watch app with an iPhone companion). For shared tasks alone, read only the matching shared sections.
 
 ⚠️ **watchOS is not a subset of iOS.** Never answer a watchOS question from `platform: iOS` sections: the same
 framework has different availability, different permission keys, and different background rules on the two
@@ -103,29 +86,13 @@ platform availability is decided by `swiftc -typecheck`, never by reading `API_A
 
 ### Step 3: Read only the matched sections
 
-For each matched section in `apple-swift-rules.md`, use the line number from the Grep result as
-`offset` and read until the next section marker or approximately 60 lines (whichever comes first):
+For Swift work, read the body of `通用约束` and each applicable section before returning guidance or making the first edit. Include `错误修复原则` for behavior fixes. For broad Swift work start with `通用约束` and `Swift 6 并发原则`.
 
-```
-Read("references/apple-swift-rules.md", offset=<section_line>, limit=<next_section_line - section_line>)
-```
+Read up to the next section marker or `##` heading. For linked guides, read the matching subsection. Reuse bodies already read for this task.
 
-For `swift-api-changes-*` and `macos-distribution-guide.md` files: search for the specific section
-keyword rather than reading the entire file. Example:
+### Step 4: Return the applicable rules
 
-```
-Grep("glassEffect", "references/swift-api-changes-ios26.md")
-→ Read("references/swift-api-changes-ios26.md", offset=<section_line>, limit=<lines_to_next_section>)
-
-Grep("notarytool", "references/macos-distribution-guide.md")
-→ Read("references/macos-distribution-guide.md", offset=<section_line>, limit=<lines_to_next_section>)
-```
-
-If the task is not clearly scoped (e.g., the task description is very broad or covers the whole codebase), read `通用约束` and `Swift 6 并发原则` at minimum — these two sections apply to all Swift work.
-
-### Step 4: Apply the loaded rules
-
-Follow the rules from the loaded sections strictly. Do not infer rules from memory about sections that were not read.
+Give the caller the selected section names and the constraints that affect this task. When running inline, apply them directly. If a section is missing, check the plugin path and headings before reporting the gap. A marker search alone never completes the lookup.
 
 ## SwiftUI Correctness Checklist
 
@@ -140,7 +107,7 @@ When reviewing SwiftUI code, run the checklist below. Violations are always bugs
 - [ ] Each `ForEach` element produces a constant number of views
 - [ ] `.animation(_:value:)` always includes the `value:` parameter
 - [ ] `@FocusState` properties are `private`
-- [ ] `@Observable` classes are `@MainActor` — Swift 6 strict concurrency requires it
+- [ ] Check UI state access against the target’s effective isolation. A missing explicit `@MainActor` alone is not a defect.
 - [ ] Property wrappers (`@AppStorage`, `@SceneStorage`, `@Query`) inside `@Observable` classes are marked `@ObservationIgnored`
 - [ ] No business logic in `body` — use `.task`, `.onChange`, or methods
 - [ ] No `AnyView` unless truly unavoidable — fix with better composition
@@ -149,7 +116,7 @@ Source: `references/apple-swift-rules.md` → SwiftUI Correctness Checklist
 
 ## Topic Router (Local References)
 
-For Apple framework API details NOT covered by `references/apple-swift-rules.md`, grep the matching local reference under `${CLAUDE_PLUGIN_ROOT}/references/external/` first. If unsure which reference applies, read `${CLAUDE_PLUGIN_ROOT}/references/apple-swift-rules.md` → SwiftUI Correctness Checklist and Topic Router.
+For Apple framework details beyond the rules file, search the matching guide below, relative to [this plugin’s references](../../references/). If unsure, check the SwiftUI Correctness Checklist and Topic Router in `apple-swift-rules.md`.
 
 | Topic | Guide | API Reference |
 |---|---|---|

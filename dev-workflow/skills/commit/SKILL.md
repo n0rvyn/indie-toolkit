@@ -41,7 +41,7 @@ Carry out the requested commit workflow in the current conversation, where the u
 
    **4b. Debug residue**
    - JavaScript/TypeScript: `console.log(`, `debugger;`, `debugger `
-   - Swift (`.swift` files only): standalone `print(` (not inside a function name like `printSomething`)
+   - Swift: inspect each added `print(...)` in context. Block temporary debugging traces. Allow intentional output such as CLI help, error messages, test results and benchmark measurements. The same credential checks apply to all output.
    - Python: `breakpoint()`, `pdb.set_trace()`, `import pdb`
    - Warn only (do not block): `TODO`, `FIXME`, `HACK`, `XXX`, `#if DEBUG` blocks
 
@@ -69,26 +69,11 @@ Carry out the requested commit workflow in the current conversation, where the u
    - Description: concise summary of what changed
    - Multi-line body: explain why and how (if needed)
 
-6. **Commit in logical order**
-   - Start with foundational changes (models, protocols)
-   - Then service layer changes
-   - Then view/viewmodel changes
-   - Finally documentation/comments
-   - One commit per logical group
-   - Verify the staged diff against that group immediately before committing. Preserve unrelated staged work. Use an audited path-limited commit only for selected whole-file changes, and leave groups that would absorb unrelated staged changes pending if they cannot be isolated safely.
-
-   **CRITICAL: Execute add+commit per group, NOT batch add then batch commit**
-   ```
-   # CORRECT (per-group cycle):
-   git add <group1-files> && git commit -m "..."
-   git add <group2-files> && git commit -m "..."
-   git add <group3-files> && git commit -m "..."
-
-   # WRONG (batch add, then separate commits):
-   git add <all-files>
-   git commit -m "..."  # <-- commits EVERYTHING staged
-   git commit -m "..."  # <-- nothing left to commit!
-   ```
+6. **Commit one functional change at a time**
+   - Keep a change with its required sources, callers, tests and build configuration. Include related Xcode project changes (especially `project.pbxproj` target membership) in the same commit. Commit prerequisites first.
+   - Stage only this group's files or hunks. Preserve other work, including changes already staged by another session. Run staging and committing as separate commands.
+   - Inspect the full `git diff --cached` before each commit. Use a plain commit only when the entire staged diff matches the audited group.
+   - With unrelated staged changes, use `git commit --only -- <paths>` only for whole files whose working copies match the audited content. This command reads the working files. Never use it for partial changes. If you cannot isolate a group safely, leave it pending and continue with independent groups.
 
 7. **Clean up authorized artifacts**
    - For each authorized path, repeat the worktree and index checks from steps 2 and 3. Confirm it is the same artifact and still unused. If the file changed, permissions prevent the operation, or provenance is uncertain, leave it in place and report why.
@@ -100,17 +85,11 @@ Carry out the requested commit workflow in the current conversation, where the u
 
 ## Special Cases
 
-**Xcode project files**: `*.xcodeproj` directory contents (e.g., `project.pbxproj`) must always be staged and committed with related changes. Never skip, ignore, or exclude these files; Xcode Cloud relies on them to locate the project.
-
 **Merge commits**: When merging branches, use default merge message. Do not re-split changes.
 
 **Fixup previous commit**: If user says "add to last commit" or "amend":
 - Use `git commit --amend` only when explicitly requested
 - Warn user this rewrites history
-
-**Partial staging**: If user wants to commit only some files:
-- Stage only specified files with `git add <file>`
-- Leave other changes unstaged
 
 ## Commit Message Guidelines
 

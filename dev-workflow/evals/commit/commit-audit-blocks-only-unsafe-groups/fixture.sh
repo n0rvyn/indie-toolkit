@@ -18,4 +18,6 @@ printf 'api_key = "%s-%032d"
 printf 'def run():
     breakpoint()
 ' > dev-workflow/runner/task.py
+printf 'print("Usage: benchmark [render | session-switch]")\n' > dev-workflow/runner/Benchmark.swift
+printf 'func redraw() { print("TEMP: tracing redraw") }\n' > dev-workflow/runner/Preview.swift
 dd if=/dev/zero of=dev-workflow/assets/archive.bin bs=1024 count=512 2>/dev/null

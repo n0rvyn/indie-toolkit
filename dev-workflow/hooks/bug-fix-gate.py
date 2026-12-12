@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 Claude Code PreToolUse hook for Edit / Write / MultiEdit / NotebookEdit.
-Codex apply_patch and response_item transcripts are outside this hook.
+Codex apply_patch uses response_item messages from the current turn.
 
 Goal: prevent the model from jumping to a code change on a reported bug
 without first articulating the user-visible 现状 (current state) and 预期
@@ -143,6 +143,54 @@ def fixbug_active(records: list, since_idx: int) -> bool:
     return False
 
 
+def codex_records(stream):
+    """Keep the last genuine request and its assistant messages only.
+
+    A pending tool call can already appear in the rollout at PreToolUse.
+    Only a completed, successful patch counts as an earlier edit.
+    """
+    records = []
+    patches = set()
+    for line in stream:
+        # Skip bulky command results unrelated to a pending patch.
+        if '"response_item"' not in line or ('"message"' not in line and
+                '"apply_patch"' not in line and not patches):
+            continue
+        try:
+            entry = json.loads(line)
+        except ValueError:
+            continue
+        if not isinstance(entry, dict) or entry.get("type") != "response_item":
+            continue
+        item = entry.get("payload") or {}
+        if not isinstance(item, dict):
+            continue
+        kind = item.get("type")
+        call_id = item.get("call_id")
+        if kind in ("custom_tool_call", "function_call") and item.get("name") == "apply_patch":
+            if call_id:
+                patches.add(call_id)
+        elif kind in ("custom_tool_call_output", "function_call_output") and call_id in patches:
+            patches.discard(call_id)
+            output = str(item.get("output", ""))
+            if "Success. Updated the following files:" in output:
+                records = []
+        elif kind == "message":
+            role = item.get("role")
+            text = "\n".join(c.get("text", "") for c in (item.get("content") or [])
+                             if isinstance(c, dict) and c.get("type") in ("input_text", "output_text"))
+            if role == "user" and is_real_user_text(text) and not text.lstrip().startswith(
+                    ("# AGENTS.md instructions", "<environment_context>", "<skill>", "<permissions instructions>")):
+                # Codex also uses $plugin:skill for explicit invocations.
+                text = re.sub(r"^(\s*)\$(?=(?:[\w.-]+:)?fix-bug\b)", r"\1/", text, flags=re.M)
+                records = [{"type": "user", "message": {"content": text}}]
+                patches.clear()
+            elif role == "assistant" and records and text:
+                records.append({"type": "assistant", "message": {
+                    "content": [{"type": "text", "text": text}]}})
+    return records
+
+
 def main():
     try:
         data = json.load(sys.stdin)
@@ -153,7 +201,8 @@ def main():
         sys.exit(0)
 
     tool_name = data.get('tool_name', '')
-    if tool_name not in GATED_TOOLS:
+    codex = tool_name == "apply_patch"
+    if not codex and tool_name not in GATED_TOOLS:
         sys.exit(0)
 
     tx_path = data.get('transcript_path')
@@ -162,17 +211,17 @@ def main():
 
     try:
         with open(tx_path, errors='ignore') as fh:
-            lines = fh.readlines()
-    except Exception:
+            if codex:
+                records = codex_records(fh)
+            else:
+                records = []
+                for line in fh.readlines()[-MAX_RECORDS:]:
+                    try:
+                        records.append(json.loads(line))
+                    except ValueError:
+                        continue
+    except OSError:
         sys.exit(0)
-
-    tail = lines[-MAX_RECORDS:] if len(lines) > MAX_RECORDS else lines
-    records = []
-    for line in tail:
-        try:
-            records.append(json.loads(line))
-        except Exception:
-            continue
 
     # Find most recent typed user message
     last_user_idx = None
@@ -230,16 +279,19 @@ def main():
         sys.exit(0)
 
     # No block. Decide mode.
-    if fixbug_active(records, last_user_idx):
+    if fixbug_active(records[:1] if codex else records, last_user_idx):
         sys.stderr.write(
             '[fix-gate] 编辑前请用「[预期] 位置 — 当前行为：… — 目标行为：…」'
             '或「**现状**: … / **预期**: …」说明用户看到的变化，任选一种。\n'
         )
         sys.exit(2)
     else:
-        sys.stderr.write(
-            '[fix-suggest] 编辑前建议用 [预期] 单行或 **现状** / **预期** 两行说明用户看到的变化。\n'
-        )
+        note = '[fix-suggest] 编辑前建议用 [预期] 单行或 **现状** / **预期** 两行说明用户看到的变化。'
+        if codex:
+            print(json.dumps({"hookSpecificOutput": {
+                "hookEventName": "PreToolUse", "additionalContext": note}}, ensure_ascii=False))
+        else:
+            print(note, file=sys.stderr)
         sys.exit(0)
 
 

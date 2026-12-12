@@ -19,7 +19,7 @@ This skill describes where the fix starts, what counts as done, and the paths th
 **预期**: <what the user should see after the fix, no code-layer terms>
 ```
 
-English reports use `**Current**:` / `**Expected**:`. Describe observable behavior in either format. Claude Code's `bug-fix-gate.py` checks the format on the first matching edit after an explicit invocation. For Codex `apply_patch` the skill itself must do this check. The hook does not handle that tool or Codex transcripts.
+English reports use `**Current**:` / `**Expected**:`. Describe observable behavior in either format. State the expectation before editing even when hooks are unavailable. With a readable transcript, `bug-fix-gate.py` checks the first matching Claude Code edit or Codex `apply_patch` after an explicit invocation.
 
 The block doubles as the readback. If the report can reasonably be read two ways, or the fix would change something the user didn't mention, restate it per `${CLAUDE_PLUGIN_ROOT}/references/readback.md` and settle that first. Otherwise keep going.
 

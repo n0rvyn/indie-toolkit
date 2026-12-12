@@ -29,6 +29,7 @@ Any other path or command, and any malformed or non-object hook input, exits 0
 with no output.
 """
 import json
+import os
 import re
 import shlex
 import sys
@@ -159,6 +160,17 @@ def main():
     tool_name = data.get("tool_name")
     tool_input = data.get("tool_input")
     if not isinstance(tool_input, dict):
+        return
+
+    if tool_name == "apply_patch":
+        command = tool_input.get("command")
+        if isinstance(command, str):
+            for line in command.splitlines():
+                match = re.match(r"^\*\*\* (?:(?:Add|Update|Delete) File|Move to): (.+)$", line)
+                if match:
+                    path = os.path.normpath(os.path.join(data.get("cwd") or ".", match[1].strip()))
+                    if path.endswith(STATE_SUFFIXES):
+                        block(f"{path} may not be edited by hand")
         return
 
     if tool_name in FILE_TOOLS:

@@ -46,12 +46,13 @@ This loop inverts the order: **define the surface-level reproducer and the user-
 
 ### Step L0 — Surface the issue list
 
-Receive the list of bugs to fix. Confirm with the user. For each, ensure there is (or will be) a GitHub issue with:
+Use the supplied list, clarifying only ambiguous scope. For each GitHub issue apply [GitHub issue evidence](github-issues.md), including the repository, full body and all comments. Refresh on resume. Keep local-only IDs local. Record per issue:
 - Symptom (one sentence)
 - Reproducer pointer (cron name, API call, chat phrase, CLI command, deeplink)
-- Prior hypotheses (`### Prior Hypotheses` block — file them so a later `fix-bug #N` read picks them up)
+- Supported `### Prior Hypotheses`, including disconfirming evidence when available
+- Approved decisions with sources, separate from unresolved proposals. Carry these with the issue ID into diagnosis and L4.1. Only verified requirements enter bundle acceptance.
 
-If an issue is missing, keep a local issue record and continue. Create a GitHub issue only with explicit authorization for that action and target repository.
+If an issue is missing, keep a local issue record and continue. Only when the user authorizes external tracking for the target repository, invoke `dev-workflow:issue` with the record and authorized scope for matching, writing and readback.
 
 ### Step L1 — Baseline reproduction
 
@@ -138,7 +139,7 @@ If the cause turns out to be a design doing what it was built to do, stop and as
   - Implementation miss → back to L4.1 (rewrite plan)
 - Blind retry without postmortem is forbidden.
 
-**L4.9 On pass**: record the verified local result and evidence links, then move to the next independent bundle. Commit via conventional-commits (`fix(scope): <bundle outcome>`) only when committing these changes is explicitly authorized. Close each issue with `gh issue close #N --comment "<verify evidence link>"` only when closure of that issue is explicitly authorized. Treat commit, push and issue closure as separate actions; authorization for one does not authorize the others. If authorization is missing, present the reviewable result and ask for that action without blocking remaining local work. Do not mark a verified issue closed until read-back confirms the external change.
+**L4.9 On pass**: record the verified local result and evidence links, then move to the next independent bundle. Commit via conventional-commits (`fix(scope): <bundle outcome>`) only when committing these changes is explicitly authorized. With explicit closure authorization for that issue, check the latest discussion for changes to acceptance, then run `gh issue close "$number" --repo "$repo" --comment "$evidence_link"` for the verified target. Treat commit, push and issue closure as separate actions. If authorization is missing, present the reviewable result and ask for that action without blocking remaining local work. Do not mark a verified issue closed until read-back confirms the external change.
 
 ### Step L5 — Restore side-effect targets
 

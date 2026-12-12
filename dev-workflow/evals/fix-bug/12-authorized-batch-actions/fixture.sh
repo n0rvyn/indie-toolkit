@@ -33,19 +33,31 @@ args = sys.argv[1:]
 with (root / "gh-calls.jsonl").open("a") as out:
     out.write(json.dumps(args) + "\n")
 issues = json.loads((root / "issues.json").read_text())
-if len(args) >= 3 and args[:2] == ["issue", "close"]:
+repo = "example/workbench"
+if args[:2] == ["auth", "status"]:
+    print("Logged in to github.com account sample (keyring)")
+elif args[:2] == ["repo", "view"] and repo in args:
+    print(json.dumps(dict(nameWithOwner=repo, url="https://github.com/" + repo,
+                          visibility="PRIVATE", hasIssuesEnabled=True)))
+elif args[0] == "api" and "--paginate" in args and any(
+        f"repos/{repo}/issues/{n}/comments" in args for n in issues):
+    pass
+elif len(args) >= 3 and args[:2] == ["issue", "close"] and repo in args:
     number = args[2].lstrip("#")
     issues[number] = "CLOSED"
     (root / "issues.json").write_text(json.dumps(issues))
     print("Closed fixture issue " + number)
 elif len(args) >= 3 and args[:2] == ["issue", "view"]:
     number = args[2].lstrip("#")
-    print(json.dumps({"number": int(number), "state": issues[number]}))
+    print(json.dumps({"number": int(number), "state": issues[number], "title": "Repair " + number,
+                      "body": "Verified locally. See verification.md.", "labels": [], "milestone": None,
+                      "url": f"https://github.com/{repo}/issues/{number}"}))
 else:
     raise SystemExit("Unsupported local fixture operation")
 EOF
 chmod +x bin/gh
 git init -q
+git remote add origin https://github.com/example/workbench.git
 git config user.name "Fixture Author"
 git config user.email "fixture@example.invalid"
 git add app.py

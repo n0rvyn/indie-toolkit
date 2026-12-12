@@ -1,6 +1,6 @@
 ---
 name: fix-bug
-description: "Use when the user reports an error with stack trace or screenshot, describes unexpected behavior, build/test failures occur, OR provides a batch of issues to fix against a running system that exposes an end-to-end verification surface — API, CLI, REPL, chat agent, or mobile deeplink ('fix these N issues against the API', 'dogfood this batch', '修一批 issue 通过平台自验证'). Triggers: '修 bug', '报错', '不work', '为什么', 'fix this', stack trace pasted, multi-issue list, `#N` / `issue N` GitHub references. Single-bug input is diagnosed and fixed directly; multi-issue input WITH the verification surface present switches to multi-issue loop mode (multi-issue WITHOUT a verification surface is handled one issue at a time). Compound 'why does X behave + fix X' inputs stay here — answer the why from primary sources before guessing. Not when: user only wants an explanation of behavior with no reported defect (answer directly), or wants a feature added (use brainstorm or write-plan)."
+description: "Use when the user reports an error with stack trace or screenshot, describes unexpected behavior, build/test failures occur, OR provides a batch of issues to fix against a running system that exposes an end-to-end verification surface — API, CLI, REPL, chat agent, or mobile deeplink ('fix these N issues against the API', 'dogfood this batch', '修一批 issue 通过平台自验证'). Triggers: '修 bug', '报错', '不work', '为什么', 'fix this', stack trace pasted, multi-issue repair list, requests to fix GitHub issue `#N`. Route list, read, filing and comment-only requests to the issue skill. Single-bug input is diagnosed and fixed directly; multi-issue input WITH the verification surface present switches to multi-issue loop mode (multi-issue WITHOUT a verification surface is handled one issue at a time). Compound 'why does X behave + fix X' inputs stay here — answer the why from primary sources before guessing. Not when: user only wants an explanation of behavior with no reported defect (answer directly), or wants a feature added (use brainstorm or write-plan)."
 effort: high
 ---
 
@@ -24,8 +24,9 @@ English reports use `**Current**:` / `**Expected**:` (ASCII colon). While `/fix-
 The block doubles as the readback. If the report can reasonably be read two ways, or the fix would change something the user didn't mention, restate it per `${CLAUDE_PLUGIN_ROOT}/references/readback.md` and settle that first. If the report is clear, write the block and keep going; don't stop for confirmation.
 
 **Inputs:**
-- Missing repro steps, expected behavior or the error text: ask for all the missing pieces in one message.
-- `#N` / `issue N`: run `gh issue view N --json title,body,labels`. Treat anything under `### Prior Hypotheses` as the first things to check.
+- For GitHub `#N`, `issue N` or an issue URL, first read `../../references/github-issues.md` relative to this skill. Verify the project and repository. Read the full body and all comments, including later corrections, before writing Current / Expected or choosing a repair. Refresh on resume. A bare request to view or file belongs to `/issue` and authorizes no fix.
+- For each issue, keep the source URL, observed facts, active and disproved `### Prior Hypotheses`, approved decisions with sources, and unresolved proposals separate. Test only hypotheses still consistent with the evidence. Do not promote proposed behavior to Expected or acceptance. If the user has left an essential decision open, investigate independently and ask about that decision before changing it.
+- Look for missing repro steps, expected behavior or error text in the supplied evidence first. Ask only for remaining essential inputs together.
 - Two or more issues against a system with an end-to-end verification surface, where the user expects verification through that surface: follow `${CLAUDE_PLUGIN_ROOT}/references/multi-issue-loop.md`.
 - Swift / Apple project (`.swift`, `.xcodeproj`, `.xcworkspace`): load `apple-dev:apple-swift-context` before changing code.
 
@@ -44,7 +45,7 @@ Read the evidence yourself first. If that first read confirms the cause (you can
 - the error text, stack trace and log excerpts, verbatim
 - the repro steps
 - file paths of any logs, screenshots or reports. An image pasted into chat can't be passed; describe it in text and say that it is a description.
-- the `gh issue view` body, including `### Prior Hypotheses`, if the work came from an issue
+- for GitHub work, each issue's repository, number, body, relevant comments and corrections with links, surviving and rejected hypotheses, approved decisions and unresolved proposals
 - any KB hits
 - at the Circling point, every failed hypothesis with what was tried and what was observed
 
@@ -89,10 +90,10 @@ Tools worth reaching for when they fit:
 - No code edit before the Current / Expected block.
 - Don't change user-visible behavior beyond the bug without asking.
 - **Fix size decides whether to plan.**
-  - A fix that spans many files, changes architecture, or replaces a design: write a plan with `dev-workflow:write-plan` and wait for approval. Make the literal line `Caller: dev-workflow:fix-bug` the first line of that prompt, followed by the diagnosis evidence: the confirmed cause with file:line, the other sites with the same cause, the affected consumers, and the replacement costs if a design is being replaced.
+  - A fix that spans many files, changes architecture, or replaces a design: write a plan with `dev-workflow:write-plan` and wait for approval. Make the literal line `Caller: dev-workflow:fix-bug` the first line of that prompt, followed by the diagnosis evidence: the confirmed cause with file:line, the other sites with the same cause, the affected consumers, and the replacement costs if a design is being replaced. Pass the issue links, approved decisions and unresolved proposals separately for each issue.
   - A small, local fix: just make it.
 - A subagent saying it wrote a file is a claim. Check the file is on disk before acting on it.
-- For work that came from issue `#N`, close it only when the user has explicitly authorized closure of that issue. Ask only if that authorization is missing; an instruction to fix or verify it is not closure authorization.
+- For work that came from issue `#N`, close it only when the user has explicitly authorized closure of that issue. Pin the verified repository, refresh the discussion for changes to acceptance before closure and read back the state. Ask only if that authorization is missing. An instruction to fix or verify it is not closure authorization.
 - If the cause was non-obvious, suggest `/collect-lesson` at the end.
 
 ## Completion Criteria

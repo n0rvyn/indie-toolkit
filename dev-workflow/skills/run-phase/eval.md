@@ -1,5 +1,7 @@
 # run-phase Eval
 
+Cases: `evals/run-phase/` covers scoped issue archival. The existing phase workflow checks follow.
+
 ## Trigger Tests
 - "run phase 2"
 - "start phase 1"

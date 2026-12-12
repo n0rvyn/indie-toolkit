@@ -558,13 +558,9 @@ If any of the following have issues: execution report (blocked/failed tasks), te
 1. Update state as decided in item 0: `python3 ${CLAUDE_PLUGIN_ROOT}/skills/run-phase/scripts/phase.py step done [--override --reason "<reason>"]`
 2. Update the dev-guide: `python3 ${CLAUDE_PLUGIN_ROOT}/skills/run-phase/scripts/phase.py check-off --dev-guide <path> --phase <N>` ticks this Phase's acceptance criteria and inserts `**Status:** ✅ Completed — <date>`. Its return carries `all_phases_complete`, used in item 5 below.
 3. **Issue archival** (conditional): If Step 6 has items marked as "known issues" or skipped gaps:
-   - Ask: "Create GitHub Issues for {N} deferred items?"
-   - If yes:
-     - Check label existence: `gh label list --json name -q '.[].name'`
-     - If `deferred` label doesn't exist, create it: `gh label create "deferred" --color "FBCA04" --description "Deferred from phase review"`
-     - If `phase-{N}` label doesn't exist, create it: `gh label create "phase-{N}" --color "0E8A16" --description "Phase {N}"`
-     - For each deferred item, run `gh issue create` with labels `deferred` and `phase-{current phase number}`. Use the item description as issue body under `### Symptom`.
-   - Display all created issue URLs.
+   - Reuse explicit authorization or ask whether to record the deferred items in the target repository, including any needed label creation.
+   - If authorized, invoke `dev-workflow:issue` for each item with the verified destination, scope and description under `### Symptom`. Request `deferred` (FBCA04, Deferred from phase review) and `phase-{N}` (0E8A16, Phase {N}) for new issues. Preserve the search, append and readback rules. Do not relabel existing issues without authorization.
+   - Display the verified URLs and distinguish existing records from new ones. Keep unfiled items local.
 4. Remind the user to update project docs:
    - `docs/07-changelog/` — record changes
    - `docs/03-decisions/` — if architectural decisions were made

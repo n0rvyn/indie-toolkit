@@ -73,6 +73,12 @@ commit                                   → conventional commit
 
 `review-before-commit` stays deliberately outside every flow — it is the manual pre-commit double-check you run when you want one, not a pipeline step.
 
+### GitHub issues
+
+`/issue` lists open issues. `/issue #N` reads the report and discussion. An explicit filing request checks ownership and searches open and closed issues before adding evidence or creating a new report. An explicit comment target restricts the write to that issue. [Issue evidence](references/github-issues.md) defines how to recover a failed authentication check and distinguish observations, hypotheses, proposals and approved decisions. The [read-only verifier](skills/issue/scripts/verify_write.py) uses Python 3 and `gh` to check the returned record against the submitted draft.
+
+Some clients send the selected skill separately from the text. Use the original request and any explicit selection confirmed by the host. A skill name in an example or an automatically loaded skill conveys no publication intent. The plugin cannot change the host's approval transcript or override a rejection.
+
 ### Flow C — Bug fix
 
 For reported errors, unexpected behavior, build failures, or batches of issues against a verification surface.
@@ -152,7 +158,7 @@ This pattern applies to "understand X" / "explore Y" dispatches. Verification ag
 | write-dev-guide | interactive | Writes phased dev-guide for multi-unit work |
 | commit | main session (inherit) | Groups changes into conventional commits, applies scoped ignore rules, and cleans up verified disposable artifacts when authorized |
 | review-before-commit | interactive | Pre-commit semantic review via `change-classifier`, targeted verification against code and current official sources, then disposition of confirmed high/medium risks; incomplete checks stay visible |
-| issue | interactive | GitHub Issue unified entry point |
+| issue | interactive | Read GitHub issues and comments, match existing reports, record evidence and verify writes |
 | finish-branch | interactive | Test, document, merge/PR/discard |
 
 ### Advanced / internally routed capabilities

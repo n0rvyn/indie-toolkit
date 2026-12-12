@@ -11,7 +11,7 @@
     {
       "name": "dev-workflow",
       "source": "./dev-workflow",
-      "description": "Cross-stack development workflow: brainstorm, planning, phase orchestration, execution, review, debugging, design analysis, knowledge base, commits, and session management",
+      "description": "Cross-stack development workflow for brainstorming, planning, phase orchestration, execution, review, GitHub issue triage, debugging, design analysis, knowledge management, commits and sessions",
       "version": "4.6.0",
       "category": "development",
       "tags": [
@@ -19,6 +19,7 @@
         "planning",
         "review",
         "debugging",
+        "github-issues",
         "design",
         "git",
         "session-management"

@@ -54,6 +54,7 @@ Collect the following before writing:
     - the confirmed cause, with file:line
     - other sites with the same cause
     - affected consumers, with what each reads now vs after the fix
+    - for issue-based repairs, preserve issue links, approved decisions with sources and unresolved proposals per issue. Keep unresolved proposals in Decision Points only, outside task scope, expected behavior and acceptance tests.
     - when a design is being replaced: what the old design was for, what the replacement newly costs, and under what condition the old path would come back
 
     Record it under the plan header's `**Bug diagnosis:**` field. Every cause, sibling site and affected consumer must be handled by a task, or waived in an explicit Decision Point. A replacement's new costs become tasks or explicitly accepted defects, and its come-back condition stays in the header. `plan-verifier` reads the diagnosis from the plan file, not from main-context memory.

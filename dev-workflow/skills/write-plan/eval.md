@@ -1,5 +1,7 @@
 # write-plan Eval
 
+Cases: `evals/write-plan/` covers issue-based decision handling. The existing plan format and workflow checks follow.
+
 ## Trigger Tests
 - "Create a plan for implementing user authentication"
 - "I have a spec and need implementation steps"

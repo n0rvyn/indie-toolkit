@@ -1,6 +1,6 @@
 # run-phase Eval
 
-Cases: `evals/run-phase/` covers scoped issue archival. The existing phase workflow checks follow.
+Cases: `evals/run-phase/` covers scoped issue archival and presenting a UI change. Run `claude plugin eval dev-workflow --tag run-phase --no-publish`. The existing phase workflow checks follow.
 
 ## Trigger Tests
 - "run phase 2"

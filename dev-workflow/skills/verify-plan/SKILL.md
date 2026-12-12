@@ -9,7 +9,7 @@ effort: medium
 
 This skill dispatches the `dev-workflow:plan-verifier` agent to validate an implementation plan in a separate context so it starts with a fresh, unbiased perspective.
 
-**Mode:** VERIFY-ONLY. This skill dispatches plan-verifier (read-only) and writes only to `.claude/reviews/`. No source files are modified. As a clarity aid (not enforced), the dispatching context may echo `[Mode: VERIFY — read-only]` as the first line of its response before invoking this skill, so the user has explicit confirmation that no execution is about to happen.
+**Mode:** VERIFY-ONLY. The verifier records findings under `.claude/reviews/`. The caller records revisions, decisions and the verdict in the plan as authorized. Do not edit source or start execution. Technical approval grants no user authorization.
 
 **Optional flag: `--fast`**
 When passed: use Sonnet instead of Opus for verification.
@@ -87,12 +87,12 @@ When the agent completes:
 
 1. Check the agent's return for a `Report:` path. If present, read the report file.
    - If the agent was truncated (no `Report:` in return): search `.claude/reviews/plan-verifier-*.md` for the most recent file. If found with `**Status:** in-progress`, the agent was truncated — use the partial results and note: "⚠️ Verifier was truncated. Partial results below — some strategies may not have run."
-2. Present the summary to the user
+2. Keep the complete report, verdict, advisories and decision records for the caller. When the proposal was already shown, give the verdict and only new findings, changes or outstanding choices that affect the decision or acceptance. Say what changes for the user and why. With no material change, a short verdict suffices. For standalone review, give enough context to understand the finding. Keep implementation details in the linked report.
 3. Report the verdict. The verdict is mechanical — zero **blocking** findings means approved; advisory findings never block (see plan-verifier's `Verdict rule`):
-   - **Approved** — proceed to Step 4. If the return carries `Advisory items: N > 0`, present them, state plainly that they do not block, and let the user take or leave them. **`Approved` with open advisories is the normal outcome, not a compromise** — do not re-dispatch the verifier to try to clear them.
-   - **Must revise** — at least one blocking finding exists; the summary lists them. Apply the revisions to the plan and show the user what changed. **One verification round per plan: do not re-dispatch by default.** Re-verify only when the user asks, or when the revision changed the plan's structure (tasks added or removed, a different architecture). A structural rewrite is effectively a new plan. Measured across 57 plans before this rule: each round cost ~$5 / 18 min, 2.7 rounds per plan on average, and only 13 plans ever reached `Approved`. The verdict rarely converged, and at least 15 of the 40 plans still at `must-revise` were executed anyway, so repeated rounds bought little.
+   - **Approved** — flag consequential advisories as non-blocking. Leave the full list in the report. Do not re-dispatch the verifier to clear advisories.
+   - **Must revise** — explain each blocker and its consequence. Apply only authorized revisions to the plan. Keep new choices open for item 5. **One verification round per plan: do not re-dispatch by default.** Re-verify only when the user asks, or when the revision changed the plan's structure (tasks added or removed, a different architecture). A structural rewrite is effectively a new plan. Measured across 57 plans before this rule: each round cost ~$5 / 18 min, 2.7 rounds per plan on average, and only 13 plans ever reached `Approved`. The verdict rarely converged, and at least 15 of the 40 plans still at `must-revise` were executed anyway, so repeated rounds bought little.
    - ⛔ Do not treat an advisory item as a reason to revise, and do not ask the user to adjudicate one before proceeding. Prior to this rule the verifier returned `must-revise` on 54 of 63 runs with **zero** approvals in 30 days, and every run ended by the orchestrator overriding it — which is what made the verdict meaningless.
-4. For detailed analysis: read the full report at the path returned by the agent
+4. Treat any new scope, behavior or material trade-off as a proposal for the user to decide before adopting it. Preserve settled decisions.
 5. **Decision Points:** Check the agent's return for `Decisions:` count.
    - If Decisions > 0:
      - First time this session: Read `${CLAUDE_PLUGIN_ROOT}/references/decision-points.md`
@@ -100,7 +100,7 @@ When the agent completes:
        - Source file: the verification report
        - Mode: `mixed`
        - Recording: `default`
-   - Then proceed to Step 4
+6. After task edits rerun `python3 "${CLAUDE_PLUGIN_ROOT}/skills/write-plan/scripts/lint_plan.py" <plan-file>` and resolve format errors before handoff. Follow Step 4 for approved plans.
 
 ### Step 4: Mark Verified
 
@@ -117,7 +117,7 @@ When the plan is approved:
 - **Advisories:** {N, carried not fixed — one line each; or `none`}
 ```
 
-2. Suggest next step: `dev-workflow:execute-plan`
+2. Return the verdict and report path to the caller. Respect its approval boundary.
 
 ## Completion Criteria
 

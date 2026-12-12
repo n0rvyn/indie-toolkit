@@ -1,5 +1,7 @@
 # verify-plan Eval
 
+Cases: `evals/verify-plan/` covers reporting a review after the proposal. Run `claude plugin eval dev-workflow --tag verify-plan --no-publish`.
+
 ## Trigger Tests
 - "Verify this plan before I start coding"
 - "Check the plan for issues"
@@ -11,14 +13,13 @@
 
 ## Output Assertions
 - [ ] Output includes verdict: Approved | Must-revise
-- [ ] Output includes falsifiable error candidates tested
-- [ ] Must-revise items include specific revision instructions
+- [ ] The full review report preserves the tested error candidates and specific revision instructions for blockers.
 - [ ] Previously resolved decisions (Chosen: in plan) are not re-asked
 - [ ] Dispatch prompt template must reference dev-workflow/.out-of-scope/ archive directory.
 - [ ] `contract_version: 1` plans missing `Impact Map` or `Task Contract` fields are must-revise
 - [ ] Legacy plans without `contract_version` receive a warning rather than a hard failure for missing contract fields
 
-- [ ] Frontmatter marks this skill `user-invocable: false` while keeping model routing available
+- [ ] Frontmatter keeps this skill available for direct and model invocation.
 - [ ] Internal route phrases trigger this skill without user slash-command wording
 
 ## Contract Fixtures

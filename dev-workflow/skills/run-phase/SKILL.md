@@ -234,8 +234,8 @@ This checkpoint catches scope pollution and aligns visual expectations before wr
    - If no matches or directory does not exist: skip silently
 5. **Read source files:** Read the design doc, design analysis, crystal file (if any), and key codebase files relevant to the Phase scope. This grounds the plan in actual code state.
 6. **Write the plan** following the Plan Writing Reference in `${CLAUDE_PLUGIN_ROOT}/skills/write-plan/SKILL.md`. Use the gathered Phase context as inputs. Save to `docs/06-plans/YYYY-MM-DD-<feature-name>-plan.md`.
-7. Update state: `python3 ${CLAUDE_PLUGIN_ROOT}/skills/run-phase/scripts/phase.py set plan_file=<path>`
-8. Present plan summary to user (task count, key files)
+7. Update state: `python3 ${CLAUDE_PLUGIN_ROOT}/skills/run-phase/scripts/phase.py set plan_file=<path>`. Run `python3 ${CLAUDE_PLUGIN_ROOT}/skills/run-phase/scripts/phase.py plan-facts --plan <path> --design-doc <path-or-none> --crystal <path-or-none>`. Check `lint.ok` even when the command succeeds. Fix plan errors and rerun until clean.
+8. Read and apply [write-plan § User-facing Proposal](../write-plan/SKILL.md#user-facing-proposal) in the main context. Use the phase plan and its acceptance criteria. If the proposal was already approved, report only material changes. Keep the existing decision and UX checkpoints. Skip the standalone planning flow.
 9. **Decision Points:** Check the `## Decisions` section of the plan file.
    - If Decisions > 0:
      - First time this session: Read `${CLAUDE_PLUGIN_ROOT}/references/decision-points.md`
@@ -243,7 +243,7 @@ This checkpoint catches scope pollution and aligns visual expectations before wr
        - Source file: the plan file
        - Mode: `full`
        - Recording: `default`
-10. `python3 ${CLAUDE_PLUGIN_ROOT}/skills/run-phase/scripts/phase.py plan-facts --plan <path> --design-doc <path-or-none> --crystal <path-or-none>` reports `tasks`, `fast` and `auto_approve`. `fast:true` → mark `--fast` for Step 3 (use Sonnet for verification). `fast:false` → no flag (use Opus default).
+10. Refresh `plan-facts` from item 7 after plan edits or on resume. Use `--fast` for Step 3 only when `fast:true`.
 11. **PushNotification checkpoint 1**: if the plan's `## Decisions` section has > 0 unresolved DPs, emit a `PushNotification` with message like `Phase {N} plan ready — {K} decisions await your input` (see "## User-Visible Notifications" above).
 
 ### Step 2.5: UX Review (conditional)
@@ -255,39 +255,24 @@ This checkpoint catches scope pollution and aligns visual expectations before wr
 3. Read the design doc's `## User Journeys` section (`ux-map`'s `rows` already carries the assertion ↔ task ↔ user-interaction mapping; only the journeys section still needs a read)
 4. `ux-map`'s output is the mapping table: `rows` (`{ux_id, assertion, tasks, user_interaction, mapped}`) and `unmapped_ui_tasks`.
 
-5. Present to user:
-
-```
-UX Assertion Coverage:
-
-| UX ID | Assertion | Plan Task(s) | User Interaction | Status |
-|-------|-----------|-------------|-----------------|--------|
-| UX-001 | {assertion text} | Task 3, Task 5 | {from task's User interaction: line, or "—"} | ✅ Mapped |
-| UX-002 | {assertion text} | — | — | ❌ No task |
-| UX-003 | {assertion text} | Task 7 | {from task} | ✅ Mapped |
-
-Unmapped UI tasks (no UX ref):
-- Task 4: {task title} — {reason or "needs UX assertion?"}
-
-Confirm this mapping is correct, or provide corrections.
-```
+5. Ask the user to confirm the UX coverage. Group it by what the user does and sees. Include every missing interaction and explain any UI change without a matching requirement. Use the same preview as the proposal. Keep the complete assertion-to-task mapping available for inspection without repeating the proposal.
 
 6. Wait for user response:
    - **User confirms**: proceed to Step 3
    - **User provides corrections**:
      - For minor fixes (add/correct `UX ref:` lines, adjust `User interaction:` text): edit the plan file directly
      - For structural changes (add missing tasks, redesign task scope): revise the plan directly in main context
-     - Re-present the mapping for confirmation after corrections
+     - Rerun `ux-map` and present the corrected coverage for confirmation
    - Max 2 correction cycles; after that, ask via AskUserQuestion (three options: proceed with noted gaps / one more correction round / switch to `/dev-workflow:brainstorm` to re-align). Do NOT proceed unilaterally — the noted gaps are UX-mapping gaps, exactly the "先这样" case global CLAUDE.md forbids deciding alone. If brainstorm is chosen: re-enter this Step after brainstorm concludes; do not advance `phase_step`.
 
 7. No further state write here — `step ux-review` in item 1 already recorded this step; corrections in this step land in the plan file, not the state file.
 
 ### Step 3: Verify
 
-**Auto-approve condition:** `plan-facts.auto_approve` from Step 2 item 10 (≤3 tasks, no design doc, no crystal file).
+Use Step 2 item 10 on the current plan. Resolve lint errors before either verification route. `plan-facts.auto_approve` requires passing lint, ≤3 tasks, no design doc and no crystal file. It only skips technical review. All required user decisions and UX approval still apply.
 
 When `auto_approve:true`, skip full agent verification. Instead:
-1. `plan-facts.lint` (already computed in Step 2 item 10) is the sanity check — it reports what `write-plan/scripts/lint_plan.py` finds (each task has `**Files:**`/`**Steps:**`, no obvious gaps). Note any findings.
+1. Surface only new warnings that affect the decision or acceptance.
 2. Update state: `python3 ${CLAUDE_PLUGIN_ROOT}/skills/run-phase/scripts/phase.py step verify` then `python3 ${CLAUDE_PLUGIN_ROOT}/skills/run-phase/scripts/phase.py set verification_report="auto-approved (small plan)"`
 3. Skip to Step 4
 

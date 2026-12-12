@@ -41,8 +41,19 @@ def strip_fences(text):
     return "".join(out)
 
 
+def requires_task_contract(text):
+    """Match execute-plan's versioned-plan rule only in the opening frontmatter."""
+    header = re.match(r"\A\ufeff?---[ \t]*\r?\n(.*?)^---[ \t]*\r?$", text, re.M | re.S)
+    if not header:
+        return False
+    version = re.search(r"""^contract_version:[ \t]*['"]?(\d+)['"]?[ \t]*(?:#.*)?\r?$""",
+                        header.group(1), re.M)
+    return bool(version and int(version[1]) >= 1)
+
+
 def lint(text):
     text = strip_fences(text)
+    needs_contract = requires_task_contract(text)
     errors, warnings = [], []
     lines = text.splitlines()
 
@@ -69,6 +80,8 @@ def lint(text):
             warnings.append({"task": tid, "msg": f"suffix `-{t['suffix']}` is not one downstream tools recognize (`-tests` / `-impl`)"})
         if "**Files:**" not in body:
             errors.append({"task": tid, "msg": "missing `**Files:**`"})
+        if needs_contract and not re.search(r"^[ \t]*\*\*Task Contract:\*\*", body, re.M):
+            errors.append({"task": tid, "msg": "missing `**Task Contract:**` — execute-plan skips this task"})
         if "**Verify:**" not in body:
             errors.append({"task": tid, "msg": "missing `**Verify:**` — the execute-plan agent runs this to decide pass/fail"})
         dep_value = None

@@ -1,6 +1,6 @@
 # write-plan Eval
 
-Cases: `evals/write-plan/` covers issue-based decision handling. The existing plan format and workflow checks follow.
+Cases: `evals/write-plan/` covers issue decisions, chat-only fixes and architecture proposals. Run `claude plugin eval dev-workflow --tag write-plan --no-publish`. The existing plan format and workflow checks follow.
 
 ## Trigger Tests
 - "Create a plan for implementing user authentication"
@@ -12,7 +12,7 @@ Cases: `evals/write-plan/` covers issue-based decision handling. The existing pl
 - "Review my existing plan"
 
 ## Output Assertions
-- [ ] Output includes plan file path at docs/06-plans/
+- [ ] An authorized written plan is linked under docs/06-plans/ and passed to verify-plan by exact path.
 - [ ] Plan has task structure with Files/Steps/Verify sections per task
 - [ ] Plan frontmatter includes `contract_version: 2` (new plans; v1 still legal but warns once)
 - [ ] Plan includes `## Impact Map`
@@ -30,7 +30,7 @@ Cases: `evals/write-plan/` covers issue-based decision handling. The existing pl
 - [ ] Step 1 item 8 Pre-flight Audit references ${CLAUDE_PLUGIN_ROOT}/references/deep-modules-pattern.md for module-shape scan (shallow / adapter / locality signals), with declarative-UI caveat
 - [ ] Task Structure section contains the "On the verify-first ordering" callout pointing to ${CLAUDE_PLUGIN_ROOT}/references/tdd-research-2026.md
 - [ ] Existing line "vertical slice per Pocock TDD" remains present in Task Structure section (regression: do not remove)
-- [ ] Decision points presented if any ambiguities exist
+- [ ] Only unresolved choices that affect the outcome are presented for decision.
 
 ## Contract Fixtures
 

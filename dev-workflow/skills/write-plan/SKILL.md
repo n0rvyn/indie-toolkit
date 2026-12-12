@@ -1,16 +1,27 @@
 ---
 name: write-plan
-description: "Use when the user says 'write a plan', 'plan this', 'break this into tasks', '写计划', '拆分任务', or has requirements/specs for a multi-step task before touching code. Also invoked by `fix-bug` for large fixes (multi-file, architectural, or replacing a design), which pass their diagnosis evidence into the plan's `**Bug diagnosis:**` field. Creates structured implementation plans with self-contained, verifiable tasks — each task lists files to touch, steps to take, and verification commands. Not when: trivial single-file change with no consumer fan-out (just do it), plan file already exists (use verify-plan), or requirements still unclear (use brainstorm). For phase-driven development, run-phase calls this internally."
+description: "Use for a proposal before edits ('show me your plan before making any changes') or when the user says 'write a plan', 'plan this', 'break this into tasks', '写计划', '拆分任务', or has requirements/specs for a multi-step task before touching code. Also invoked by `fix-bug` for large fixes (multi-file, architectural, or replacing a design), which pass their diagnosis evidence into the plan's `**Bug diagnosis:**` field. Creates structured implementation plans with self-contained, verifiable tasks — each task lists files to touch, steps to take, and verification commands. Not when: trivial single-file change with no requested plan or consumer fan-out, plan file already exists (use verify-plan), or requirements still unclear (use brainstorm). For phase-driven development, run-phase calls this internally."
 effort: medium
 ---
 
 ## Behavior Note
 
-When invoked **standalone** (user runs write-plan directly): this skill automatically chains
-to `dev-workflow:verify-plan` at Step 4 — plan writing and verification happen in one flow.
+If the user wants a proposal in chat or asks to review before **any changes**, gather evidence read-only, present the **User-facing Proposal** below and stop at the requested review point. Skip project writes (including health state), scaffolding and file-based verification. An explicit request for a plan file authorizes writing the plan within scope. Approval to plan does not authorize execution.
+
+Standalone plans include technical verification in Step 3.
 
 When invoked via **`run-phase`** orchestration: run-phase writes the plan in main context
 using the Plan Writing Reference below, and manages verification as a separate explicit step.
+
+## User-facing Proposal
+
+Use the current plan as the single source of truth, or the request and verified evidence before a file is authorized. Write the proposal directly in the conversation. Keep the executable detail in the plan, including tasks, dependencies and verification steps. No second document, model call or fixed reporting template.
+
+Lead with the recommendation. Explain the problem and why this approach fits. Describe what people will experience, what stays unchanged where relevant, and how to tell it worked. Separate proposed behavior from tests and measured results. Keep technical details that affect the decision, including meaningful alternatives, trade-offs and risks. Leave task counts, file lists and commands in the plan unless asked.
+
+Choose the clearest form. A small fix can take a sentence. Compare real alternatives when the choice matters. For a UI change, show the actual target screen and a labeled preview based on that same view, size, appearance and data. If the baseline is unavailable, identify the missing evidence and leave the visual comparison open.
+
+Check silently before sending: Can the reader see why this matters, judge the recommendation, picture the outcome, identify any choice they own and spot any cost that could change their decision? Ask only about unresolved choices. Carry approved decisions back into the plan. Revisit approval only if the scope, behavior or material trade-offs change.
 
 ## Skill Scope: one plan = one conceptual unit
 
@@ -66,7 +77,7 @@ If any of these are unclear, ask the user before writing.
 
 Read relevant source files (design docs, existing code the plan will touch, crystal files) to understand the current state. Then write the plan following the **Plan Writing Reference** below.
 
-Save the plan to `docs/06-plans/YYYY-MM-DD-<feature-name>-plan.md`.
+Save the plan to `docs/06-plans/YYYY-MM-DD-<feature-name>-plan.md`. Use `contract_version: 2` for new plans. Preserve the approved outcomes, boundaries and acceptance criteria when expanding a proposal into tasks.
 
 Then lint it:
 
@@ -74,11 +85,11 @@ Then lint it:
 python3 "${CLAUDE_SKILL_DIR}/scripts/lint_plan.py" docs/06-plans/<plan-file>.md
 ```
 
-It checks only the formats downstream tools depend on, using execute-plan's own parser: every task heading is one execute-plan can see (`### Task N:` / `### Task N-tests:` / `### Task N-impl:`), each task has `**Files:**` and `**Verify:**`, `**Depends on:**` names one existing task (or says `None`), and `-tests` / `-impl` come in pairs. Exit 1 → fix every listed error in the plan and lint again before Step 2.5; a plan that fails lint loses tasks silently at execution. Warnings go into the Step 3 summary.
+Lint checks task headings, `**Files:**`, `**Verify:**`, dependencies and test/implementation pairs. Every task in a plan with `contract_version: 1` or later also needs `**Task Contract:**`. Fix errors in the plan and lint again before Step 2.5. Keep the version intact. Carry consequential warnings into the proposal.
 
 ### Step 2.5: Readback (judgment, not a gate)
 
-Follow `${CLAUDE_PLUGIN_ROOT}/references/readback.md`. If the request had two readings that lead to different plans, or the plan adds scope the user did not ask for, put a short plain-language readback in front of the plan summary: what the user asked, what the plan does, and what they will see when it is done. Mark any added scope with `⚠️ AI 补充`. Otherwise skip it. Don't stop for confirmation here; Step 3 already puts the plan in front of the user.
+Follow `${CLAUDE_PLUGIN_ROOT}/references/readback.md`. If two readings lead to different plans, explain the difference in the proposal. Mark any suggested extra scope `⚠️ AI 补充` and keep it out of tasks pending approval. Fold this into Step 3 without a second readback or approval request.
 
 Skip this step when called from `run-phase` or `next-increment` (they confirm at their own boundary) or from `fix-bug` (its Current / Expected block already did this).
 
@@ -86,10 +97,7 @@ Skip this step when called from `run-phase` or `next-increment` (they confirm at
 
 After writing the plan:
 
-1. Present a summary to the user:
-   - Plan file path
-   - Number of tasks
-   - Key files to be created/modified
+1. Present the **User-facing Proposal** above. If the user already approved it, report only material changes. Include a link to the plan for detail.
 
 2. **Decision Points:** Check the `## Decisions` section of the plan file.
    - If Decisions > 0:
@@ -98,12 +106,12 @@ After writing the plan:
        - Source file: the plan file
        - Mode: `full`
        - Recording: `default`
-3. Invoke `dev-workflow:verify-plan` to validate the plan before execution
+3. Invoke `dev-workflow:verify-plan` with the exact plan path before execution. Keep any user or caller approval requirement in force.
 
 ## Completion Criteria
 
-- Plan file written to `docs/06-plans/`
-- Verification invoked and plan approved (or user chose to proceed with noted issues)
+- For a chat-only proposal, deliver the recommendation and respect the review boundary.
+- For a written plan, save it under `docs/06-plans/` and verify it (or record the user's choice to proceed with noted issues).
 
 ---
 

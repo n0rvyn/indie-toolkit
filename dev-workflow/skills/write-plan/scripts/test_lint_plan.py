@@ -35,6 +35,22 @@ class LintPlanTests(unittest.TestCase):
         self.assertTrue(r["ok"], msgs(r))
         self.assertEqual(r["tasks"], 3)
 
+    def test_versioned_plan_requires_contract_in_each_task(self):
+        contract = "**Task Contract:**\n- Expected behavior: Save persists.\n"
+        for version in ("1", "2", "'2' # current"):
+            with self.subTest(version=version):
+                plan = f"---\ntype: plan\ncontract_version: {version}\n---\n"
+                plan += task("Task 1: Save") + contract + task("Task 2: Reload")
+                result = L.lint(plan + "```markdown\n" + contract + "```\n")
+                self.assertFalse(result["ok"])
+                self.assertEqual([e["task"] for e in result["errors"]], ["2"])
+                self.assertIn("**Task Contract:**", msgs(result))
+                self.assertTrue(L.lint(plan + contract)["ok"])
+
+    def test_body_example_does_not_upgrade_a_legacy_plan(self):
+        plan = "---\ntype: plan\n---\nExample:\ncontract_version: 2\n" + task("Task 1: Save")
+        self.assertTrue(L.lint(plan)["ok"])
+
     def test_unparseable_task_heading_is_an_error(self):
         r = L.lint(task("Task 1: a") + task("Task 2b-tests: b"))
         self.assertFalse(r["ok"])

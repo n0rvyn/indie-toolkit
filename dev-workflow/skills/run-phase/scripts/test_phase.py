@@ -1734,9 +1734,23 @@ class Item17GapTests(_RootCase):
         out, code = phase.cmd_plan_facts(plan)
         self.assertTrue(out["ok"], out)  # plan-facts itself succeeds; it reports the lint result
         self.assertFalse(out["lint"]["ok"])
+        self.assertFalse(out["auto_approve"])
         msgs = " ".join(e["msg"] for e in out["lint"]["errors"])
         self.assertIn("missing `**Files:**`", msgs)
         self.assertIn("looks like a task heading", msgs)
+
+    def test_small_versioned_plan_needs_task_contract_before_auto_approval(self):
+        r = self.mk()
+        plan = os.path.join(r.root, "plan.md")
+        with open(plan, "w", encoding="utf-8") as f:
+            f.write("---\ncontract_version: 2\n---\n### Task 1: Save\n**Files:** a.py\n**Verify:** test save\n")
+        out, _ = phase.cmd_plan_facts(plan)
+        self.assertFalse(out["auto_approve"])
+        self.assertIn("Task Contract", out["lint"]["errors"][0]["msg"])
+        with open(plan, "a", encoding="utf-8") as f:
+            f.write("**Task Contract:**\n- Expected behavior: Save persists.\n")
+        out, _ = phase.cmd_plan_facts(plan)
+        self.assertTrue(out["auto_approve"])
 
 
 if __name__ == "__main__":

@@ -999,12 +999,13 @@ def cmd_plan_facts(plan_path, design_doc=None, crystal=None):
     n = len(tasks)
     has_design_doc = design_doc not in (None, "none")
     has_crystal = crystal not in (None, "none")
+    lint = lint_plan_lint(text)
     return {
         "ok": True,
         "tasks": n,
         "fast": n < 5,
-        "auto_approve": n <= 3 and not has_design_doc and not has_crystal,
-        "lint": lint_plan_lint(text),
+        "auto_approve": lint["ok"] and n <= 3 and not has_design_doc and not has_crystal,
+        "lint": lint,
     }, 0
 
 

@@ -84,13 +84,13 @@ Some clients send the selected skill separately from the text. Use the original 
 For reported errors, unexpected behavior, build failures, or batches of issues against a verification surface.
 
 ```
-fix-bug                                  → start (现状/预期) + finish line (verified on the real path) + known dead ends; the path is the model's call
+fix-bug                                  → state the symptom and goal once, reproduce, repair and replay the user action and relevant state change
   ↓ (small, local fix)
   direct edit + verify
   ↓ (multi-file / architectural / replacing a design)
   write-plan with the diagnosis evidence → execute-plan + test-changes
   ↓ (optional, post-fix)
-collect-lesson                           → ~/.claude/knowledge/<topic>.md
+collect-lesson                           → docs/09-lessons-learned/ or ~/.claude/knowledge/<category>/
 ```
 
 **When to use**: error with stack trace, unexpected behavior, build/test failures, multi-issue batches.
@@ -151,10 +151,10 @@ This pattern applies to "understand X" / "explore Y" dispatches. Verification ag
 
 | Skill | Type | Description |
 |-------|------|-------------|
-| run-phase | orchestrator | Phase lifecycle: plan → verify → execute (segmented, checkpoint-gated) → test → review → fix → done. State + dev-guide parsing owned by `scripts/phase.py`, the sole writer of `.claude/dev-workflow-state.json` |
+| run-phase | orchestrator | Presents the same proposal as write-plan. Requires passing format checks before verification and segmented execution, then tests, reviews and fixes the phase. State + dev-guide parsing owned by `scripts/phase.py`, the sole writer of `.claude/dev-workflow-state.json` |
 | review-execution | dispatcher | **The single review dispatcher for this marketplace.** 5 always-on lenses (correctness / test-coverage / breaking-changes / root-cause-depth / secrets-and-transport) + `implementation-reviewer` when given a plan + Apple reviewers routed by what the diff touches. Inputs: `plan_path`, `scope_files`, `mode` (`gated` \| `advisory`). Callers pass inputs, not agent lists — `run-phase` Step 6, `execute-plan`'s standalone finish, `/afk` dev-guide mode's per-phase gate and `/afk`'s terminal stop all route through it |
-| fix-bug | interactive | Bug fixing by outcome: plain-language 现状/预期, probable causes tested before repair, unresolved issues retained, diagnosis preserved in plans, real-path verification; external actions follow explicit authorization |
-| write-plan | interactive | Writes implementation plan with Impact Map and Task Contract |
+| fix-bug | interactive | State the symptom and goal once. Reproduce the failure, test probable causes, keep unresolved issues and carry diagnosis into plans. Replay the user's actions and relevant state changes. External actions require explicit authorization. |
+| write-plan | interactive | Presents a decision-focused proposal in chat. Keeps tasks, Impact Map and verification in one execution plan when writing is authorized. Checks each versioned task for its Task Contract. |
 | write-dev-guide | interactive | Writes phased dev-guide for multi-unit work |
 | commit | main session (inherit) | Groups each change with its build dependencies, preserves unrelated staged work, applies scoped ignore rules and cleans up verified disposable artifacts when authorized |
 | review-before-commit | interactive | Pre-commit semantic review via `change-classifier`, targeted verification against code and current official sources, then disposition of confirmed high/medium risks; incomplete checks stay visible |
@@ -171,17 +171,17 @@ This pattern applies to "understand X" / "explore Y" dispatches. Verification ag
 | test-changes | dispatcher | Dispatches test-runner agent for build/test/lint suite execution |
 | brainstorm | interactive | Design exploration before implementation |
 | design-decision | interactive | Trade-off analysis with essential/accidental complexity |
-| handoff | main session (inherit) | Session-end entry with a scoped, evidence-led workspace tidy review (recommendations only; protects baselines, unfinished work and uncertain artifacts; no cleanup hook/script): on 'handoff' writes a handoff with relative paths for the next session or collaborator; on 'handoff or done' decides between that and closing with nothing to hand off (dirty tree or any open item → handoff). Both user-driven branches then screen the session for a lesson worth saving (four tests: cost paid, not derivable, reusable elsewhere, settled; default none) and pass survivors to `collect-lesson` one at a time. The callee `/afk` invokes at **every** stop (its only handoff outlet), where the lesson screen is skipped; in dev-guide mode the card is written by `guide.py card`, not this skill. **Not forked** — `context: fork` was dropped in `2ea667f`, and a fork would break both consumers: a forked agent cannot see the live session, and it runs in the background so the doc would not exist on disk before the calling turn ends |
+| handoff | main session (inherit) | Session-end entry with a scoped, evidence-led workspace tidy review (recommendations only; protects baselines, unfinished work and uncertain artifacts; no cleanup hook/script): on 'handoff' writes a handoff with relative paths for the next session or collaborator; on 'handoff or done' decides between that and closing with nothing to hand off (dirty tree or any open item → handoff). Both user-driven branches use the `collect-lesson` screen and pass qualifying findings one at a time with the original save instructions. The callee `/afk` invokes at **every** stop (its only handoff outlet), where the lesson screen is skipped; in dev-guide mode the card is written by `guide.py card`, not this skill. **Not forked** — `context: fork` was dropped in `2ea667f`, and a fork would break both consumers: a forked agent cannot see the live session, and it runs in the background so the doc would not exist on disk before the calling turn ends |
 | generate-design-prompt | interactive | Cross-platform design tool prompt generation (iOS/macOS → Stitch DSL; Web → Figma placeholder); supports initial and refinement modes |
 | understand-design | dispatcher | Dual-channel design prototype analysis, token extraction, platform translation |
-| verify-plan | dispatcher | Gathers context, dispatches plan-verifier agent |
+| verify-plan | dispatcher | Dispatches plan-verifier and retains the full report. After a proposal, surfaces the verdict and material changes or open choices. |
 | next-increment | interactive | Proposes 3-5 archetype-diverse next-step candidates for mature codebases, writes mini-spec for chosen one |
 | write-feature-spec | dispatcher | Gathers context, dispatches feature-spec-writer agent |
 | audit-tokens | fork (sonnet) | Multi-dimensional Claude Code token consumption analysis with self-contained HTML report; auto cost-posture recommendations; auto-invokes its own scripts/diagnose.py for root-cause attribution |
 | fork-this | fork (sonnet) | Mid-session orthogonal split: when topic A's discussion surfaces problem B, generate minimal seed prompt for B in a new session WITHOUT polluting current A context |
 | crystallize | interactive | Lock settled decisions from current session into a persistent crystal file |
-| collect-lesson | interactive | Capture development lessons learned; decides whether a new lesson supersedes, corrects, or only narrows an existing entry, and records `verified_on` for platform constraints |
-| kb | interactive | Cross-project knowledge base search; picks candidates from a title/keyword catalog (semantic, mixed Chinese/English) plus a literal pass, confirmed by reading; hides superseded entries behind their successor and flags platform entries verified on an older Claude Code version |
+| collect-lesson | main session (inherit) | Keep verified, new, reusable findings. Check both stores, save when authorized, report project Git status and distinguish corrections from replacements. |
+| kb | fork (sonnet) | Search project and shared knowledge together. Check titles, keywords and text in both languages, confirm matches by reading, follow replacements and flag platform version changes. |
 | distill-discussion | interactive | Extract structured outputs (crystals, lessons) from raw discussion files |
 | generate-bases-views | interactive | Generate Obsidian Bases (.base) views over crystals, lessons, and vault notes |
 | finalize | interactive | Cross-phase validation: full test suite, acceptance criteria regression, cumulative coverage audit |
@@ -191,7 +191,7 @@ This pattern applies to "understand X" / "explore Y" dispatches. Verification ag
 | Event | Script | Purpose |
 |-------|--------|---------|
 | SessionStart | check-workflow-state.sh | Detects in-progress phase, prompts resume |
-| PreToolUse | bug-fix-gate.py | Enforces the fix-bug flow's **现状: / 预期:** statement before a fix edit lands |
+| PreToolUse | bug-fix-gate.py | Claude Code checks the first matching edit after explicit `/fix-bug` for either a complete `[预期]` line or Current / Expected pair. Codex `apply_patch` and Codex transcripts rely on the skill instructions. |
 | PreToolUse (Bash, `git *`) | scan-secrets.sh | Intercepts git commit (incl. `git -C <path> commit`, `--git-dir`, `cd <dir> && git commit`), blocks if secrets detected in the target repo's staged content |
 | PreToolUse (Edit / Write / MultiEdit / NotebookEdit, Bash) | guard-state-file.py | Denies hand writes of `.claude/dev-workflow-state.json` / `.yml` — file-tool edits, and shell writes (`>`, `tee`, `sed -i`, `cp`/`mv` onto it, interpreter one-liners); `phase.py` is the only writer |
 

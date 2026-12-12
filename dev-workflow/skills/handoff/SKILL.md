@@ -113,7 +113,7 @@ effort: medium
 - 自动裁决（`recommended` DP 采纳了哪个）进 §1；用户裁决在 crystal 里，进 §6 指针，不重抄
 - run log 里同一条判据红了两次、或修了又红——那是 §3「已推翻的」的原料
 
-⛔ **doc 必须带反向指针**：§6 至少列 run-log 与 checkpoint（存在时）的绝对路径；dev-guide mode（及 legacy self-pacing）另列 stop card —— goal mode 不写 stop card，没有这一条可列。实测过一次反面例：`ArtLens/docs/06-plans/HANDOFF-2026-08-18.md` 里 `grep "self-pacing\|run-log\|checkpoint"` 零命中，冷会话只读到 doc 就丢了权威产物。
+⛔ **交接文档必须指向原始记录**。§6 列出 run log 和已有的 checkpoint。dev-guide mode 和旧 self-pacing 另列 stop card，goal mode 没有 stop card。
 
 ## 输出格式
 
@@ -141,11 +141,9 @@ effort: medium
 里程碑 / tag：[git tag 或 commit，无则写「无」]
 
 ### 执行计划（如有）
-来源：[docs/06-plans/xxx.md | ~/.claude/plans/xxx.md | "用户消息内联提供" | 无]
+来源：[docs/06-plans/xxx.md | 本机计划（文件名） | "用户消息内联提供" | 无]
 状态：[全部完成 | 进行中(N/M) | 中断 | 无计划]
 Crystal file：[docs/11-crystals/xxx-crystal.md | 无]
-
-（write-plan 计划在 `docs/06-plans/`，内置 /plan 计划在 `~/.claude/plans/`，新会话可直接 Read）
 
 ## 2. 现在能跑到哪一步
 
@@ -172,10 +170,8 @@ Crystal file：[docs/11-crystals/xxx-crystal.md | 无]
 
 ## 6. 关键文件
 
-- ⭐ `绝对路径` — 说明（⭐ = 新会话必读）
-- `绝对路径` — 说明
-
-（自主运行模式（afk 或旧 self-pacing 产物）下，这一节**必须**含 run-log 与 checkpoint（存在时）的绝对路径；dev-guide mode / legacy self-pacing 另含 stop card —— goal mode 没有 stop card）
+- ⭐ `相对仓库根目录的路径` — 说明（⭐ = 新会话必读）
+- `相对仓库根目录的路径` — 说明
 
 ## 7. 下一步
 
@@ -191,10 +187,10 @@ Crystal file：[docs/11-crystals/xxx-crystal.md | 无]
 读取当前会话上下文，生成上述格式。要求：
 
 1. 信息密度高，去掉废话
-2. **绝对路径**
-3. 具体报错/日志**原文**（如有）
+2. 仓库内的交接文档和入口文件用相对路径。纯文本路径以仓库根目录为准，Markdown 链接以所在文档为准。仓库外的资料标明「仅本机」和可辨认的名称。给用户的聊天回复仍提供完整绝对路径。
+3. 文档中不写本机用户名和私人目录。报错、日志和命令只替换这些路径，其余保留原文。用户原话含私人路径时只标出处和轮次。
 4. 关键代码片段直接粘贴，不要说「见某文件」
-5. 计划来源必须写（文件路径或 transcript 路径）
+5. 计划来源必须写（项目文件路径、本机计划名称或会话中的轮次）
 6. 项目有 crystal 文件就在 §6 列出
 
 ### 可核性 —— 这一节是本 skill 的重点

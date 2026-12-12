@@ -5,7 +5,7 @@
 
 input=$(cat)
 
-tool_name=$(echo "$input" | python3 -c "
+tool_name=$(printf '%s' "$input" | python3 -c "
 import sys, json
 try:
     data = json.load(sys.stdin)
@@ -15,6 +15,14 @@ except:
 " 2>/dev/null)
 
 deny_msg='{"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"Direct editing of .pbxproj/.xcworkspace files is prohibited. Use Xcode or xcodebuild to manage project structure."}}'
+if [ "$tool_name" = "apply_patch" ]; then
+    result=$(printf '%s' "$input" | python3 "$(dirname "$0")/codex_patch.py" project)
+    if [ "$result" = "hit" ]; then
+        echo "$deny_msg"
+    fi
+    exit 0
+fi
+
 
 if [ "$tool_name" = "Edit" ] || [ "$tool_name" = "Write" ]; then
     file_path=$(echo "$input" | python3 -c "

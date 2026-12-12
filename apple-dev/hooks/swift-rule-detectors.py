@@ -118,16 +118,31 @@ def main():
 
     tool_name = data.get("tool_name") or ""
     tool_input = data.get("tool_input") or {}
-    path = tool_input.get("file_path") or ""
-    if not path.endswith(".swift"):
-        sys.exit(0)
-
-    text = written_text(tool_name, tool_input)
-    if not text:
-        sys.exit(0)
-
-    is_test_path = re.search(r"Tests?\.swift$", path) is not None
     session_id = data.get("session_id")
+    if tool_name == "apply_patch":
+        from codex_patch import changes, existing
+        notices = []
+        for op, source, target, _, added in changes(data):
+            if op == "Delete" or target.suffix != ".swift":
+                continue
+            if source != target and source.suffix != ".swift":
+                added = existing(source) + "\n" + added
+            notices.extend(detect(str(target), added, session_id))
+        if notices:
+            print(json.dumps({"hookSpecificOutput": {
+                "hookEventName": "PreToolUse",
+                "additionalContext": "\n".join(dict.fromkeys(notices)),
+            }}, ensure_ascii=False))
+        return
+    for notice in detect(tool_input.get("file_path") or "",
+                         written_text(tool_name, tool_input), session_id):
+        print(notice, file=sys.stderr)
+
+
+def detect(path, text, session_id):
+    if not path.endswith(".swift") or not text:
+        return
+    is_test_path = re.search(r"Tests?\.swift$", path) is not None
 
     for key, section, pattern, why in DETECTORS:
         hit = bool(pattern.search(text))
@@ -137,13 +152,11 @@ def main():
             hit = bool(BUTTON_GROUP.search(text))
         if not hit or already_fired(session_id, key):
             continue
-        print(
+        yield (
             f"[swift-rules] 本次写入触发「{section}」。判据全文："
-            f"{REF} 的该节。{why}",
-            file=sys.stderr,
+            f"{REF} 的该节。{why}"
         )
 
-    sys.exit(0)
 
 
 if __name__ == "__main__":

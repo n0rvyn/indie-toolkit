@@ -16,7 +16,8 @@ cannot wedge every Bash call.
   1. deny — `xcodebuild test` with a `name=` destination: clones a new sim, and
      under concurrency the clone storm takes the whole batch down (SOP rule 2).
   2. deny — `xcodebuild test` while another one is already running (SOP rule 1).
-  3. ask  — `xcrun simctl boot`: escalates to a real permission prompt, which is
+  3. ask  — `xcrun simctl boot`: Claude uses ask, Codex verifies a chat reply.
+     This is
      what 禁止行为「未经批准启动模拟器」 asks for (approval, not a self-declared marker).
   4. stderr nudge, never blocks — more than one booted simulator (SOP rule 5).
   7. ask  — killing/kickstarting CoreDeviceService / remotepairingd / remoted while
@@ -493,6 +494,15 @@ def main():
     #    垃圾值跟谁都不相等，于是兜底从「多拦」静默翻成「漏拦」。
     cwd = data.get("cwd") or os.getcwd()
 
+    needs_consent = []
+    warnings = []
+
+    def request(reason):
+        # Claude Code passes tool_use_id too. Do not classify it by that field.
+        if "turn_id" not in data and not os.path.basename(data.get("transcript_path") or "").startswith("rollout-"):
+            decide("ask", reason)
+        needs_consent.append(reason)
+
     for seg in _segments(command):
         cd_hit = _is_invocation(seg, "cd")
         if cd_hit:
@@ -504,8 +514,8 @@ def main():
         if what:
             live = _other_tests_running()
             if live:
-                decide("ask",
-                       f"⚠️ 现在有 {len(live)} 个 `xcodebuild test` 在跑，而你要杀的是 {what}。"
+                warnings.append(f"停止 {what} 会中断正在进行的设备测试。")
+                request(f"⚠️ 现在有 {len(live)} 个 `xcodebuild test` 在跑，而你要杀的是 {what}。"
                        "杀**测试进程本身**没问题；杀的是它脚下的设备/模拟器服务时，"
                        "测试进程还活着、设备通道却断了，失败会长得像产品缺陷或设备故障"
                        "（2026-08-26 实测：kickstart CoreDeviceService 后真机连接当场断，"
@@ -518,8 +528,8 @@ def main():
         if svc:
             wifi = _wifi_only_iphones(_devicectl_devices())
             if wifi:
-                decide("ask",
-                       f"⚠️ 你要杀/重启的是 {svc}，它会让 CoreDevice 隧道按**此刻**的连接重建，"
+                warnings.append(f"重启 {svc} 会让仅通过 Wi-Fi 连接的 iPhone 重建连接。")
+                request(f"⚠️ 你要杀/重启的是 {svc}，它会让 CoreDevice 隧道按**此刻**的连接重建，"
                        f"而 {', '.join(wifi)} 现在只走 Wi-Fi（没插线）。"
                        "2026-09-26 国行 iPhone 实测：在 Wi-Fi 下建立的隧道上，UI 测试恒定 code 74 —— "
                        "国行「无线数据」把所有 UITests-Runner 一起禁了 Wi-Fi（它们共用 XCTRunner 的同一个 UUID），"
@@ -530,7 +540,7 @@ def main():
         # --- 3. unapproved simctl boot -------------------------------------
         hit = _is_invocation(seg, "simctl")
         if hit and "boot" in hit[1][:1]:
-            decide("ask", "CLAUDE.md 禁止行为「未经批准启动模拟器」：boot 需要你本轮明确批准。"
+            request("CLAUDE.md 禁止行为「未经批准启动模拟器」：boot 需要你本轮明确批准。"
                           "批准即放行；不批准的话，只验证能编用 `build-for-testing`，"
                           "或改用真机 `-destination \"platform=iOS,id=<UDID>\"`。")
 
@@ -568,6 +578,16 @@ def main():
 
         # --- 5. SOP location, once per session (nudge only) -----------------
         _sop_pointer(data.get("session_id"))
+
+    if needs_consent:
+        try:
+            import codex_consent
+            if warnings:
+                codex_consent.require(data, " ".join(warnings) + "\n允许执行吗？\n" + command)
+            else:
+                codex_consent.shell(data)
+        except Exception:
+            block("无法核验对话审批，已拦截。")
 
 
 def _sop_pointer(session_id):

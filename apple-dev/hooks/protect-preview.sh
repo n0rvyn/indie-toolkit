@@ -7,7 +7,7 @@
 
 input=$(cat)
 
-tool_name=$(echo "$input" | python3 -c "
+tool_name=$(printf '%s' "$input" | python3 -c "
 import sys, json
 try:
     data = json.load(sys.stdin)
@@ -17,6 +17,11 @@ except:
 " 2>/dev/null)
 
 ask_msg='{"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"ask","permissionDecisionReason":"#Preview is protected visual-feedback infrastructure (render-preview / run-phase visual loop depends on it). When modifying a View, maintain its #Preview — do not delete it as if it were unused code. If you are deleting the entire View, confirm that explicitly."}}'
+if [ "$tool_name" = "apply_patch" ]; then
+    printf '%s' "$input" | python3 "$(dirname "$0")/codex_patch.py" preview || exit 2
+    exit 0
+fi
+
 
 # Count #Preview + PreviewProvider occurrences in a string. Fail-open to 0.
 count_previews() {

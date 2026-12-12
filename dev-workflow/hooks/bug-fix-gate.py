@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """
-PreToolUse hook for Edit / Write / MultiEdit / NotebookEdit.
+Claude Code PreToolUse hook for Edit / Write / MultiEdit / NotebookEdit.
+Codex apply_patch and response_item transcripts are outside this hook.
 
 Goal: prevent the model from jumping to a code change on a reported bug
 without first articulating the user-visible 现状 (current state) and 预期
@@ -57,6 +58,10 @@ BLOCK_PATTERN_ZH = re.compile(
 )
 BLOCK_PATTERN_EN = re.compile(
     r'\*\*Current\*\*\s*:.{0,400}\*\*Expected\*\*\s*:', re.S | re.I
+)
+EXPECTED_LINE = re.compile(
+    r'^[ \t]*\[预期\][ \t]*\S.*?—[ \t]*当前行为[:：][ \t]*\S.*?—[ \t]*目标行为[:：][ \t]*\S',
+    re.M,
 )
 
 SKIP_PREFIXES = (
@@ -217,7 +222,7 @@ def main():
         text = extract_assistant_text(r)
         if not text:
             continue
-        if BLOCK_PATTERN_ZH.search(text) or BLOCK_PATTERN_EN.search(text):
+        if any(pattern.search(text) for pattern in (BLOCK_PATTERN_ZH, BLOCK_PATTERN_EN, EXPECTED_LINE)):
             has_block = True
             break
 
@@ -227,16 +232,13 @@ def main():
     # No block. Decide mode.
     if fixbug_active(records, last_user_idx):
         sys.stderr.write(
-            '[fix-gate] /fix-bug 流程要求在 Edit 前显式写出'
-            '「**现状**: ... / **预期**: ...」两行（用人话，不要写代码层术语）。'
-            '当前未检测到，阻断本次 Edit。\n'
+            '[fix-gate] 编辑前请用「[预期] 位置 — 当前行为：… — 目标行为：…」'
+            '或「**现状**: … / **预期**: …」说明用户看到的变化，任选一种。\n'
         )
         sys.exit(2)
     else:
         sys.stderr.write(
-            '[fix-suggest] 检测到 bug 报告，建议先写'
-            '「**现状**（用户实际看到的）/ **预期**（修完用户应该看到的）」两行再 Edit；'
-            '或调 /fix-bug 走完整流程。\n'
+            '[fix-suggest] 编辑前建议用 [预期] 单行或 **现状** / **预期** 两行说明用户看到的变化。\n'
         )
         sys.exit(0)
 

@@ -73,6 +73,16 @@ run_case "hard-when-fixbug-active-namespaced" \
     "Edit" '{"file_path": "/tmp/some.swift"}' \
     "fix-gate" 2
 
+run_case "accept-existing-expected-line" \
+    "${FIXTURES}/transcript_bug_expected_line.jsonl" \
+    "Edit" '{"file_path": "/tmp/some.swift"}' \
+    "^$" 0
+
+run_case "reject-empty-target" \
+    "${FIXTURES}/transcript_bug_incomplete_line.jsonl" \
+    "Edit" '{"file_path": "/tmp/some.swift"}' \
+    "fix-gate" 2
+
 # Case 4: non-bug user message → no fire
 run_case "no-fire-on-non-bug-message" \
     "${FIXTURES}/transcript_non_bug.jsonl" \

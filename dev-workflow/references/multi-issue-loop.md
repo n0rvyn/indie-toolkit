@@ -126,7 +126,7 @@ If the cause turns out to be a design doing what it was built to do, stop and as
 - Confirm liveness via readiness probe: `curl /healthz` → ok, `curl /readyz` → ready, or equivalent (CLI: re-run a known-good command; mobile: app launches without crash)
 
 **L4.6 End-to-end verify (the bundle reproducer)**
-- Run the surface-level reproducer
+- Replay the L1 actions from the same starting states. Include relevant state transitions as described in [fix-bug](../skills/fix-bug/SKILL.md#what-done-means).
 - Drive the user-perspective check (real user phrasing/action, exact paste)
 - Assert against the acceptance defined in L2
 

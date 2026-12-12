@@ -12,25 +12,27 @@ This skill describes where the fix starts, what counts as done, and the paths th
 
 ## Where it starts
 
-**Current / Expected block.** Before your first Edit / Write / MultiEdit / NotebookEdit, print these two lines:
+**Current / Expected block.** Before the first edit, state the observed and expected behavior once. If an existing instruction calls for `[预期] {位置} — 当前行为：{X} — 目标行为：{Y}`, that line is the block. Reuse it for the same report without repeating it. Otherwise use:
 
 ```
 **现状**: <what the user actually sees now, no code-layer terms>
 **预期**: <what the user should see after the fix, no code-layer terms>
 ```
 
-English reports use `**Current**:` / `**Expected**:` (ASCII colon). While `/fix-bug` is active, `dev-workflow/hooks/bug-fix-gate.py` blocks edits until the block is present. It checks only that the block exists; making it match what the user reported is your job. Both lines describe user-visible behavior, not the cause or the code change.
+English reports use `**Current**:` / `**Expected**:`. Describe observable behavior in either format. Claude Code's `bug-fix-gate.py` checks the format on the first matching edit after an explicit invocation. For Codex `apply_patch` the skill itself must do this check. The hook does not handle that tool or Codex transcripts.
 
-The block doubles as the readback. If the report can reasonably be read two ways, or the fix would change something the user didn't mention, restate it per `${CLAUDE_PLUGIN_ROOT}/references/readback.md` and settle that first. If the report is clear, write the block and keep going; don't stop for confirmation.
+The block doubles as the readback. If the report can reasonably be read two ways, or the fix would change something the user didn't mention, restate it per `${CLAUDE_PLUGIN_ROOT}/references/readback.md` and settle that first. Otherwise keep going.
 
 **Inputs:**
 - For GitHub `#N`, `issue N` or an issue URL, first read `../../references/github-issues.md` relative to this skill. Verify the project and repository. Read the full body and all comments, including later corrections, before writing Current / Expected or choosing a repair. Refresh on resume. A bare request to view or file belongs to `/issue` and authorizes no fix.
 - For each issue, keep the source URL, observed facts, active and disproved `### Prior Hypotheses`, approved decisions with sources, and unresolved proposals separate. Test only hypotheses still consistent with the evidence. Do not promote proposed behavior to Expected or acceptance. If the user has left an essential decision open, investigate independently and ask about that decision before changing it.
 - Look for missing repro steps, expected behavior or error text in the supplied evidence first. Ask only for remaining essential inputs together.
 - Two or more issues against a system with an end-to-end verification surface, where the user expects verification through that surface: follow `${CLAUDE_PLUGIN_ROOT}/references/multi-issue-loop.md`.
-- Swift / Apple project (`.swift`, `.xcodeproj`, `.xcworkspace`): load `apple-dev:apple-swift-context` before changing code.
+- Swift / Apple project (`.swift`, `.xcodeproj`, `.xcworkspace`): invoke `apple-dev:apple-swift-context` and get the applicable rules before the first edit. If the host cannot invoke it, follow its `SKILL.md` inline and read the common and task-specific rule bodies from that plugin.
 
 ## Diagnosis
+
+Before repairing, reproduce the reported failure on the user's path and capture the action, starting state and visible result. If replay is unsafe or unavailable, use existing evidence, state what remains unverified and keep investigating. A failed reproduction does not disprove the report.
 
 Read the evidence yourself first. If that first read confirms the cause (you can point to the file:line that produces the wrong behavior and explain the evidence from it), go on without a dispatch. Otherwise, dispatch the read-only diagnosis agent. Don't dispatch it up front on every bug.
 
@@ -61,9 +63,9 @@ If a call-chain trace would help, you may dispatch `dev-workflow:flow-tracer` in
 
 ## What done means
 
-1. The reported symptom no longer occurs on the user's real path, and you saw it happen: an API call, the running app, a device. A green unit test is a starting signal, not the finish.
+1. Repeat the same action from the same starting state on the user's real path. Compare with the baseline and confirm the reported symptom is gone. If a state change can bring it back, exercise the most relevant transition and check the result after it settles. For example, check that the last card remains fully visible when the final message arrives as the session ends. Report missing checks as unverified.
 2. Every other place with the same cause is fixed in the same pass: the same wrong value read elsewhere, the same bad assumption in a sibling. Find consumers with LSP `findReferences` where a language server exists, and grep otherwise.
-3. Behavior next to the fix still works.
+3. Behavior next to the fix still works. Passing unit tests alone cannot establish the user-visible result.
 4. The closing message says, in plain words, what the user saw before, what they see now, and how you verified it. Anything you couldn't verify is named, with the exact steps for the user to check it.
 
 ## Paths that don't lead out

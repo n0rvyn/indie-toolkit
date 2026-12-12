@@ -1,0 +1,2 @@
+{"type":"user","message":{"content":"/dev-workflow:fix-bug 尾卡显示不全"}}
+{"type":"assistant","message":{"content":[{"type":"text","text":"[预期] 消息列表 — 当前行为：末条消息底部被遮住 — 目标行为："}]}}

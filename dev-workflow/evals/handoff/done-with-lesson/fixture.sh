@@ -10,4 +10,4 @@ def format_date(d):
     return d.strftime("%Y-%m-%d")
 PY
 printf '# demo\n' > CLAUDE.md
-git add -A && git commit -qm "fix: validate amounts before Decimal parsing"
+git add -A && git commit -qm "chore: prepare importer project"

@@ -1,6 +1,6 @@
 # collect-lesson Eval
 
-Cases: `evals/collect-lesson/` — run with `claude plugin eval ./dev-workflow --tag collect-lesson --scaffold --no-publish`. The behavior cases seed a fixture knowledge base with `scaffold_script`; without `--scaffold` they run against an empty one and fail.
+Run `evals/collect-lesson/` with `claude plugin eval ./dev-workflow --tag collect-lesson --scaffold --allow-tools "Write,Edit,Bash(mkdir:*),Bash(date:*),Bash(claude --version),Bash(ls:*),Bash(git status:*),Bash(git ls-files:*),Bash(git check-ignore:*)" --no-publish`. The fixtures seed temporary knowledge stores. Grant write tools so the tests can distinguish a deliberate skip from a blocked save.
 
 ## Output Assertions
 Not observable: host-env

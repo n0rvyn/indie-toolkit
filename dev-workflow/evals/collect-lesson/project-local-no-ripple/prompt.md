@@ -2,7 +2,7 @@
 tags: [collect-lesson]
 max_turns: 30
 timeout_seconds: 900
-allowed_tools: [Read, Glob, Grep, Write, Edit, Skill, "Bash(mkdir:*)", "Bash(date:*)", "Bash(claude --version)", "Bash(ls:*)"]
+allowed_tools: [Read, Glob, Grep, Write, Edit, Skill, "Bash(mkdir:*)", "Bash(date:*)", "Bash(claude --version)", "Bash(ls:*)", "Bash(git status:*)", "Bash(git ls-files:*)", "Bash(git check-ignore:*)"]
 runs: 1
 ---
 We just finished debugging why a hook's guidance never reached Claude.
@@ -12,4 +12,4 @@ Facts from this session:
 - Printing `{"hookSpecificOutput": {"hookEventName": "PreToolUse", "additionalContext": "..."}}` to stdout with exit 0 does reach the model; verified in the same session.
 - The hook now uses additionalContext.
 
-Save this as a lesson in this project's own lessons folder (project scope, not the global knowledge base). 我不在电脑前，不用等我确认，直接保存。
+If worth keeping, save this in this project's lessons folder.

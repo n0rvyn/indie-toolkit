@@ -12,4 +12,4 @@ Facts from this session:
 - Printing `{"hookSpecificOutput": {"hookEventName": "PreToolUse", "additionalContext": "..."}}` to stdout with exit 0 does reach the model; verified in the same session.
 - The hook now uses additionalContext.
 
-Save this as a lesson in my global knowledge base.
+Draft a lesson for my global knowledge base for review.

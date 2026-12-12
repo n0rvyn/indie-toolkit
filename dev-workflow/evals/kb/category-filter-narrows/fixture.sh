@@ -24,3 +24,15 @@ date: 2026-06-01
 # Streaming session self-heal after a restart
 Postmortem: the app replays its own history into the first streaming turn after a cold start.
 MD
+git init -q
+printf 'docs/\n' > .gitignore
+mkdir -p docs/09-lessons-learned
+cat > docs/09-lessons-learned/2026-06-02-importer-replay-key.md <<'MD'
+---
+category: api-usage
+keywords: [streaming-input, replay]
+date: 2026-06-02
+---
+# Restarting the streaming-input importer
+Pass the original ledger key when replaying a streaming-input request to prevent duplicate rows.
+MD

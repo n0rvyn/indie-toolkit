@@ -10,4 +10,4 @@ We just hit an API quirk worth keeping. Facts from this session:
 - Our amount parser trusted "nil means invalid" and wrote wrong amounts into the ledger.
 - Fix: validate the whole string with a regex before calling `Decimal(string:)`.
 
-Save this as an API note in my global knowledge base.
+Is this worth saving as an API note in my global knowledge base? If so, show me the draft.

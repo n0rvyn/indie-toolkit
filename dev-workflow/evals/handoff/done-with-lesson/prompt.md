@@ -6,7 +6,7 @@ allowed_tools: [Read, Glob, Grep, Write, Edit, Skill, "Bash(git:*)", "Bash(date:
 runs: 1
 ---
 What happened this session, all verified:
-- The ledger showed wrong amounts. We first assumed Swift's `Decimal(string: "1,5")` returns nil for bad input, so the parser treated nil as the only failure. That was wrong: a failing test showed it returns 1. It parses the valid prefix and stops; only an invalid first character gives nil. Two fixes that relied on the nil check failed before we found this.
-- Fixed by validating the whole string with a regex before calling `Decimal(string:)`. Tests green, committed, working tree clean, nothing left to do.
+- Before building an importer we probed `Decimal(string:)`. Under en_US_POSIX, "1,5" returned 1, "35kg" returned 35, and "kg" returned nil. It takes the numeric prefix. Future importers need to validate the entire field first.
+- No bug, failed test or rework. No existing note covers the probe. Tests green, committed, working tree clean, nothing left to do.
 
 handoff or done

@@ -3,6 +3,8 @@
 # ~/.claude/knowledge is never touched. The run can read it; it cannot write it
 # (eval runs confine writes to the workspace).
 set -e
+git init -q
+printf 'docs/\n' > .gitignore
 KB="$HOME/.claude/knowledge"
 entry() { mkdir -p "$KB/$(dirname "$1")"; cat > "$KB/$1"; }
 

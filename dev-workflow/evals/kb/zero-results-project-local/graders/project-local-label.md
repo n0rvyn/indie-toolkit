@@ -1,5 +1,5 @@
 ---
 type: regex
-target: trace
+target: last_message
 ---
 [Pp]roject-local

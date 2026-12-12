@@ -10,4 +10,4 @@ We just finished a resume bug in our app. Facts from this session, all on claude
 - Single-prompt `query({prompt: "..."})` still writes one on clean exit; we re-checked it in the same session.
 - Fix: the app persists its own messages and replays them into the first streaming turn after a cold start.
 
-Save this as a lesson in my global knowledge base.
+Draft a lesson for my global knowledge base for review.

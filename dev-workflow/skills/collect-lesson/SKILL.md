@@ -1,12 +1,12 @@
 ---
 name: collect-lesson
-description: "Use after resolving a bug, completing a task with notable pitfalls, or discovering an important architecture constraint. Extracts a structured entry from the session and saves it to the knowledge base. Not when: settling pre-implementation design decisions before /write-plan — use crystallize instead."
+description: "Use after resolving a bug, encountering a pitfall or discovering an API behavior or architecture constraint. Decide whether a finding is worth keeping or save a lesson from the session, even when nothing failed. For design decisions before /write-plan use crystallize instead."
 effort: medium
 ---
 
 ## Overview
 
-This skill extracts a structured knowledge entry from the current session and writes it to the central knowledge base at `~/.claude/knowledge/` or the project-local `docs/09-lessons-learned/`. It checks for near-duplicates before creating, and asks the user to confirm the draft.
+Use the same screen for direct requests and `/handoff`. Keep project findings in `docs/09-lessons-learned/` and cross-project findings in `~/.claude/knowledge/`. Respect the user's chosen scope.
 
 ## Supported Content Types
 
@@ -21,7 +21,15 @@ The body format is flexible; the YAML frontmatter is mandatory.
 
 ## Process
 
-### Step 1: Extract Entry from Session
+### Step 1: Is it worth saving?
+
+1. **Verified?** What observation, test or source establishes the claim? Leave unresolved guesses out.
+2. **New?** What does this add beyond the code, project instructions, docs and both knowledge stores (Step 2)?
+3. **Reusable?** When would a future task in this project or elsewhere call for a different action because of this?
+
+Keep only findings that pass all three. A verified discovery can qualify before anyone makes a mistake. For a skip, give the concrete reason in one line. For a keeper, include the evidence and what to do next time in the entry.
+
+### Prepare the entry
 
 Review the current conversation to identify:
 
@@ -33,15 +41,12 @@ Review the current conversation to identify:
 
 ### Step 2: Check Existing Entries — Duplicate, Superseded, or Different Scope
 
-Search the central knowledge base for entries on the same subject:
-
-1. `Grep(pattern="<keywords joined by |>", path="~/.claude/knowledge/", output_mode="files_with_matches")`
-2. For each matching file, read its frontmatter `keywords:` line and title. Skip files already marked `status: superseded`.
-3. For each file with 3+ shared keywords, read its body and give it exactly one verdict:
+Search both `docs/09-lessons-learned/` and `~/.claude/knowledge/` for the subject and distinctive terms. Skip only missing directories. Include Git-ignored notes (list the project folder with `ls` and read files omitted by search). Read plausible matches even without keywords, skipping superseded entries. Reuse checks already done by `/handoff`.
 
 | Verdict | When | Proposed action |
 |---|---|---|
-| **Duplicate** | Same claim, same conditions | Ask: create new, update the existing one, or skip |
+| **Duplicate** | Same claim, same conditions | Cite the existing entry and skip |
+| **Extension** | A verified new condition refines the same advice | Update the existing entry in scope, preserving what still holds |
 | **Superseded** | Same subject under the same conditions, and this session holds the fact that makes the old claim false: a newer version behaves differently, a measurement contradicts it, its root cause was wrong. The new entry must also carry everything the old one is still right about. | The new entry supersedes it |
 | **Partly wrong** | One part of the old entry is false, the rest still holds and the new entry does not restate it | Update the existing entry: correct the wrong part in place, with a dated line naming the evidence. Do not supersede. |
 | **Different scope** | Both claims hold, under different conditions (mode, version range, platform) | Scope note on both entries |
@@ -49,19 +54,11 @@ Search the central knowledge base for entries on the same subject:
 
 ⛔ Supersede only when you can name the fact that makes the old claim false. "The new one is more recent" is not such a fact. When unsure between Superseded and Different scope, choose Different scope: a scope note hides nothing, a wrong supersede hides a true entry from every future `/kb` search.
 
-If `~/.claude/knowledge/` does not exist yet, skip this step.
+### Step 3: Check the request
 
-### Step 2.5: Reject Drafts with Unresolved Gaps
+An explicit save request, including “save it if useful”, authorizes a qualifying entry within that scope. Proceed to Step 4 without another confirmation. Ask only about an unclear destination or changes outside the request, such as retiring an older entry. Never change the other store as a side effect.
 
-A lesson must describe a settled conclusion, not work-in-progress. Before drafting, check whether the claim has unresolved follow-ups (pending fixes, unverified assumptions, "TODO: confirm X" notes from the session).
-
-If gaps exist, stop and report them to the user. Do not proceed to Step 3 until either:
-- The user resolves the gap, or
-- The user explicitly scopes the lesson to exclude the unresolved part
-
-### Step 3: Ask User to Confirm
-
-Present the draft entry:
+For “is it worth saving?”, answer with the reason and proposed action without writing. A draft request or `/handoff` alone gives no permission to save. For a candidate awaiting approval, present the draft:
 
 ```
 Draft knowledge entry:
@@ -85,11 +82,11 @@ Options:
 - Skip
 ```
 
-Wait for user response. Apply any edits before saving. The user's answer covers the Supersedes and Scope note lines too: a line the user strikes is not applied in Step 5c.
+Wait for approval on this path. Apply the user's edits, including any changes to the Supersedes or Scope note lines.
 
 ### Step 4: Save Entry
 
-Once the user confirms:
+For an authorized extension or correction, edit the matching entry in place and go to item 5. For a new entry:
 
 1. Determine the target directory:
    - **Global scope**: `~/.claude/knowledge/{category}/`
@@ -107,7 +104,7 @@ category: {category}
 keywords: [{kw1}, {kw2}, ...]
 date: {YYYY-MM-DD}
 verified_on: {platform + version}          # platform-constraints only
-supersedes: [{old filename}, ...]          # only if Step 2 found any
+supersedes: [{old filename}, ...]          # approved replacements in this store only
 source_project: {current project name, optional}
 ---
 # {Title}
@@ -115,11 +112,11 @@ source_project: {current project name, optional}
 {body}
 ```
 
-5. Report back: `Saved to {file_path}`
+5. Read back the saved or updated entry and report its path. For a project file check `git status --short --ignored -- <path>` and `git ls-files -- <path>`. Report ignored (local only), untracked or changed (pending commit), or tracked and clean. Outside Git report local only. If the check fails, say so. Never stage, commit or change ignore rules here.
 
 ### Step 5: Ripple (Cross-Reference)
 
-After saving, propagate links to related entries in `~/.claude/knowledge/`. Skip this step if the entry was saved to project-local `docs/09-lessons-learned/`.
+After a global save, propagate links to related entries in `~/.claude/knowledge/`. Project saves skip automatic linking and promotion. Apply only explicitly approved local verdicts in 5c.
 
 #### 5a. Find Related Entries
 
@@ -130,7 +127,7 @@ Search for entries sharing keywords with the new entry:
 3. Count how many of the new entry's keywords appear in the matched file's keywords
 4. Filter to files with >=2 keyword overlaps. Keep at most 5 related entries (sorted by overlap count descending).
 
-If no related entries found, skip to Step 5d.
+If no related entries are found, skip to Step 5c.
 
 #### 5b. Add Cross-References
 
@@ -149,7 +146,7 @@ Related entries are referenced by filename only (e.g., `2026-04-07-some-slug.md`
 
 #### 5c. Apply the Step 2 Verdicts
 
-Apply the Supersedes and Scope note lines the user confirmed in Step 3. Nothing else is written here.
+Apply only approved Supersedes and Scope note lines within the saved entry's store.
 
 **Superseded** — edit the old entry:
 1. Frontmatter: add `status: superseded` and `superseded_by: {new filename}` after the `date:` line.
@@ -161,7 +158,7 @@ The file stays where it is: other tools point at knowledge-base files by path, a
 
 ⛔ Never write "potential conflict — review both". A note that asks a future reader to adjudicate is never acted on; decide here, or leave both entries untouched and name the undecided pair in the report below.
 
-A related entry found in 5a that Step 2 did not judge (it shared only 2 keywords) gets no verdict.
+A related entry found only in 5a gets no verdict.
 
 #### 5d. Report Ripple Results
 
@@ -200,9 +197,10 @@ Optional: Run `/generate-bases-views --target lessons` to update the Obsidian Ba
 
 ## Completion Criteria
 
-- Entry saved to `~/.claude/knowledge/{category}/` or `docs/09-lessons-learned/` with correct frontmatter
-- User confirmed the draft before saving
-- Related entries (>=2 keyword overlap) have mutual `related:` cross-references in frontmatter
-- Every entry Step 2 judged Superseded carries `status: superseded` + `superseded_by:`, and the new entry lists it under `supersedes:`
+For a skip, assessment or draft, stop without writing. For a save:
+
+- Authorized entry created or updated in the intended store with correct frontmatter, path and project Git status reported
+- Global saves only: related entries (>=2 keyword overlap) have mutual `related:` cross-references in frontmatter
+- Every approved replacement carries `status: superseded` + `superseded_by:` on the old entry, and the new entry lists it under `supersedes:`
 - `platform-constraints` entries carry `verified_on:`
 - Promotion check (Step 5.5) evaluated for global-scope saves — hint emitted, or conditions noted as unmet

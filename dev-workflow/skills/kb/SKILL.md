@@ -1,6 +1,6 @@
 ---
 name: kb
-description: "Use when the user says '/kb', 'search kb', 'find lesson about X', '搜知识库', '以前怎么处理 X', or needs to search the cross-project knowledge base manually. Accepts a query, searches ~/.claude/knowledge/ for past lessons, API gotchas, architecture decisions, and learning notes. Not when: user wants to ADD a new lesson from current session (use /collect-lesson); user wants to extract decisions from a settled session (use /crystallize); user means their Obsidian PKOS vault (use /pkos — different store: PKOS vault vs ~/.claude/knowledge cross-project lessons)."
+description: "Use when the user says '/kb', 'search kb', 'find lesson about X', '搜知识库', '以前怎么处理 X', or needs to search the cross-project knowledge base manually. Accepts a query, searches project lessons and ~/.claude/knowledge/ for past lessons, API gotchas, architecture decisions, and learning notes. Not when: user wants to ADD a new lesson from current session (use /collect-lesson); user wants to extract decisions from a settled session (use /crystallize); user means their Obsidian PKOS vault (use /pkos — different store: PKOS vault vs ~/.claude/knowledge cross-project lessons)."
 user-invocable: true
 model: sonnet
 context: fork
@@ -14,7 +14,7 @@ effort: low
 
 ## Overview
 
-Search the cross-project knowledge base at `~/.claude/knowledge/`. Returns matching entries with context for quick scanning, and offers to read full files.
+Search the current project's `docs/09-lessons-learned/` and the shared `~/.claude/knowledge/`. Return matching entries with context and offer to read full files.
 
 ## Process
 
@@ -37,15 +37,15 @@ This classification determines how results are presented in Step 3.
 
 ### Step 2: Search
 
-First, resolve the knowledge base path: run `echo $HOME/.claude/knowledge/` via Bash to get the absolute path. Use this expanded path for all subsequent Grep and Read calls.
+Run both passes on **each** existing store, even when the other has hits. Resolve `~/.claude/knowledge/` with `echo $HOME/.claude/knowledge/`. For a category filter use its subdirectory there. Project lessons live directly in `docs/09-lessons-learned/`, so filter by frontmatter `category:`. Include Git-ignored notes by listing the project folder with `ls` and reading files omitted from the catalog.
 
 Queries usually arrive as a bag of 5–15 keywords from another skill (brainstorm, write-plan, verify-plan), mixing Chinese and English. Literal search alone handles that badly: the full phrase matches nothing, and single words match dozens of files sharing a generic word (`SwiftUI`, `prompt`, `test`). Measured on 27 real calls (2026-08-07 → 09-24): 12 entries that applied to the task were never returned, 10 of them literally findable. So find candidates two ways, then confirm by reading.
 
 1. **Catalog pass (semantic).** Read the whole catalog in one call: `Grep(pattern="^(# |keywords:)", path=<KB path>, glob="*.md", output_mode="content")` — every entry's title and keywords, about 27k tokens for 300 entries (each line carries its path; measured 2026-09-26). Pick the entries whose title or keywords address **the query's technology and its problem**, in either language. Sharing a generic word is not enough.
 2. **Literal pass.** Pick the query's 2–4 most distinctive terms (API names, error codes, specific nouns — not `SwiftUI`, `app`, `test`, `prompt`). `Grep(pattern="<term1>|<term2>|…", path=<KB path>, glob="*.md", output_mode="files_with_matches")`. This catches entries where the term appears only in the body.
-3. **Confirm.** Union both passes, drop anything outside the category filter, and `Read(file, limit=40)` each candidate (at most 10). Keep an entry only if it would change what someone doing this task does. Candidates picked from titles alone are often wrong: in the 2026-09-26 measurement, 13 of 25 title-picked candidates did not hold up on reading.
+3. **Confirm.** Union both passes from both stores by path, drop anything outside the category filter, and `Read(file, limit=40)` each candidate (at most 10). Keep an entry only if it would change what someone doing this task does. Candidates picked from titles alone are often wrong: in the 2026-09-26 measurement, 13 of 25 title-picked candidates did not hold up on reading.
 
-If the user specified a category filter, narrow every path above to `<KB path>/{category}/`.
+For project matches, label the path `Project-local` in both modes. Use frontmatter for the category, and tolerate missing metadata on older notes.
 
 The kept entries are the results. The matching lines shown under each result in Step 3 below come from this Confirm read.
 
@@ -53,7 +53,7 @@ The kept entries are the results. The matching lines shown under each result in 
 
 An entry's age says nothing about whether it still holds; its frontmatter does. For every matched file, read the validity fields in one call: `Grep(pattern="^(status|superseded_by|supersedes|verified_on):", path=<file>, output_mode="content")`.
 
-1. **Superseded entries leave the result list.** For a file with `status: superseded`, find its `superseded_by:` filename with `Glob(pattern="**/{filename}", path=<resolved KB path>)`. If that successor is itself superseded, follow the chain (at most 3 hops). Put the final successor in the old entry's place in the results (once, if it is already there) and remember the pointer `{successor} ← {old filename}`.
+1. **Superseded entries leave the result list.** For a file with `status: superseded`, find its `superseded_by:` filename with `Glob(pattern="**/{filename}", path=<same store as the old entry>)`. If that successor is itself superseded, follow the chain (at most 3 hops). Put the final successor in the old entry's place in the results (once, if it is already there) and remember the pointer `{successor} ← {old filename}`.
    - The old entry is not shown as a result of its own. It appears only as the pointer line under its successor. A query that matched only the old entry still returns the successor: the knowledge moved, it did not disappear.
    - `superseded_by` missing or the file not found → keep the old entry as a result and mark it `⚠️ 标为已取代，但接替条目 {name} 找不到`. Never drop an entry whose successor cannot be shown.
 2. **Version check.** For a file with `verified_on:`, keep the value for display. If it names Claude Code (`Claude Code 2.1.x`), run `claude --version` once and compare: a different version marks the entry `⚠️ 版本已变`. Other platforms are displayed, not compared.
@@ -78,7 +78,7 @@ Group results by file. For each file, show:
 
 ```
 [{rank}] {file_path}  {validity marker, if any}
-Category: {category from directory name}  |  Date: {date}
+Category: {category}  |  Date: {date}
 Keywords: {from frontmatter keywords line}
 ↳ 取代了 {old filename}        (one line per replaced entry, if any)
 
@@ -127,24 +127,19 @@ Need more detail on a source? Specify the number.
 
 ### Step 4: Zero Results
 
-If Step 2 keeps no entry:
+Only when neither store has a matching entry:
 
 ```
-No entries found for "{query}" in ~/.claude/knowledge/.
+No entries found for "{query}" in docs/09-lessons-learned/ or ~/.claude/knowledge/.
 
 Suggestions:
 - Try broader or alternative keywords
 - Use /collect-lesson to save new knowledge from this session
 ```
 
-Also run a quick scan of the current project's `docs/09-lessons-learned/` as a local fallback:
-`Grep(pattern=<query>, path="docs/09-lessons-learned/", output_mode="content", context=3)`
-
-If local results found, present them with label: "[Project-local results — not in central knowledge base]"
-
 #### PKOS Vault Fallback
 
-If still no results after the project-local fallback, and `~/Obsidian/PKOS/` exists:
+If `~/Obsidian/PKOS/` exists:
 
 1. `Grep(pattern=<query>, path="~/Obsidian/PKOS/10-Knowledge", output_mode="content", context=3, head_limit=10)`
 2. `Grep(pattern=<query>, path="~/Obsidian/PKOS/50-References", output_mode="content", context=3, head_limit=10)`
@@ -156,4 +151,4 @@ If PKOS results found, present them with label: "[PKOS vault results — not in 
 
 This is a read-only search fallback. It does not modify the PKOS vault.
 
-**Note**: This PKOS fallback also applies to Step 3B (Question/Synthesis mode) — if the initial search in `~/.claude/knowledge/` returns zero results, try the PKOS vault before giving up on synthesis.
+**Note**: This PKOS fallback also applies to Step 3B (Question/Synthesis mode) — if both stores return zero results, try the PKOS vault before giving up on synthesis.

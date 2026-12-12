@@ -1,6 +1,6 @@
 {
   "name": "dev-workflow",
-  "version": "4.6.0",
+  "version": "4.6.1",
   "description": "Cross-stack development workflow for brainstorming, planning, phase orchestration, execution, review, GitHub issue triage, debugging, design analysis, knowledge management, commits and sessions",
   "author": {
     "name": "Norvyn"

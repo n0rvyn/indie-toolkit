@@ -1,6 +1,6 @@
 ---
 name: issue
-description: "List, read, file or append evidence to GitHub issues using gh. Use for /issue, file an issue, add this to #N, or check for an existing report first. A general complaint, an example mentioning /issue, or a request to fix code alone does not request publication."
+description: "List, read, file, append evidence to or close GitHub issues using gh. Use for /issue, file an issue, add this to #N, or check for an existing report first. A general complaint, an example mentioning /issue, or a request to fix code alone does not request publication."
 user-invocable: true
 effort: high
 ---
@@ -13,6 +13,8 @@ Use the existing `gh` session. Read `../../references/github-issues.md` relative
 
 - No arguments or a list request → list open issues. Include number, title, labels and milestone in a table. Use `--` for missing fields.
 - Bare `#N`, an issue URL or a read request → read the issue and discussion. Show title, state, labels, milestone, evidence, hypotheses and current decisions with the URL. Do not write.
+- An explicit request to close a named issue as fixed (including “if fixed, close #N”) → follow **Resolve a GitHub issue** in the shared reference. Check the named issue directly. Skip the filing search and draft verifier. A status question stays read-only.
+- A request to fix a bug → use `/fix-bug`. Carry the exact issue URL, any closure instruction and its conditions through planning and execution. A plan-only request stops at review.
 - A report submitted via an explicit issue invocation or an express filing request → search and record it. An explicit request to append to a particular issue only permits that comment. A leading number followed by instructions is not a bare read.
 - A question about the skill, a draft, a review, or “don't post” stays read-only. Respect narrower instructions even during explicit invocation. If intent is unclear, continue safe investigation and settle only the missing decision.
 
@@ -22,7 +24,7 @@ When the user explicitly selects this skill and supplies a report, that is the f
 
 For an authorized write, use the normal host approval path once. Include the original request and actual selection evidence if available in the review justification, with target repository, operation and issue if applicable. Keep the exact proposed content inspectable. Never request a blanket rule. If review refuses, stop that write, retain the draft locally, report the actual reason and ask only for what is missing. Do not retry via another tool or rephrase it to bypass review. Continue independent work.
 
-## Search before writing
+## Search before filing or appending
 
 1. Inspect the supplied evidence first. Separate the affected product, view, action, state, observed result and requested change. Verify the destination per the shared reference. Keep distinct reports separate.
 2. Search open **and closed** issues in the verified repository. Use local matching on the paginated index in the shared reference (component names, symptoms, synonyms, prior names and explicit IDs). Compare plausible titles **and bodies**. Read each candidate's discussion before deciding. A search hit alone is not a match.
@@ -44,7 +46,7 @@ gh issue create --repo "$repo" --title "$title" --label "$label" --body-file "$d
 gh issue comment "$number" --repo "$repo" --body-file "$draft"
 ```
 
-## Verify the result
+## Verify a new issue or comment
 
 Use the read-only verifier next to this file (`skill_dir` is the directory containing this SKILL.md). Supply the exact returned URL and the same draft, title and each requested label. Run the matching command only.
 

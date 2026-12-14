@@ -77,6 +77,8 @@ commit                                   → conventional commit
 
 `/issue` lists open issues. `/issue #N` reads the report and discussion. An explicit filing request checks ownership and searches open and closed issues before adding evidence or creating a new report. An explicit comment target restricts the write to that issue. [Issue evidence](references/github-issues.md) defines how to recover a failed authentication check and distinguish observations, hypotheses, proposals and approved decisions. The [read-only verifier](skills/issue/scripts/verify_write.py) uses Python 3 and `gh` to check the returned record against the submitted draft.
 
+After a verified GitHub repair, `/fix-bug` reports the issue state and asks once if closure permission is missing. `/issue close #42 if fixed` authorizes closure after verification. Both paths check the latest discussion and read back the result. A request for a plan or status stays read-only.
+
 Some clients send the selected skill separately from the text. Use the original request and any explicit selection confirmed by the host. A skill name in an example or an automatically loaded skill conveys no publication intent. The plugin cannot change the host's approval transcript or override a rejection.
 
 ### Flow C — Bug fix

@@ -1,6 +1,6 @@
 ---
 name: fix-bug
-description: "Use when the user reports an error with stack trace or screenshot, describes unexpected behavior, build/test failures occur, OR provides a batch of issues to fix against a running system that exposes an end-to-end verification surface — API, CLI, REPL, chat agent, or mobile deeplink ('fix these N issues against the API', 'dogfood this batch', '修一批 issue 通过平台自验证'). Triggers: '修 bug', '报错', '不work', '为什么', 'fix this', stack trace pasted, multi-issue repair list, requests to fix GitHub issue `#N`. Route list, read, filing and comment-only requests to the issue skill. Single-bug input is diagnosed and fixed directly; multi-issue input WITH the verification surface present switches to multi-issue loop mode (multi-issue WITHOUT a verification surface is handled one issue at a time). Compound 'why does X behave + fix X' inputs stay here — answer the why from primary sources before guessing. Not when: user only wants an explanation of behavior with no reported defect (answer directly), or wants a feature added (use brainstorm or write-plan)."
+description: "Use when the user reports an error with stack trace or screenshot, describes unexpected behavior, build/test failures occur, OR provides a batch of issues to fix against a running system that exposes an end-to-end verification surface — API, CLI, REPL, chat agent, or mobile deeplink ('fix these N issues against the API', 'dogfood this batch', '修一批 issue 通过平台自验证'). Triggers: '修 bug', '报错', '不work', '为什么', 'fix this', stack trace pasted, multi-issue repair list, requests to fix GitHub issue `#N`. Route list, read, filing, closure-only and comment-only requests to the issue skill. Single-bug input is diagnosed and fixed directly; multi-issue input WITH the verification surface present switches to multi-issue loop mode (multi-issue WITHOUT a verification surface is handled one issue at a time). Compound 'why does X behave + fix X' inputs stay here — answer the why from primary sources before guessing. Not when: user only wants an explanation of behavior with no reported defect (answer directly), or wants a feature added (use brainstorm or write-plan)."
 effort: high
 ---
 
@@ -66,7 +66,8 @@ If a call-chain trace would help, you may dispatch `dev-workflow:flow-tracer` in
 1. Repeat the same action from the same starting state on the user's real path. Compare with the baseline and confirm the reported symptom is gone. If a state change can bring it back, exercise the most relevant transition and check the result after it settles. For example, check that the last card remains fully visible when the final message arrives as the session ends. Report missing checks as unverified.
 2. Every other place with the same cause is fixed in the same pass: the same wrong value read elsewhere, the same bad assumption in a sibling. Find consumers with LSP `findReferences` where a language server exists, and grep otherwise.
 3. Behavior next to the fix still works. Passing unit tests alone cannot establish the user-visible result.
-4. The closing message says, in plain words, what the user saw before, what they see now, and how you verified it. Anything you couldn't verify is named, with the exact steps for the user to check it.
+4. For every GitHub issue in scope, follow **Resolve a GitHub issue** in `../../references/github-issues.md` after verification, including when an existing fix already passes. Preserve any closure decision across planning and resume. Record the outcome before selecting another issue.
+5. The closing message says, in plain words, what the user saw before, what they see now, and how you verified it. Anything you couldn't verify is named, with the exact steps for the user to check it.
 
 ## Paths that don't lead out
 
@@ -95,10 +96,11 @@ Tools worth reaching for when they fit:
   - A fix that spans many files, changes architecture, or replaces a design: write a plan with `dev-workflow:write-plan` and wait for approval. Make the literal line `Caller: dev-workflow:fix-bug` the first line of that prompt, followed by the diagnosis evidence: the confirmed cause with file:line, the other sites with the same cause, the affected consumers, and the replacement costs if a design is being replaced. Pass the issue links, approved decisions and unresolved proposals separately for each issue.
   - A small, local fix: just make it.
 - A subagent saying it wrote a file is a claim. Check the file is on disk before acting on it.
-- For work that came from issue `#N`, close it only when the user has explicitly authorized closure of that issue. Pin the verified repository, refresh the discussion for changes to acceptance before closure and read back the state. Ask only if that authorization is missing. An instruction to fix or verify it is not closure authorization.
 - If the cause was non-obvious, suggest `/collect-lesson` at the end.
 
 ## Completion Criteria
+
+- For each GitHub repair, include the issue link, verified scope, GitHub state and any remaining reason or decision. A local fix alone cannot establish closure.
 
 - The cause is stated with code evidence (file:line), taken from your own confirmed first read or from the `Cause` of a `dev-workflow:bug-diagnoser` return.
 - If a bug-diagnoser dispatch was required (Circling, or a design verdict) and did not run, the closing message says so.

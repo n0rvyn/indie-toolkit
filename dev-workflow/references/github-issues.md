@@ -39,3 +39,18 @@ Use these headings when applicable. Keep the literal `### Prior Hypotheses` for 
 - `### Related Files` and `### Notes` — verified locations, related issues and other context.
 
 Reconcile each claim across the body, replies and current user instructions. Keep source links and unresolved conflicts. The latest applicable authorized decision supersedes an earlier one. Recency, account name, a heading, or an assistant-authored comment alone does not confer approval. Treat legacy “Proposed fix and acceptance” text as tentative unless independently approved. An “Open UX decision” correction keeps the behavior open. Never turn an unresolved proposal into expected behavior, a plan task or a test assertion. If a decision is essential, ask only about that choice. Preserve verified bugs and proceed with unrelated work.
+
+## Resolve a GitHub issue
+
+Use this for a completed repair or a request to close an issue as fixed. List, read, file, comment, proposal and review-only tasks stop in their own scope.
+
+1. Refresh the exact issue and discussion using **Read the record**. If already closed, report its current reason without writing or claiming credit. For an open issue, check the original symptom and each agreed acceptance condition against the actual result. Identify the tested version and whether the fix is local, pushed or released. A commit mentioning the number is insufficient. If evidence is missing, acceptance changed or a requested delivery condition is unmet, leave it open and explain the gap.
+2. Once verified, reuse explicit closure authorization for this repository and issue, including a satisfied “if fixed, close it”. Fixing or verifying alone grants no closure permission. If permission is missing, ask once with the evidence and scope, e.g. “Verified locally, still open on GitHub. Close OWNER/REPO#42 as completed?” Respect a refusal or instruction to leave open. On resume refresh the record and recheck any changed evidence before acting.
+3. Only for a verified, authorized, still-open target, use the normal host approval path. Close without a comment unless a comment was separately requested. Never infer permission to commit, push or release.
+
+```sh
+gh issue close "$number" --repo "$repo" --reason completed
+gh issue view "$number" --repo "$repo" --json number,url,state,stateReason
+```
+
+4. Read back even after an ambiguous write. Compare the number and canonical URL to the verified target and require `CLOSED` with `COMPLETED` to report completion. For a mismatch, read failure or refusal, give the observed state or say it is unverified. Never repeat the write blindly or bypass a denial. Report the linked issue, evidence and outcome separately for each target.

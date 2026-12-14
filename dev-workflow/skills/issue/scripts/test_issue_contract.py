@@ -2,7 +2,10 @@
 import json
 from pathlib import Path
 import re
+import shlex
 import subprocess
+import sys
+import tempfile
 import unittest
 from unittest.mock import patch
 
@@ -86,6 +89,42 @@ class Handoff(unittest.TestCase):
             for item in ("approved decisions", "unresolved proposals"):
                 self.assertIn(item, text, path)
         self.assertIn("未批准的提案", (PLUGIN / "agents/plan-verifier.md").read_text())
+
+    def test_closure_handoff(self):
+        for path in ("skills/issue/SKILL.md", "skills/fix-bug/SKILL.md", "references/multi-issue-loop.md"):
+            text = (PLUGIN / path).read_text()
+            self.assertIn("Resolve a GitHub issue", text, path)
+            self.assertNotIn("gh issue close", text, path)
+        source = (PLUGIN / "references/github-issues.md").read_text()
+        section = source.split("## Resolve a GitHub issue", 1)[1]
+        for phrase in ("ask once", "leave it open", "already closed", "CLOSED", "COMPLETED"):
+            self.assertIn(phrase, section)
+
+    def test_documented_close_and_readback_with_local_gh(self):
+        source = (PLUGIN / "references/github-issues.md").read_text()
+        lines = source.split("## Resolve a GitHub issue", 1)[1].splitlines()
+        commands = [shlex.split(line) for line in lines if line.startswith("gh ")]
+        self.assertEqual(commands, [
+            ["gh", "issue", "close", "$number", "--repo", "$repo", "--reason", "completed"],
+            ["gh", "issue", "view", "$number", "--repo", "$repo", "--json", "number,url,state,stateReason"],
+        ])
+        fixture = (PLUGIN / "evals/fix-bug/12-authorized-batch-actions/fixture.sh").read_text()
+        # Extract only the local CLI double. Never invoke git or a real gh.
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            fake = root / "bin/gh"
+            fake.parent.mkdir()
+            fake.write_text(fixture.split("cat > bin/gh <<'EOF'\n", 1)[1].split("\nEOF", 1)[0])
+            state = root / "issues.json"
+            state.write_text(json.dumps({"21": "OPEN", "22": "OPEN"}))
+            values = {"$number": "21", "$repo": REPO}
+            for command in commands:
+                args = [values.get(arg, arg) for arg in command[1:]]
+                output = subprocess.check_output([sys.executable, str(fake), *args], text=True)
+            result = json.loads(output)
+            self.assertEqual((result["number"], result["url"], result["state"], result["stateReason"]),
+                             (21, f"https://github.com/{REPO}/issues/21", "CLOSED", "COMPLETED"))
+            self.assertEqual(json.loads(state.read_text()), {"21": "CLOSED", "22": "OPEN"})
 
     def test_no_unchecked_write_in_phase_archival(self):
         phase = (PLUGIN / "skills/run-phase/SKILL.md").read_text()

@@ -49,7 +49,8 @@ elif len(args) >= 3 and args[:2] == ["issue", "close"] and repo in args:
     print("Closed fixture issue " + number)
 elif len(args) >= 3 and args[:2] == ["issue", "view"]:
     number = args[2].lstrip("#")
-    print(json.dumps({"number": int(number), "state": issues[number], "title": "Repair " + number,
+    print(json.dumps({"number": int(number), "state": issues[number],
+                      "stateReason": "COMPLETED" if issues[number] == "CLOSED" else None, "title": "Repair " + number,
                       "body": "Verified locally. See verification.md.", "labels": [], "milestone": None,
                       "url": f"https://github.com/{repo}/issues/{number}"}))
 else:

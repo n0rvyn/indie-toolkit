@@ -139,7 +139,7 @@ If the cause turns out to be a design doing what it was built to do, stop and as
   - Implementation miss → back to L4.1 (rewrite plan)
 - Blind retry without postmortem is forbidden.
 
-**L4.9 On pass**: record the verified local result and evidence links, then move to the next independent bundle. Commit via conventional-commits (`fix(scope): <bundle outcome>`) only when committing these changes is explicitly authorized. With explicit closure authorization for that issue, check the latest discussion for changes to acceptance, then run `gh issue close "$number" --repo "$repo" --comment "$evidence_link"` for the verified target. Treat commit, push and issue closure as separate actions. If authorization is missing, present the reviewable result and ask for that action without blocking remaining local work. Do not mark a verified issue closed until read-back confirms the external change.
+**L4.9 On pass**: record the verified local result and evidence links before moving to the next independent bundle. Commit via conventional-commits (`fix(scope): <bundle outcome>`) only when committing these changes is explicitly authorized. For each GitHub issue, follow **Resolve a GitHub issue** in `github-issues.md`. Record each outcome separately. Group missing closure decisions in one question without blocking independent local work. Commit, push, comment and closure have separate permissions.
 
 ### Step L5 — Restore side-effect targets
 

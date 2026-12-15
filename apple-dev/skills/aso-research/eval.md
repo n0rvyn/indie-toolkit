@@ -16,3 +16,10 @@ Trigger checks live in ../../evals/aso-research. Run python3 -m unittest discove
 - For each locale, check that audience selection precedes copy. Every candidate faces the same primary, secondary and excluded intent, including unchanged branding.
 - On a real store, compare both short and longer candidates against actual peer names, screenshots and native phrasing. Verify the reason for using or leaving title space, specific risks and evidence that would change the decision.
 - Check that fact claims and all keyword substitutions are traceable to the cited evidence. Do not award completion for a generated diagnostic table alone.
+
+## Demand and budget regression
+
+- Run python3 scripts/keyword_plan.py references/positioning-example.json references/keyword-example.json. Confirm the same query moves from a keyword bundle to visible coverage across variants. Do not present the offline fixture as market research.
+- Challenge a sparse field with extra synonyms, an earlier rejected term and a popular unrelated query. Require independently sourced buyer intent, cost, conflict and a measured or explicitly unknown index for each proposed gain. Verify exact 100 and 101 byte cases.
+- With authorized access, verify a known term and query in the same country, genre and week. Compare a second week. Require unknown for absent results. Check app attribution before interpreting suggestions. A desktop rank claim based on Ads fails.
+- Exercise first run without credentials, session overrides, explicit path persistence, existing config, multiple accounts, missing requests and denied access. Never write an external record, expose private values or claim that zero report requests means zero downloads.

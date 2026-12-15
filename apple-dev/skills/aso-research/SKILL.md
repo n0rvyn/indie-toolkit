@@ -1,6 +1,6 @@
 ---
 name: aso-research
-description: "Research App Store and Mac App Store growth, ASO 优化, title and subtitle optimization, 标题和副标题优化, keyword research, search visibility, product page conversion, positioning, competitors and trademark questions. Diagnose buyer intent and test changes against storefront, review and product evidence before drafting localized metadata. For ASC field readback or authorized writes use asc-listing. For release compliance use asc-submit-preview."
+description: "Research App Store and Mac App Store growth, ASO 优化, title and subtitle optimization, 标题和副标题优化, keyword research, Apple Ads search popularity, 关键词热度与选词, search visibility, product page conversion, positioning, competitors and trademark questions. Diagnose buyer intent and test changes against storefront, review and product evidence before drafting localized metadata. For ASC field readback or authorized writes use asc-listing. For release compliance use asc-submit-preview."
 effort: high
 ---
 
@@ -14,6 +14,8 @@ Start with the buyer's decision. Help the owner choose what to change, keep or t
 - Read the public product for each market. A storefront and a localization are distinct. Check actual display, currencies, IAP and platform floors. Public search cannot reveal stored keywords or approval. Without ASC mark them unknown. A missing lookup can mean wrong kind, market or network failure. Confirm before calling an app unreleased.
 - Use existing authorized App Analytics reports or owner exports where available. Record dates, territory, platform, source, numerator, denominator, paid campaigns, price and release changes. Separate search discovery, product page visits and acquisition. Search includes Apple Ads. Direct search downloads can skip the product page. Avoid a fabricated sequential funnel. If denied or suppressed, report the gap and continue. Never infer a conversion loss from position.
 
+For a full review read [research evidence and limits](references/research-basis.md) and follow [credential discovery, demand research and allocation](references/demand.md). Check existing authorized ASC report requests and Apple Ads access before calling data unavailable. Ask for missing locations only when useful. Remember paths only by opt-in. Never persist a token.
+
 ## 2. Build an evidence base before selecting language
 
 Use the bundled scripts from this directory. Read [source limitations](references/appstore-data-apis.md). Substitute real IDs and native queries. Run a small positive control first.
@@ -26,6 +28,7 @@ python3 scripts/catalog.py "$PLATFORM" "$STORE" --control "$TERM" "$PEER" --watc
 python3 scripts/compare.py first.jsonl second.jsonl "$APP" "$PEER" > comparison.jsonl
 ```
 
+- **Market indices.** Before choosing a title or keywords run scripts/apple_ads.py for each authorized storefront with a discovery control, exact queries, root expansion, comparable weeks and applicable suggestions. Record territory, genre, period, control, reported and missing terms. Keep Ads demand, typed paid terms, platform-filtered competition and observed buyer language in separate columns. Use the public workflow when authorization is absent. Report limitations for each unavailable source.
 - **Demand evidence.** Start with owner search data, product support questions, reviews and language from relevant user communities. Use approved sources and current public research. Inspect full examples for context, version, platform, purchase model and outcome. Classify jobs, frustrations, alternatives and purchase objections. Count distinct corroborating reviews per source with sample size and dates. Remove duplicates. Never attribute competitor complaints to the target. No entries means unknown. If sparse, broaden to adjacent sources and label hypotheses. Do not turn anecdotes or suggestions into volumes.
 - **Query design.** Derive local terms from those jobs, technical vocabulary and competing offers. Include brand/category, task, problem, alternatives and broad negative controls. For a full review start with 20–40 relevant queries across markets, expand when new intent emerges. Record why a query matters. Search each country separately. Match platform and inspect result kinds, language, top results and actual direct substitutes. Include a known-ID control in each market. Repeat the same queries fresh to expose unstable positions. Compare against the same peer set and denominators. Missing from a sample says nothing definitive about indexing.
 - **Competitive choice.** Read the top relevant listings and alternatives buyers mention even if omitted by search. Compare promise, price including paywalls, OS, setup, scope, limitations, rating counts and first screenshot. Capture evidence for advantages and counterexamples. Do not infer that a field caused a placement or that catalog order equals native rank. No invented volume, difficulty, ranking weights or lift.
@@ -39,7 +42,10 @@ Compare the control with category-led, benefit-led and short-brand alternatives 
 
 ```sh
 python3 scripts/positioning.py brief.json --samples first.jsonl second.jsonl > positioning.md
+python3 scripts/keyword_plan.py brief.json ledger.json --samples first.jsonl second.jsonl --ads previous.json week.json > choices.json
 ```
+
+For keyword decisions compare the [candidate ledger](references/keyword-example.json) across all pairs. Omit --ads only when snapshots are unavailable and state why. Show current, supported and experimental allocations, marginal query gains, lost coverage, prior rejections, the best unused addition and a concrete swap if constrained. Research unexplained spare bytes again. A rejection needs new evidence before reentry. Resolve missing controls and unexamined candidates before calling the recommendation complete.
 
 Use the [example input](references/positioning-example.json) as a schema. Show the exact alternatives, field limits and unused capacity, visible gains, lost terms, collisions, claim proof and the strongest reason against the recommendation. Report exclusions explicitly. Do not label a review complete based on the script alone. Require the same evidence for keeping and changing the title. Never infer ranking weights or prefer a longer title solely because it fills space.
 

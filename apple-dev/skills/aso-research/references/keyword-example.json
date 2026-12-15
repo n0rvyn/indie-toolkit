@@ -1,0 +1,17 @@
+{
+  "priorRejected": {"cycling":"unsupported transport mode"},
+  "pool": [
+    {"word":"offline","status":"support","proof":"saved map works in airplane mode","languageSource":"synthetic support ticket 1","reason":"connectivity objection"},
+    {"word":"trail","status":"support","proof":"trail network","languageSource":"synthetic buyer interview 2","reason":"specific terrain"},
+    {"word":"planner","status":"test","proof":"plan screen","languageSource":"synthetic review 3","reason":"test task noun"},
+    {"word":"routes","status":"test","proof":"saved routes","languageSource":"synthetic ticket 4","reason":"test route intent"},
+    {"word":"maps","status":"support","proof":"map screen","languageSource":"synthetic support ticket 1","reason":"core product"},
+    {"word":"cycling","status":"reject","reason":"unsupported"}
+  ],
+  "searches":[
+    {"term":"offline hiking maps","intent":"primary","source":"synthetic support ticket 1","words":["offline","maps"],"requiresVisible":["hiking"]},
+    {"term":"offline trail maps","intent":"primary","source":"synthetic interview 2","words":["offline","trail","maps"]},
+    {"term":"hiking planner","intent":"secondary","source":"synthetic review 3","words":["planner"],"requiresVisible":["hiking"]},
+    {"term":"trail routes","intent":"secondary","source":"synthetic ticket 4","words":["trail","routes"]}
+  ]
+}

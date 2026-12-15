@@ -72,60 +72,17 @@ Check for these issues:
 - [ ] Missing regional variants
 - [ ] Weak terms added just to fill space
 
-### Step 2: Research Keywords
+### Step 2. Compare evidence and alternatives
 
-Consider:
-- **Relevance**: Does it describe your app?
-- **Volume**: Cite a measured source or leave unknown.
-- **Competition**: Can you realistically rank?
+Follow [demand research](../skills/aso-research/references/demand.md) for the current market. Account for every proposed removal, active query, rejected term and remaining byte. Preserve attribution limits.
 
-### Step 3: Optimize Keywords
-
-1. Remove all duplicates from title/subtitle
-2. Remove plurals if singular exists
-3. Add action verbs users search for
-4. Add regional/cultural variants
-5. Retain only terms justified by the research.
-
-### Step 4: Validate
+### Step 3. Validate
 
 - [ ] Title ≤ 30 characters
 - [ ] Subtitle ≤ 30 characters
 - [ ] Keywords ≤ 100 UTF-8 bytes, including commas
 - [ ] No duplicates across fields
 - [ ] No prohibited terms
-
-## Example: Before & After
-
-### Before (Poor ASO)
-```json
-{
-  "title": "Call Santa Claus Now",
-  "subtitle": "Magical Santa Voice Calls",
-  "keywords": ["santa", "call santa", "santa claus", "voice call", "kids", "children"]
-}
-```
-
-**Issues:**
-- "santa", "call santa", "santa claus" duplicate title
-- "voice call" duplicates subtitle
-- "kids" and "children" are synonyms
-
-### After (Optimized)
-```json
-{
-  "title": "Call Santa Claus Now",
-  "subtitle": "Magical Santa Voice Calls",
-  "keywords": "christmas,xmas,holiday,north pole,father christmas,talk,phone,festive,rudolph,elves,family"
-}
-```
-
-**Improvements:**
-- No duplicates from title/subtitle
-- Regional variant (father christmas for UK)
-- Related terms (rudolph, elves, north pole)
-- Alternate spellings (xmas)
-- Action verb (talk)
 
 ## store.config.json Schema
 

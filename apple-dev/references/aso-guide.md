@@ -2,26 +2,11 @@
 
 _本指南为 `/asc-listing` 的关键词与 metadata 部分提供路由来源。原始内容 vendor 自 vabole/apple-skills v1.0.10 `skills/apple-aso/SKILL.md`（MIT (c) 2026 Ilia Abolhasani，vendored 2026-05-14）。_
 
-Optimize App Store metadata following Apple's guidelines and ASO best practices to maximize visibility and downloads.
+Use [aso-research](../skills/aso-research/SKILL.md) for market evidence, positioning and product page decisions. The checklist below covers drafting only.
 
-## When to Use
+## Field limits
 
-- Creating or editing `store.config.json`
-- Optimizing App Store keywords
-- Localizing app metadata for new markets
-- Reviewing existing metadata for ASO issues
-- Adding new language localizations
-
-## Field Length Limits
-
-| Field | Limit | Ranking Weight | Indexed |
-|-------|-------|----------------|---------|
-| **Title** | 30 chars | Highest | Yes |
-| **Subtitle** | 30 chars | 2nd highest | Yes |
-| **Keywords** | 100 UTF-8 bytes | 3rd (same as subtitle) | Yes |
-| **Description** | 4,000 chars | None | No |
-| **Promo Text** | 170 chars | None | No |
-| **Release Notes** | 4,000 chars | None | No |
+Name and subtitle each allow 30 characters, promotional text 170, description and release notes 4,000 each. Treat the keyword budget as 100 UTF-8 bytes. Apple does not publish fixed ranking weights.
 
 ## Keyword Field Rules
 
@@ -38,9 +23,9 @@ keyword1,keyword2,multi word phrase,keyword3
 ### Must Follow
 
 1. **Never duplicate words from title/subtitle** - Apple indexes them automatically
-2. **Use single words when possible** - Apple creates combinations automatically
+2. **Use single words when possible** - test combinations as hypotheses
 3. **No plurals** if you have the singular form
-4. **No special characters** - `@`, `#`, `-` are replaced with spaces
+4. Avoid unnecessary punctuation
 5. **No generic terms** - avoid "app", "game", "free", "best", "new"
 6. **No competitor names or trademarks**
 7. **No category names** - already indexed from category selection
@@ -73,20 +58,8 @@ keyword1,keyword2,multi word phrase,keyword3
 ### Localization Rules
 
 1. **Don't just translate** - Research native search terms
-2. **Include English keywords** in non-English locales (users often search in English)
-3. **Remove diacritics** for keywords (users skip accents when typing)
-4. **Add regional terms** - Different countries use different words
-5. **Consider cross-localization** - Apple indexes multiple locales per territory
-
-### Cross-Localization (Free Extra Keywords)
-
-Apple indexes keywords from multiple locales per territory:
-- **US**: English (US) + Spanish (Mexico)
-- **UK**: English (UK) + English (US)
-- **Canada**: English (Canada) + French (Canada)
-- **Australia**: English (AU) + English (UK)
-
-Each indexed localization has its own 100-byte keyword field.
+2. Test regional spellings and mixed-language queries against actual buyer language.
+3. Preserve natural spelling. Distinguish a storefront from a locale and avoid assuming cross-locale indexing.
 
 ## Optimization Workflow
 
@@ -97,13 +70,13 @@ Check for these issues:
 - [ ] Redundant synonyms (e.g., "kids" and "children")
 - [ ] Generic terms that waste space
 - [ ] Missing regional variants
-- [ ] Unused character space
+- [ ] Weak terms added just to fill space
 
 ### Step 2: Research Keywords
 
 Consider:
 - **Relevance**: Does it describe your app?
-- **Volume**: Are people searching for it?
+- **Volume**: Cite a measured source or leave unknown.
 - **Competition**: Can you realistically rank?
 
 ### Step 3: Optimize Keywords
@@ -112,8 +85,7 @@ Consider:
 2. Remove plurals if singular exists
 3. Add action verbs users search for
 4. Add regional/cultural variants
-5. Fill remaining space with related terms
-6. Remove diacritics for better matching
+5. Retain only terms justified by the research.
 
 ### Step 4: Validate
 
@@ -184,9 +156,9 @@ Consider:
 1. **Duplicating keywords across fields** - Wastes precious character space
 2. **Direct translation** - Doesn't account for local search behavior
 3. **Keyword stuffing in title** - Hurts readability and conversion
-4. **Ignoring subtitle** - Second most important ranking factor
-5. **Using spaces after commas** - Wastes ~10% of keyword space
-6. **Frequent changes** - Wait 3-4 weeks between keyword updates
+4. **Ignoring subtitle** - Misses a visible place to explain the job
+5. **Using spaces after commas** - Consumes bytes
+6. **Frequent changes** - Avoid mixing unrelated changes during measurement
 7. **Including app/game** - Already indexed from category
 
 ## Resources

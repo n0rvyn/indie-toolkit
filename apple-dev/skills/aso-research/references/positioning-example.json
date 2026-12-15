@@ -1,0 +1,32 @@
+{
+  "locale": "en-US", "store": "us", "platform": "ios", "target": "100",
+  "peers": [{"id": "200", "name": "Trail Planner"}],
+  "reserved": ["Navigation", "Example Studio"],
+  "exclude": ["satellite", "live traffic"],
+  "concepts": {
+    "trail": ["trail", "trails"],
+    "hiking": ["hiking", "hike"],
+    "maps": ["map", "maps"],
+    "offline": ["offline", "without signal"],
+    "planning": ["plan", "planner"],
+    "cycling": ["cycling"]
+  },
+  "queries": [
+    {"intent": "primary", "term": "offline hiking maps", "needs": ["offline", "hiking", "maps"], "source": "Synthetic support question about hiking beyond cell coverage"},
+    {"intent": "secondary", "term": "trail planner", "needs": ["trail", "planning"], "source": "Synthetic peer comparison, planning is supported"},
+    {"intent": "exclude", "term": "cycling maps", "needs": ["cycling", "maps"], "source": "Negative control, unsupported activity"}
+  ],
+  "keywordEvidence": {
+    "routes": "Synthetic product brief, saved routes",
+    "trail": "Synthetic product brief, trail routes",
+    "planner": "Synthetic product brief, plan a route before departure",
+    "offline": "Synthetic product brief, saved maps without signal",
+    "hiking": "Synthetic product brief, hikers are the audience"
+  },
+  "baseline": {"id": "current", "name": "Pinepath", "subtitle": "Plan your hiking routes", "keywords": "trail,offline"},
+  "alternatives": [
+    {"id": "benefit", "name": "Pinepath: Offline Hiking Maps", "subtitle": "Plan a trail before you leave", "keywords": "routes"},
+    {"id": "category", "name": "Pinepath: Trail Planner", "subtitle": "Hiking maps without signal", "keywords": "routes"},
+    {"id": "short", "name": "Pinepath", "subtitle": "Offline hiking maps", "keywords": "trail,planner"}
+  ]
+}

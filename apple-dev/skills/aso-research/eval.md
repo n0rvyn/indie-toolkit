@@ -1,43 +1,18 @@
-# aso-research Eval
+# ASO research evaluation
 
-## Trigger Tests
-<!-- Prompts that SHOULD trigger this skill -->
-- "为这个 App 做 ASO 优化"
-- "ASO"
-- "关键词优化"
-- "我的 app 在 App Store 搜不到"
-- "why doesn't my app rank for X"
-- "帮我看看商店关键词怎么写"
-- "keyword research for the App Store"
-- "Garmin 这个商标我能用到什么程度"
-- "副标题能不能写 Strava"
-- "竞品在商店里排第几"
+Trigger checks live in ../../evals/aso-research. Run python3 -m unittest discover -s scripts for offline collection and positioning regressions. Run python3 scripts/positioning.py references/positioning-example.json for the synthetic comparison.
 
-## Negative Trigger Tests
-<!-- Prompts that should NOT trigger this skill -->
-- "隐私标签应该怎么填" → asc-listing
-- "帮我填 ASC 的字段" → asc-listing
-- "上架前代码合规检查" → asc-submit-preview
-- "Review my code quality"
-- "截图一下这个页面"
+## host-env and cross-plugin checks
 
-## Output Assertions
-<!-- What must be true in the skill's output -->
-- [ ] 线上现状来自 Apple 接口实拉，不是照抄项目文档
-- [ ] 项目文档与线上不一致时，差异被明确列出
-- [ ] 报告中**没有**搜索量、难度分、机会分之类无数据源的数字
-- [ ] 排名矩阵每行有：词 / 结果总数 / 本 App 名次
-- [ ] 未命中标为「不在前 ~250」而非「未被索引」
-- [ ] 自动补全按 Apple 返回的原始顺序列出，未附加评分
-- [ ] 涉及第三方商标时给出**逐字段**结论，且引用了官方条款原文
-- [ ] 问过用户有没有被拒历史（有则其权重高于在架推断）
-- [ ] 每个建议字段带长度及单位且未超限。关键词含分隔逗号按 UTF-8 字节计，其余文本字段按字符计。
-- [ ] 关键词建议写作「设为 X」，并说明为何无法与线上 diff
-- [ ] 复检方法写入了交付文档
-- [ ] 品牌名 / 改名作为用户决策呈现，未替用户拍板
+- Compare the public release and the exact ASC draft across locales. A skipped version never becomes the release baseline.
+- Inspect rendered first screenshots from the correct listing. Record the promise, evidence and mismatch.
+- Distinguish same-platform controls, filtered samples and native order. Reject mobile hints as Mac evidence.
+- Inspect owner analytics or report the specific absence. Do not create a report request. Distinguish source totals from query data.
+- Verify purchase model, direct substitutes and disconfirming examples. Distinguish listing promises, owner feedback and competitor reviews.
+- Tie recommendations to observable buyer problems and report unsupported terms rejected, risk and an isolated follow-up test.
+- Preserve owner decisions and accurate compatibility limits. Check current trademark rules and prior decisions if relevant.
+- Verify every field size, source and recheck command. An ASC preview ends without writes.
 
-## Failure Modes To Check
-- 采集器返回空却被解读为「该词没有竞争」→ 必须先跑正例自测
-- 用 `itunes.apple.com/search` 的排序当作 App Store 排名 → 必须用 MZSearch
-- 名称里塞第三方商标 → 4.1(c)，且改名要走完整审核
-- 关键词与副标题重复放同一个词（大小写不敏感）→ 白白浪费字符
+- For each locale, check that audience selection precedes copy. Every candidate faces the same primary, secondary and excluded intent, including unchanged branding.
+- On a real store, compare both short and longer candidates against actual peer names, screenshots and native phrasing. Verify the reason for using or leaving title space, specific risks and evidence that would change the decision.
+- Check that fact claims and all keyword substitutions are traceable to the cited evidence. Do not award completion for a generated diagnostic table alone.

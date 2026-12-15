@@ -1,6 +1,6 @@
 ---
 name: asc-listing
-description: "Read or directly update App Store Connect listing metadata/localizations/screenshots, verify readback, prepare App Store screenshots and creative assets (Product Page Header, Search Results, Universal), and prepare App Review correspondence through the signed-in browser. Everything on the App Store Connect backend: what to put in each box, and what the backend actually holds right now. Use when the user says 'ASC listing', 'asc 上架材料', 'ASC 填写', 'app store listing', 'privacy labels', or asks to read the live state — 'ASC 现在填的是什么', '关键词字段实际是什么', '我改的 ASC 字段存进去了吗', '提交出去了吗', 'read back ASC', 'check ASC state', 'is it actually submitted' — or after any ASC edit that must be confirmed. Covers item-by-item submission material guidance, authenticated read-back of live keywords / name / subtitle / description / promo / What's New / review notes / screenshot checksums, whether a version is really queued with Apple, and version-to-version diffing for post-rejection forensics. Keywords: ASC, App Store Connect, submission, privacy labels, screenshots, review, read-back, submission state. Not for 代码合规检查 — use /asc-submit-preview. Not for 关键词研究 / 商店搜索排名 / 商标能否进名称 — use /aso-research (this skill reads and fills the ASC boxes; that one decides what the text should be, from pulled ranking data)."
+description: "Read or directly update App Store Connect listing metadata/localizations/screenshots, verify readback, prepare App Store screenshots and creative assets (Product Page Header, Search Results, Universal), and prepare App Review correspondence through the signed-in browser. Everything on the App Store Connect backend: what to put in each box, and what the backend actually holds right now. Use when the user says 'ASC listing', 'asc 上架材料', 'ASC 填写', 'app store listing', 'privacy labels', or asks to read the live state — 'ASC 现在填的是什么', '关键词字段实际是什么', '我改的 ASC 字段存进去了吗', '提交出去了吗', 'read back ASC', 'check ASC state', 'is it actually submitted' — or after any ASC edit that must be confirmed. Covers item-by-item submission material guidance, authenticated read-back of live keywords / name / subtitle / description / promo / What's New / review notes / screenshot checksums, whether a version is really queued with Apple, and version-to-version diffing for post-rejection forensics. Keywords: ASC, App Store Connect, submission, privacy labels, screenshots, review, read-back, submission state. Not for 代码合规检查 — use /asc-submit-preview. Not for 关键词研究 / 商店搜索排名 / 商标能否进名称 — use /aso-research (this skill reads and fills the ASC boxes; that one decides what the text should be, from market and product evidence)."
 effort: medium
 ---
 
@@ -136,7 +136,7 @@ Read [references/asc-completeness.md](references/asc-completeness.md) before rep
 1. **「填了但没保存」** —— ASC 表单在字段提交成功与否两种情况下长得一模一样。
 2. **「改了但没提交」** —— 被拒之后改字段并保存**不会**让 App 重新排队。无报错、无提示。
 
-另外，**关键词字段公开接口读不到**，所以 `/aso-research` 只能从排名反推；这里能逐字读出来。
+另外，**关键词字段公开接口读不到**，使用本工具鉴权读回。搜索位置无法证明关键词字段的内容。
 
 ### 脚本
 

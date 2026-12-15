@@ -17,7 +17,8 @@ Library use:
     aso.rank_of("6760798981", aso.search("garmin", "cn"))
 
 CLI use:
-    python3 aso.py live com.example.App cn
+    python3 aso.py live com.example.App cn [--platform mac|ios]
+    python3 catalog.py mac us --control TERM KNOWN_ID --watch TARGET_ID TERM ...
     python3 aso.py search 佳明 cn --id 6760798981
     python3 aso.py details 6760798981 cn
     python3 aso.py hints garmin us
@@ -39,7 +40,8 @@ Two things that bite anyone using the library directly rather than the CLI:
 """
 import json
 import os
-import re
+import plistlib
+from xml.parsers.expat import ExpatError
 import subprocess
 import sys
 import time
@@ -94,12 +96,12 @@ def _get(url, store, tag, ext="json"):
         return open(path, encoding="utf-8").read()
     for attempt in range(3):
         p = subprocess.run(
-            ["curl", "-sL", "-H", f"X-Apple-Store-Front: {_sf(store)}",
+            ["curl", "-fsSL", "--max-time", "20", "-H", f"X-Apple-Store-Front: {_sf(store)}",
              "-A", UA, url],
             capture_output=True, text=True)
         body = p.stdout
         ok = body.lstrip().startswith("{" if ext == "json" else "<")
-        if ok:
+        if ok and p.returncode == 0:
             open(path, "w", encoding="utf-8").write(body)
             return body
         time.sleep(1.5 * (attempt + 1))
@@ -128,16 +130,22 @@ def live(bundle_id=None, track_id=None, store="us", entity="software"):
         raise ValueError("need bundle_id or track_id")
     url = (f"https://itunes.apple.com/lookup?{q}&country={store}"
            f"&entity={entity}")
-    p = subprocess.run(["curl", "-s", url], capture_output=True, text=True)
+    p = subprocess.run(["curl", "-fsSL", "--max-time", "20", url], capture_output=True, text=True)
     try:
         results = json.loads(p.stdout).get("results", [])
     except json.JSONDecodeError:
         return None
     if not results:
         return None
-    a = results[0]
+    expected = {"macSoftware": "mac-software", "software": "software"}[entity]
+    a = next((r for r in results if r.get("kind") == expected and
+              (r.get("bundleId") == bundle_id if bundle_id else
+               str(r.get("trackId")) == str(track_id))), None)
+    if not a or p.returncode:
+        return None
     out = {
         "trackId": a.get("trackId"),
+        "kind": expected, "price": a.get("formattedPrice"),
         "name": a.get("trackName"),
         "seller": a.get("sellerName"),
         "genres": a.get("genres"),
@@ -191,11 +199,11 @@ def details(app_id, store):
 # --------------------------------------------------------------------------
 
 def search(term, store):
-    """Real App Store ranked results. Returns [] on a genuinely empty result
+    """Mobile search response order. Returns [] on a genuinely empty result
     set, None when the fetch itself failed — do not conflate the two.
 
     Apple caps the response around 250 entries (undocumented; observed
-    246-250). Absence means 'not in the top ~250', not 'not indexed'.
+    246-250). Record the actual count in each sample.
     """
     url = ("https://search.itunes.apple.com/WebObjects/MZSearch.woa/wa/search"
            "?clientApplication=Software&term=" + urllib.parse.quote(term))
@@ -208,7 +216,16 @@ def search(term, store):
         return None
     # Ordering lives in pageData.bubbles, NOT in the lockup section — that one
     # has no resultIds and hydrates only the first 8 entries.
-    bubbles = d.get("pageData", {}).get("bubbles") or [{}]
+    if not isinstance(d, dict) or not isinstance(d.get("pageData"), dict):
+        return None
+    bubbles = d["pageData"].get("bubbles")
+    if not isinstance(bubbles, list) or not bubbles or not isinstance(bubbles[0], dict):
+        return None
+    results = bubbles[0].get("results")
+    if not isinstance(results, list) or any(not isinstance(x, dict) or
+            not x.get("entity") or (x["entity"] == "software" and not x.get("id"))
+            for x in results):
+        return None
     ids = [r["id"] for r in bubbles[0].get("results", [])
            if r.get("entity") == "software"]
     hydrated = (d.get("storePlatformData", {})
@@ -258,7 +275,16 @@ def hints(term, store):
     raw = _get(url, store, f"hint_{store}_{_slug(term)}", ext="xml")
     if raw is None:
         return None
-    return re.findall(r"<key>term</key>\s*<string>([^<]*)</string>", raw)
+    try:
+        payload = plistlib.loads(raw.encode())
+    except (ValueError, plistlib.InvalidFileException, ExpatError):
+        return None
+    entries = payload.get("hints") if isinstance(payload, dict) else payload
+    if not isinstance(entries, list) or any(not isinstance(e, dict) or
+            not isinstance(e.get("term"), str) for e in entries):
+        return None
+    return [e["term"] for e in entries]
+
 
 
 # --------------------------------------------------------------------------
@@ -266,7 +292,7 @@ def hints(term, store):
 # --------------------------------------------------------------------------
 
 LIMITS = {"name": 30, "subtitle": 30, "keywords": 100,
-          "promo": 170, "description": 4000}
+          "promo": 170, "promotionalText": 170, "whatsNew": 4000, "description": 4000}
 
 
 def check(field, text):
@@ -292,7 +318,7 @@ PROBES = {
 }
 
 
-def _selftest(store):
+def _selftest(store, probe_fn=search):
     """Positive control. A zero result is only meaningful once the collector
     has been shown to return non-zero on a term known to match.
 
@@ -310,7 +336,7 @@ def _selftest(store):
     try:
         probe, r = None, None
         for candidate in PROBES.get(store, ["garmin"]):
-            probe, r = candidate, search(candidate, store)
+            probe, r = candidate, probe_fn(candidate, store)
             if r:
                 break
     finally:
@@ -319,11 +345,11 @@ def _selftest(store):
         else:
             os.environ["ASO_FRESH"] = prior
     if not r:
-        print(f"SELFTEST FAILED: search({probe!r}, {store!r}) returned "
+        print(f"SELFTEST FAILED: {probe_fn.__name__}({probe!r}, {store!r}) returned "
               f"{r!r}. The collector is broken — do not read anything into "
               f"empty results until this passes.", file=sys.stderr)
         return False
-    print(f"selftest ok: search({probe!r}, {store!r}) -> {len(r)} results",
+    print(f"selftest ok: {probe_fn.__name__}({probe!r}, {store!r}) -> {len(r)} results",
           file=sys.stderr)
     return True
 
@@ -334,22 +360,29 @@ def main(argv):
         return 1
     cmd = argv[1]
     if cmd == "live":
-        ident, store = argv[2], (argv[3] if len(argv) > 3 else "us")
-        key = "track_id" if ident.isdigit() else "bundle_id"
-        print(json.dumps(live(**{key: ident}, store=store),
-                         ensure_ascii=False, indent=2))
+        import argparse
+        parser = argparse.ArgumentParser()
+        parser.add_argument("ident")
+        parser.add_argument("store", nargs="?", default="us")
+        parser.add_argument("--platform", choices=["mac", "ios"], default="ios")
+        args = parser.parse_args(argv[2:])
+        key = "track_id" if args.ident.isdigit() else "bundle_id"
+        result = live(**{key: args.ident}, store=args.store,
+                      entity="macSoftware" if args.platform == "mac" else "software")
+        print(json.dumps(result, ensure_ascii=False, indent=2))
+        if result is None:
+            print("Lookup unavailable or no matching identity/platform. Verify with ASC.", file=sys.stderr)
+            return 2
     elif cmd == "details":
         print(json.dumps(details(argv[2], argv[3]), ensure_ascii=False,
                          indent=2))
     elif cmd == "hints":
-        if not _selftest(argv[3]):
+        if not _selftest(argv[3], hints):
             return 2
         h = hints(argv[2], argv[3])
         print(json.dumps(h, ensure_ascii=False, indent=2))
-        if h == []:
-            print("(empty: Apple surfaces no suggestion for this term — it "
-                  "cannot carry a main position, only long-tail keywords)",
-                  file=sys.stderr)
+        if h is None:
+            return 2
     elif cmd == "search":
         term, store = argv[2], argv[3]
         own = argv[argv.index("--id") + 1] if "--id" in argv else None
@@ -384,14 +417,17 @@ def main(argv):
         if not _selftest(store):
             return 2
         print(f"{'term':<24}{'results':>9}{'rank':>7}")
+        failed = False
         for t in terms:
             r = search(t, store)
             if r is None:
+                failed = True
                 print(f"{t:<24}{'FETCH FAIL':>9}{'?':>7}")
                 continue
             rk = rank_of(own, r)
             print(f"{t:<24}{len(r):>9}{(str(rk) if rk else '—'):>7}")
-        print("\n'—' = not in the ~250 returned, NOT 'not indexed'.")
+        print("\n'—' = absent from this response, NOT 'not indexed'.")
+        return 2 if failed else 0
     else:
         print(__doc__)
         return 1

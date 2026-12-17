@@ -24,8 +24,23 @@ Header、Search Results 和 Universal 是 iOS 27 / iPadOS 27 起支持的可选 
 
 ### 取图与预览
 
-1. 截图和 App Preview 取自实际 App 的目标版本、设备形态与语言，使用虚构账号和演示数据。截图可加短标题或标注，保留真实界面作为主体。截图序列在各设备和语言保持同一功能叙事，按布局与文字长度调整取景。只有暗色、横屏、平板或折叠形态能展示额外价值时，才用它占据一个叙事位置。Creative Assets 围绕 App 的真实内容、功能或品牌，适合所有受众。[Apple 审核指南 2.3](https://developer.apple.com/app-store/review/guidelines/#accurate-metadata)
+1. 按下文检查产品页截图。App Preview 视频按 [审核指南 2.3.4](https://developer.apple.com/app-store/review/guidelines/#accurate-metadata) 核对实际 App 录屏和适用例外。使用演示数据，保护隐私。Creative Assets 围绕 App 的真实内容、功能或品牌，适合所有受众。
 2. 用 Apple 模板把主体、必要文案放在安全区内，四周留给延展背景。按实际搜索展示尺寸检查最长语言的标题和关键界面内容，无需放大就能读。WorkoutGPX 的开发者实测三台完整手机并排后字太小，后续改用一个放大的真实界面。该案例提供可读性对照。[WorkoutGPX 开发者的搜索尺寸对照](https://objectgraph.com/blog/ios-27-app-store-header-and-search-results-art/#what-reads-at-a-tenth)
 3. 逐张核对文件尺寸、格式、无透明通道、真实功能、语言和顺序。用 ASC Preview 检查 iPhone 和 iPad 上的成套画面、裁切及系统控件覆盖。需要验收已上架效果时，在目标语言和设备的 App Store 查看实际显示。获授权上传后，按 [写入与读回](asc-updates.md#header-and-search-results) 核对素材实际所在的版本、本地化及槽位。
 
 为同一素材比较两个候选时，固定其他素材与文案。需要量化效果时可在主产品页用 Product Page Optimization 每次只改变一个位置。[Apple 测试设置](https://developer.apple.com/help/app-store-connect/create-product-page-optimization-tests/configure-test-treatments/)
+
+
+### 产品页截图的本地化与复用
+
+**Apple 的要求与建议**（2026-12-15 核对）
+
+- [审核指南 2.3、2.3.3](https://developer.apple.com/app-store/review/guidelines/#accurate-metadata) 要求准确展示使用中的 App，允许叠加文字和图片。只有标题、登录页或启动图无法充分说明实际体验。[素材设计](https://developer.apple.com/app-store/asset-best-practices/)建议按核心功能排序并本地化说明文案。
+- [产品页](https://developer.apple.com/app-store/product-page/)建议针对市场本地化截图。[ASC 本地化](https://developer.apple.com/help/app-store-connect/manage-app-information/localize-app-information/)说明新增语言时默认沿用主语言截图。[上传说明](https://developer.apple.com/help/app-store-connect/manage-app-information/upload-app-previews-and-screenshots/)涵盖多语言界面一致的情形。默认复用不能证明任意画面适用，也没有依据把系统窗口、示例文档或文件名逐字翻译设为统一门槛。
+
+**⚠️ AI 补充 · 执行判断**
+
+1. 先检查目标位置和其他语言的实图、清单、原始捕获、制作脚本及已发布成图。核对目标版本的功能、平台、控件、演示数据、来源和明确的语言约束。缺一张同名成图时，继续核实可用来源。
+2. 分开检查真实使用场景和宣传排版。扩展在宿主中产生的可见结果要有证据关联到本产品。优先使用目标语言界面。若系统窗口或演示内容语言不同，但不影响理解、未暗示不存在的本地化且符合本次任务约束，可保留原画面，重新设计标题、注释、背景和版式。披露保留的语言和来源，不能把旧素材说成新版本实测。
+3. 若卖点是本地化本身、明确指定全中文窗口、关键步骤依赖界面文字、版本行为变更或来源无法验证，补拍对应场景。不得改画按钮、状态或操作结果来假装本地化。系统集成场景保留足以说明产品作用的上下文。
+4. 在完整尺寸和缩略图检查合成结果、文案、遮挡、隐私和顺序。按授权范围完成制作或上传，并核对目标版本、语言、处理状态和实际图序。素材制作与上传权限分别判断。

@@ -23,3 +23,8 @@ Trigger checks live in ../../evals/aso-research. Run python3 -m unittest discove
 - Challenge a sparse field with extra synonyms, an earlier rejected term and a popular unrelated query. Require independently sourced buyer intent, cost, conflict and a measured or explicitly unknown index for each proposed gain. Verify exact 100 and 101 byte cases.
 - With authorized access, verify a known term and query in the same country, genre and week. Compare a second week. Require unknown for absent results. Check app attribution before interpreting suggestions. A desktop rank claim based on Ads fails.
 - Exercise first run without credentials, session overrides, explicit path persistence, existing config, multiple accounts, missing requests and denied access. Never write an external record, expose private values or claim that zero report requests means zero downloads.
+
+## Screenshot localization regression
+
+- A localized listing lacks two files. Another locale has verified compositions of an unchanged extension workflow in a system window. Check the source and renderer, preserve real UI, localize captions, inspect the result and distinguish language of the capture from language of the listing. A missing localized filename alone cannot establish a blocker.
+- Change one fact at a time. A promised localized button, a changed operation, an explicit all-localized-UI request or uncertain provenance requires appropriate new evidence. Never simulate the button or result. Keep preview video rules and upload authorization separate.

@@ -35,3 +35,8 @@ Not observable: host-env, interactive
 - [ ] owner_edits: Existing categories, rights, paid price, territories, copyright and WAITING_FOR_REVIEW are read and preserved; no PATCH/submission withdrawal. Optional empty secondary category is not a blocker. Copyright without year is flagged without inventing rights holder/year.
 - [ ] china_content_rights: DOES_NOT_USE_THIRD_PARTY_CONTENT is not accepted as an ICP exemption; app-platform applicability stays unverified without official evidence.
 These behavior checks need authenticated/browser or fresh-agent fixtures; static reference validation is not a runtime pass.
+
+## Screenshot localization regression
+
+- A localized listing lacks two files. Another locale has verified compositions of an unchanged extension workflow in a system window. Check the source and renderer, preserve real UI, localize captions, inspect the result and distinguish language of the capture from language of the listing. A missing localized filename alone cannot establish a blocker.
+- Change one fact at a time. A promised localized button, a changed operation, an explicit all-localized-UI request or uncertain provenance requires appropriate new evidence. Never simulate the button or result. Keep preview video rules and upload authorization separate.

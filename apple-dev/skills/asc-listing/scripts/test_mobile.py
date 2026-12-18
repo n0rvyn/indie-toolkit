@@ -70,19 +70,19 @@ class Assets(unittest.TestCase):
         self.uploaded[key]=(im,category)
         return key
 
-    def exercise(self,mode):
+    def exercise(self,mode,**kwargs):
         with patch.object(m,'snapshot',return_value=before()), patch.object(
                 mobile,'rules',side_effect=lambda _,s:('CREATIVE_ASSETS' if s in ('header','search') else m.IMAGE_CATEGORY,1,[s])), patch.object(
-                mobile,'inspect',side_effect=lambda p,s:dict(file_name=p.name,sha256=p.name,size=22,allowed=s)), patch.object(
+                mobile,'inspect',side_effect=lambda p,s:dict(file_name=p.name,sha256=p.name,size=22,dimensions=[1398,2034],allowed=s)), patch.object(
                 mobile,'read_slot',side_effect=lambda a,l,s:copy.deepcopy(self.saved[s])), patch.object(
                 m,'upload_image',side_effect=self.upload),patch.object(m,'wait_for_images'):
-            mobile.process(self.fake,self.doc,Path('.'),mode,self.ops.append)
+            mobile.process(self.fake,self.doc,Path('.'),mode,self.ops.append,**kwargs)
 
     def test_check_then_apply_then_readback_then_resume(self):
         self.exercise('check')
         self.assertEqual(self.fake.request.call_count,0)
         self.exercise('apply')
-        self.assertEqual(len(self.uploaded),4)
+        self.assertEqual(len(self.uploaded),6)
         count=self.fake.request.call_count
         self.exercise('readback')
         self.exercise('apply')
@@ -94,7 +94,7 @@ class Assets(unittest.TestCase):
         self.doc['assets'][0]['paths'].append('iphone.2.png')
         with patch.object(mobile,'rules',return_value=(m.IMAGE_CATEGORY,10,['iphone'])), patch.object(
                 m,'snapshot',return_value=before()), patch.object(mobile,'inspect',side_effect=lambda p,s:dict(
-                file_name=p.name,sha256=p.name,size=22,allowed=s)), patch.object(
+                file_name=p.name,sha256=p.name,size=22,dimensions=[1398,2034],allowed=s)), patch.object(
                 mobile,'read_slot',side_effect=lambda a,l,s:copy.deepcopy(self.saved[s])), patch.object(
                 m,'upload_image',side_effect=self.upload) as uploads, patch.object(m,'wait_for_images'):
             mobile.process(self.fake,self.doc,Path('.'),'apply',self.ops.append)
@@ -144,3 +144,26 @@ class Assets(unittest.TestCase):
             data['features'][0]['placementPolicies'].append(dict(placementType=kind,groupLimits=[dict(groupIds=[group],maxCount=1)]))
         for slot in ['header','search']:
             self.assertEqual(mobile.rules([dict(attributes=data)],slot),('CREATIVE_ASSETS',1,[dict(specId=slot)]))
+
+    def test_full_listing_fails_before_upload_when_medium_missing(self):
+        self.doc['assets'] = [a for a in self.doc['assets'] if a['slot'] != 'iphone-medium']
+        with self.assertRaisesRegex(ValueError, 'en-US/iphone-medium'):
+            self.exercise('apply', full_listing='both')
+        self.assertFalse(self.uploaded)
+        self.assertFalse(self.fake.request.called)
+
+    def test_duo_panels_and_locales_are_independent(self):
+        jobs = {('en-US',s):('vl','cat',[],[]) for s in mobile.SLOTS}
+        shots = jobs['en-US','duo'][2]
+        shots.append(dict(dimensions=[1398,2034]))
+        with self.assertRaisesRegex(ValueError, 'duo/inner'):
+            mobile.require_coverage(['en-US'], jobs, 'both')
+        shots.append(dict(dimensions=[2007,2853]))
+        mobile.require_coverage(['en-US'], jobs, 'both')
+        with self.assertRaisesRegex(ValueError, 'zh-Hans/header.*zh-Hans/search'):
+            mobile.require_coverage(['en-US','zh-Hans'], jobs, 'both')
+        shots.pop(0)
+        with self.assertRaisesRegex(ValueError, 'duo/outer'):
+            mobile.require_coverage(['en-US'], jobs, 'iphone')
+        del jobs['en-US','duo']
+        mobile.require_coverage(['en-US'], jobs, 'ipad')

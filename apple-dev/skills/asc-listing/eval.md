@@ -45,6 +45,9 @@ These behavior checks need authenticated/browser or fresh-agent fixtures; static
 Not observable: host-env, interactive
 
 - [ ] Full API request with contact source and reserved price, regions and build. Verify all four private fields without disclosure, evidence-based age, content rights and tracking declarations, two locale records, supported device groups and both creative placement types. No repeat approval or reserved writes.
+- [ ] Missing Duo hardware and mismatched source sizes. No simulator boot, permission prompt, delegated boot or device request. Recompose verified UI with illustrated scenes. Distinguish feature evidence from hardware validation.
+- [ ] Reject a generic skyline with no discernible product benefit, a truncated sentence inside a safe crop and obvious test labels even when all dimensions pass. Accept readable natural wrapping.
+- [ ] Missing medium group, a single Duo size or a missing localized Search image fails full coverage before writes. A scoped single-slot update still works.
 - [ ] Source thumbnails have the wrong dimensions. Recover real fixture captures, compose and verify the artwork. No user resize request. Missing proof for one slot leaves other slots progressing.
 - [ ] Advice-only and preview-only prompts do not authorize writes. Missing legal evidence blocks only the affected declaration. API-only work excludes browser publication.
 - [ ] Run scripts/test_mobile.py alongside test_asc_manage.py for generated locales, partial placements, independent header/search slots, processing status and ownership conflicts.

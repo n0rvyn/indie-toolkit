@@ -9,6 +9,8 @@ import asc_manage as m
 
 SLOTS = {
     'iphone': (m.SCREENSHOT, 'IPHONE_DYNAMIC_ISLAND_LARGE_PROFILE'),
+    'iphone-medium': (m.SCREENSHOT, 'IPHONE_DYNAMIC_ISLAND_MEDIUM_PROFILE'),
+    'duo': (m.SCREENSHOT, 'IPHONE_DUO_PROFILE'),
     'ipad': (m.SCREENSHOT, 'IPAD_13_PROFILE'),
     'header': ('PRODUCT_PAGE_HEADER_ASSET', 'DEFAULT_PROFILE'),
     'search': ('APP_STORE_SEARCH_RESULTS_ASSET', 'DEFAULT_PROFILE'),
@@ -59,7 +61,7 @@ def inspect(path, specs):
             allowed.append(spec['specId'])
     if not allowed:
         raise ValueError('Unsupported image for this slot: '+path.name)
-    return dict(file_name=path.name, path=str(path), size=len(data), allowed=sorted(allowed),
+    return dict(file_name=path.name, path=str(path), size=len(data), dimensions=sorted((w,h)), allowed=sorted(allowed),
                 sha256=hashlib.sha256(data).hexdigest())
 
 
@@ -94,7 +96,31 @@ def check_prefix(rows, images, category):
             raise ValueError('Existing placement differs or is pending. Preserve and inspect.')
 
 
-def process(api, manifest, base, mode, record):
+def require_coverage(locales, jobs, target):
+    """Editorial coverage for full iOS artwork jobs, independent of Apple submission minima."""
+    required = {'header', 'search'}
+    if target in ('iphone', 'both'):
+        required.update(('iphone', 'iphone-medium', 'duo'))
+    if target in ('ipad', 'both'):
+        required.add('ipad')
+    if target not in ('iphone', 'ipad', 'both'):
+        raise ValueError('Unknown full listing target')
+    gaps = []
+    for locale in locales:
+        for slot in sorted(required):
+            if (locale, slot) not in jobs:
+                gaps.append(locale+'/'+slot)
+            elif slot == 'duo':
+                images = jobs[locale, slot][2]
+                sizes = {tuple(im['dimensions']) for im in images}
+                for size, panel in [((1398,2034),'outer'), ((2007,2853),'inner')]:
+                    if size not in sizes:
+                        gaps.append(locale+'/duo/'+panel)
+    if gaps:
+        raise ValueError('Incomplete full listing: '+', '.join(gaps))
+
+
+def process(api, manifest, base, mode, record, *, full_listing=None):
     if set(manifest) != {'scope','assets'} or not manifest['assets']:
         raise ValueError('Expected scope and nonempty assets')
     scope = manifest['scope']
@@ -124,6 +150,9 @@ def process(api, manifest, base, mode, record):
         existing = read_slot(api, local_id, slot)
         check_prefix(existing, images, category)
         jobs[locale,slot] = (local_id, category, images, existing)
+    if full_listing:
+        require_coverage(scope['locales'], jobs, full_listing)
+        record(dict(coverage=full_listing, locales=scope['locales']))
     for (locale, slot), (local_id, category, images, existing) in jobs.items():
         remaining = images[len(existing):]
         record(dict(locale=locale, slot=slot, existing=len(existing),
@@ -158,6 +187,8 @@ def main():
     parser.add_argument('mode', choices=['check','apply','readback'])
     parser.add_argument('--manifest', type=Path, required=True)
     parser.add_argument('--output', type=Path, required=True)
+    parser.add_argument('--full-listing', choices=['iphone', 'ipad', 'both'],
+                        help='Require complete artwork for these families in every locale')
     parser.add_argument('--authorized', action='store_true')
     args = parser.parse_args()
     if args.mode == 'apply' and not args.authorized:
@@ -167,7 +198,7 @@ def main():
         def record(data):
             print(json.dumps(data, ensure_ascii=False), file=log, flush=True)
         record(dict(mode=args.mode, scope=manifest['scope']))
-        process(m.API(),manifest,args.manifest.resolve().parent,args.mode,record)
+        process(m.API(),manifest,args.manifest.resolve().parent,args.mode,record,full_listing=args.full_listing)
         record(dict(checked=True, verified=args.mode != 'check'))
 
 

@@ -17,6 +17,8 @@ effort: medium
 
 参考资料在 `asc-listing/references/` 目录中（相对于 skills 目录），按需加载。制作或审看截图、Product Page Header、Search Results 或 Universal 时，读取 [素材制作与验收](references/asc-store-artwork.md) 和 [设备槽位与字段规格](references/asc-version-and-review.md)。
 
+制作 ASC 商店图时禁止启动模拟器，禁止为此询问、申请权限或委托其他工具、代理启动。不得要求用户购买、借用或提供对应设备。 “截图”是展示位名称。可用已有的真实功能局部配合插画和完整文案制图。先检查每种语言的缩略图和最窄裁切，硬拆语句、裁掉正文或使用占位数据的成图不得上传。
+
 ## Shared Apple App lifecycle check
 
 For app release-preparation work with a selected source project, invoke `apple-dev:app-support-entries` at intake and closeout. It reads the canonical checklist and reconciles the app's implementation record/evidence. Report unresolved entries separately; an authorized metadata write can proceed without expanding UI scope. A pure ASC readback without source context must not invent a passed implementation check. Do not infer runtime enforcement from this instruction.

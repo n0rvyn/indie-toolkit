@@ -82,6 +82,8 @@ Use `scripts/asc_assets.py` after both localization records exist. This companio
   "scope":{"app_id":"123","bundle_id":"example.app","platform":"IOS","version":"1.0","locales":["en-US"]},
   "assets":[
     {"locale":"en-US","slot":"iphone","paths":["phone1.png","phone2.png"],"approved":true},
+    {"locale":"en-US","slot":"iphone-medium","paths":["medium.png"],"approved":true},
+    {"locale":"en-US","slot":"duo","paths":["inner.png","outer.png"],"approved":true},
     {"locale":"en-US","slot":"ipad","paths":["tablet.png"],"approved":true},
     {"locale":"en-US","slot":"header","paths":["header.png"],"approved":true},
     {"locale":"en-US","slot":"search","paths":["search.png"],"approved":true}
@@ -90,11 +92,11 @@ Use `scripts/asc_assets.py` after both localization records exist. This companio
 ```
 
 ```sh
-python3 scripts/asc_assets.py check --manifest assets.json --output check.jsonl
-python3 scripts/asc_assets.py apply --manifest assets.json --authorized --output apply.jsonl
-python3 scripts/asc_assets.py readback --manifest assets.json --output verified.jsonl
+python3 scripts/asc_assets.py check --full-listing both --manifest assets.json --output check.jsonl
+python3 scripts/asc_assets.py apply --full-listing both --manifest assets.json --authorized --output apply.jsonl
+python3 scripts/asc_assets.py readback --full-listing both --manifest assets.json --output verified.jsonl
 ```
 
-Check and readback are GET-only. Use fresh receipt paths. Keep reviewed source files immutable. Check resolves live large iPhone and iPad 13-inch policies and separates creative images from video specifications. Apply revalidates before appending, reuses matching library assets and skips matching placement prefixes. It refuses replacement, removal, unrelated artwork in the same slot or ambiguous order. After interruption inspect the receipt and run a fresh check. Preserve prior assets. Omit an occupied unrelated slot from the manifest and continue independent slots. Only complete readback verifies the result.
+Check and readback are GET-only. Use fresh receipt paths. Keep reviewed source files immutable. For full artwork use --full-listing iphone, ipad or both according to the supported families. This editorial check requires both creative images in every locale plus the indicated families, including medium, large and both Duo sizes for iPhone. Compare the live Apple group list against the manifest and document any additional groups, scaling fallbacks and exceptions. For narrow or partially blocked work, omit this flag, verify independent slots and report missing coverage separately. Mark approved only after inspecting the final artwork and crops. Check resolves live device policies and separates creative images from video specifications. Apply revalidates before appending, reuses matching library assets and skips matching placement prefixes. It refuses replacement, removal, unrelated artwork in the same slot or ambiguous order. After interruption inspect the receipt and run a fresh check. Preserve prior assets. Omit an occupied unrelated slot from the manifest and continue independent slots. Only complete readback verifies the result.
 
 When ASC creates a version localization during app-info creation, the metadata helper rereads before posting, fills only empty fields and stops on conflicts. For a later 409, read again and compare with the original snapshot before preparing outstanding changes.

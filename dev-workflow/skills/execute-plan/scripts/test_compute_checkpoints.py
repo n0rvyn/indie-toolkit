@@ -6,11 +6,10 @@ This test file deliberately imports `compute_checkpoints` at module top-level
 so the suite fails with ImportError / ModuleNotFoundError until the
 implementation lands (Task 1-impl).
 
-Pin contract: given a plan file + K, the implementation must emit:
+Pin contract: given a plan file, the implementation must emit:
   - batches keyed by canonical task ids ("<N>" / "<N>-tests" / "<N>-impl")
   - per-task downstream-dependent counts
-  - hard_stops (batch 0; any batch with a task whose dependents >= K;
-    any batch with a task whose body has <!-- checkpoint -->)
+  - hard_stops only for batches with an explicit <!-- checkpoint -->
   - <N>-tests / <N>-impl pair must never straddle a batch boundary
 """
 
@@ -80,43 +79,39 @@ class BatchSizeContract(unittest.TestCase):
 
 
 class HardStopContract(unittest.TestCase):
-    """Hard-stops: batch 0 always; hub batch at K; marked batch."""
+    def test_unmarked_batches_continue(self):
+        result = compute_checkpoints.compute(_plan_path("plan-linear.md"), k=3, batch_size=2)
+        self.assertEqual(len(result["batches"]), 3)
+        self.assertEqual(result["segment_ends"], [0, 2])
+        self.assertEqual(result["hard_stops"], [])
 
-    def test_linear_only_batch_zero_is_hardstop(self):
-        result = compute_checkpoints.compute(_plan_path("plan-linear.md"), k=3, batch_size=5)
-        # Only one batch, batch index 0 is always a hard-stop
+    def test_hub_is_not_a_user_checkpoint(self):
+        result = compute_checkpoints.compute(_plan_path("plan-hub.md"), k=2, batch_size=2)
+        self.assertEqual(result["dependents"]["1"], 3)
+        self.assertEqual(result["hard_stops"], [])
+
+    def test_later_hub_saves_progress_without_pausing(self):
+        # Tasks 2, 3 and 4 depend on task 1. Move the hub into a later batch.
+        from tempfile import TemporaryDirectory
+        with TemporaryDirectory() as tmp:
+            path = os.path.join(tmp, "later-hub.md")
+            with open(path, "w") as f:
+                f.write("### Task 9: A\n### Task 8: B\n### Task 1: Foundation\n")
+                for i in (2, 3, 4):
+                    f.write(f"### Task {i}: C\n**Depends on:** Task 1\n")
+            result = compute_checkpoints.compute(path, k=3, batch_size=2)
+        self.assertEqual(result["segment_ends"], [0, 1, 2])
+        self.assertEqual(result["hard_stops"], [])
+
+    def test_explicit_checkpoint_only(self):
+        result = compute_checkpoints.compute(_plan_path("plan-marked.md"), k=3, batch_size=2)
         self.assertEqual(result["hard_stops"], [0])
 
-    def test_hub_at_k_3_is_hardstop(self):
-        result = compute_checkpoints.compute(_plan_path("plan-hub.md"), k=3, batch_size=5)
-        # Task 1 has 3 direct dependents (tasks 2, 3, 4) → dependents["1"] == 3
-        self.assertEqual(result["dependents"]["1"], 3)
-        # The batch containing task 1 must be a hard-stop
-        hub_batch_idx = None
-        for i, batch in enumerate(result["batches"]):
-            if "1" in batch:
-                hub_batch_idx = i
-                break
-        self.assertIsNotNone(hub_batch_idx)
-        self.assertIn(hub_batch_idx, result["hard_stops"])
-
-    def test_hub_at_k_2_also_pauses(self):
-        """Lower K → more checkpoints (per DP-001)."""
-        # With K=2, the hub (dependents=3) is still >= 2, so still hard-stop
-        result = compute_checkpoints.compute(_plan_path("plan-hub.md"), k=2, batch_size=5)
-        hub_batch_idx = None
-        for i, batch in enumerate(result["batches"]):
-            if "1" in batch:
-                hub_batch_idx = i
-                break
-        self.assertIn(hub_batch_idx, result["hard_stops"])
-
-    def test_marked_batch_is_hardstop(self):
-        result = compute_checkpoints.compute(_plan_path("plan-marked.md"), k=3, batch_size=5)
-        # The marker is in task 1's body → batch 0 → already a hard-stop.
-        # Use a higher K to confirm marker alone is enough even if not a hub.
-        # The marked fixture is the simplest case: 1 batch, 5 tasks, marker in task 1
-        self.assertIn(0, result["hard_stops"])
+    def test_later_checkpoint(self):
+        tasks = compute_checkpoints.parse_tasks(
+            "### Task 1: A\n### Task 2: B\n<!-- checkpoint -->\n### Task 3: C\n")
+        self.assertEqual(compute_checkpoints.compute_hard_stops(
+            [["1"], ["2"], ["3"]], {t["id"]: t for t in tasks}), [1])
 
 
 class PairBoundaryContract(unittest.TestCase):

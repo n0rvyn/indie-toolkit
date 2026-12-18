@@ -6,7 +6,7 @@ contract_version: 2
 
 # Plan Hub (Test Fixture)
 
-**Goal:** A task with 3+ downstream dependents, so the batch containing the hub becomes a hard-stop at K=3.
+**Goal:** A task with 3+ downstream dependents, so the batch containing the hub ends a segment without requiring approval at K=3.
 
 ## Impact Map
 

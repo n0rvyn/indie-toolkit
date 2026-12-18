@@ -297,9 +297,9 @@ Wait for user choice. If A: stop. If B: `python3 ${CLAUDE_PLUGIN_ROOT}/skills/ru
 
 1. Update state: `python3 ${CLAUDE_PLUGIN_ROOT}/skills/run-phase/scripts/phase.py step execute`
 2. Invoke `dev-workflow:execute-plan` to handle execution. The skill manages the full segmented dispatch lifecycle:
-   - Runs `compute_checkpoints.py` to derive batches + hard_stops
-   - Creates `.claude/execute-plan-checkpoint.json` (segment metadata: `plan_file`, `total`, `batch_size`, `k`, `hard_stops`, `status`; plus the `completed` map owned by the task agents)
-   - For each segment: invokes `Workflow({scriptPath, args})` with the segment's batches, awaits completion, spot-checks `files_written`, then either auto-continues to the next segment or pauses at a hard-stop for the user to say "continue"
+   - Runs `compute_checkpoints.py` to derive batches, `segment_ends` and explicit `hard_stops`
+   - Creates `.claude/execute-plan-checkpoint.json` (segment metadata: `plan_file`, `total`, `batch_size`, `k`, `hard_stops`, `status`; plus the `completed` map written by the main agent from task results)
+   - For each segment invoke `Workflow({scriptPath, args})`, await results, spot-check `files_written` and record progress. Continue automatically unless the plan or user requires review or a decision, permission or budget limit prevents continuation.
    - Cross-session resume: the on-disk checkpoint file's `completed` map is authoritative; `Workflow({resumeFromRunId})` is same-session only
    - Returns an explicit completion signal (the Terminal-write step): `Execution complete: complete` or `Execution complete: completed_with_failures`, or `Paused at hard-stop: waiting for "continue"` — never a silent return
    - On `complete`: deletes the checkpoint file; on `completed_with_failures`: retains it with `status: "completed_with_failures"` (the cross-session source for the fix pass)

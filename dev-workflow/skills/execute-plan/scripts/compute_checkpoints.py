@@ -7,9 +7,8 @@ Parses a plan file and emits JSON with:
   - total: int (number of tasks)
   - batches: [[taskId...]] — canonical task ids only ("<N>" / "<N>-tests" / "<N>-impl")
   - dependents: {taskId: int} — direct downstream dependent count
-  - hard_stops: [batchIndex...] — batch 0 always; any batch with a task whose
-                dependents >= K; any batch with a task body containing
-                `<!-- checkpoint -->`
+  - hard_stops: batch indices containing an explicit `<!-- checkpoint -->`
+  - segment_ends: internal verification boundaries (first and final batches, hubs and checkpoints)
 
 Pair-keep rule: a <N>-tests / <N>-impl pair must stay in the same batch.
 When a batch cut would fall between them, push the -tests task into the next
@@ -135,36 +134,10 @@ def build_batches(
     return batches, sorted(pair_starts)
 
 
-def compute_hard_stops(
-    batches: List[List[str]],
-    task_id_to_meta: Dict[str, Dict],
-    dependents: Dict[str, int],
-    k: int,
-) -> List[int]:
-    """Compute hard-stop batch indices.
-
-    Rule: batch index 0 always; any batch containing a task with
-    dependents[task] >= K; any batch containing a task whose body has
-    <!-- checkpoint -->.
-    """
-    hard: List[int] = []
-    if not batches:
-        return hard
-    hard.append(0)
-    for i, batch in enumerate(batches):
-        if i in hard:
-            continue
-        for tid in batch:
-            meta = task_id_to_meta.get(tid)
-            if meta is None:
-                continue
-            if meta["has_marker"]:
-                hard.append(i)
-                break
-            if dependents.get(tid, 0) >= k:
-                hard.append(i)
-                break
-    return sorted(set(hard))
+def compute_hard_stops(batches: List[List[str]], task_id_to_meta: Dict[str, Dict]) -> List[int]:
+    """Only plan authors can mark a batch for user review."""
+    return [i for i, batch in enumerate(batches)
+            if any(task_id_to_meta[tid]["has_marker"] for tid in batch)]
 
 
 def compute(plan_path: str, k: int, batch_size: int) -> Dict:
@@ -180,13 +153,18 @@ def compute(plan_path: str, k: int, batch_size: int) -> Dict:
             "batches": [],
             "dependents": {},
             "hard_stops": [],
+            "segment_ends": [],
             "tasks": [],
         }
 
     dependents = compute_dependents(tasks)
     batches, _ = build_batches(tasks, batch_size)
     task_id_to_meta = {t["id"]: t for t in tasks}
-    hard_stops = compute_hard_stops(batches, task_id_to_meta, dependents, k)
+    hard_stops = compute_hard_stops(batches, task_id_to_meta)
+    # Keep progress durable at the same boundaries without asking for permission.
+    segment_ends = sorted({0, len(batches) - 1, *hard_stops} | {
+        i for i, batch in enumerate(batches) if any(dependents[tid] >= k for tid in batch)
+    })
 
     # Emit the per-task forward dependency edges so the main agent can forward
     # `tasks: [{id, depends_on}]` to the workflow for dependency-skip. NOTE:
@@ -201,6 +179,7 @@ def compute(plan_path: str, k: int, batch_size: int) -> Dict:
         "batches": batches,
         "dependents": dependents,
         "hard_stops": hard_stops,
+        "segment_ends": segment_ends,
         "tasks": task_edges,
     }
 

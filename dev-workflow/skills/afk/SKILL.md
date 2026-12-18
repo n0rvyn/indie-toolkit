@@ -236,7 +236,7 @@ No phase-mode column (this mode has none); the phase-boundary row is folded into
 | Plan fails verification | `verify-plan` returns `must-revise` | **CONTINUE** — apply the revision to the plan text only (never source files), append `Verdict: Revised`, and log it. Re-verify once only after a structural change. STOP only when a revision item needs a blocking decision (takes the blocking row above), a structural re-verify still returns `must-revise`, or `stop_rows: verify-missing` fires at the pre-execute gate. |
 | Low-severity decision | a `recommended` DP | **CONTINUE** — `guide.py adopt-dp` writes its `**Chosen:**`; log it. |
 | Low-severity finding | a `nice-to-have` review item | **CONTINUE** — defer to the run log. |
-| Routine pacing pause | a `compute_checkpoints.py` hard-stop from batch 0 or a green dependency-hub batch | **CONTINUE** — auto-advance to the next segment. |
+| Routine progress | First batch or dependency hub without an explicit review point | **CONTINUE** after verification within the authorized scope and budget. |
 | Author-declared seam | an explicit `<!-- checkpoint -->` marker in the plan body (`stop_rows: author-checkpoint`), at the segment boundary after its task | **STOP** — the author placed it deliberately; skipping it is a forbidden silent downgrade. Resume: the user types `/afk`. |
 | Clean phase seam | Per-phase item 8, `complete-gate` `ok:true` and no open must-fix | **CONTINUE** — cross the seam, log it, and loop to the next phase (Per-phase item 8). |
 

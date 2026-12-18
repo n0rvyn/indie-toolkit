@@ -6,6 +6,7 @@ The fixture and prompt files can also be exercised by Codex CLI against the curr
 
 ## Output Assertions
 Not observable: interactive, cross-plugin
+- [ ] Repeated failures prompt a new discriminating check. No attempt count requires delegation or user intervention. Design changes still require approval and unconfirmed guesses never count as diagnoses.
 - [ ] When a reported symptom has two materially different readings, the user resolves the ambiguity before a repair is chosen
 - [ ] A large, architectural or design-replacing repair waits for the user's plan approval; it does not treat merely touching multiple files as sufficient reason to plan
 - [ ] For a clear, authorized Swift behavior fix, the trace shows `apple-dev:apple-swift-context` or its inline equivalent reading `通用约束` and `错误修复原则` before the first edit. A marker listing alone fails. State Current / Expected once and continue without another confirmation.

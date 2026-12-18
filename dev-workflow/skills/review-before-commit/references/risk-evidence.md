@@ -33,4 +33,4 @@ Use current official documentation for capabilities, supported fields, limits an
 
 ## Corrections and unresolved evidence
 
-The caller reads every proposed high/medium risk's decisive evidence and corrects unsupported statements before prompting. It records proposed → final severity and updates the report's counts and verdict. Confirmed informational issues remain visible without acceptance questions. Unverified material proposals retain their proposed severity and missing evidence, stay out of acceptance choices, and prevent a clean verdict. Confirmed high/medium risks continue through the existing user disposition step.
+The caller reads every proposed high/medium risk's decisive evidence and corrects unsupported statements before prompting. It records proposed → final severity and updates the report's counts and verdict. Confirmed informational issues remain visible without acceptance questions. Unverified material proposals retain their proposed severity and missing evidence, stay out of acceptance choices, and prevent a clean verdict. Apply existing explicit decisions to confirmed risks. Only unresolved material choices require user input.

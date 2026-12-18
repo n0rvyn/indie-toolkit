@@ -1,6 +1,6 @@
 ---
 name: execute-plan
-description: "Use when the user says 'execute the plan', 'run the plan', 'implement the plan', '执行计划', '跑计划', or has a verified plan file ready for execution. Executes plan tasks in segments via the Workflow tool, with explicit hard-stop checkpoint gates (batch 1 always; any batch with a dependency hub; any batch with an explicit `<!-- checkpoint -->` marker) — at each hard-stop the skill presents the segment summary and waits for the user to say 'continue'. Cross-session resume is authoritative via the on-disk checkpoint file `.claude/execute-plan-checkpoint.json` (`completed` map). Reports blocked/failed tasks for the user to fix — does not attempt fixes itself. Not when: plan has not been verified (run verify-plan first). Also invoked by run-phase at Step 4."
+description: "Execute a verified plan in resumable Workflow segments. Use when the user says 'execute the plan', 'run the plan', 'implement the plan', '执行计划' or '跑计划', or from run-phase Step 4. Continue automatically between batches. Pause for agreed review, decisions, safety or budget constraints. For an unverified plan use verify-plan first."
 effort: medium
 ---
 
@@ -10,11 +10,11 @@ This skill orchestrates plan execution in three layers:
 
 1. **Main agent (this skill)** — owns ALL bookkeeping file I/O: parse plan, run `compute_checkpoints.py`, and is the **SOLE writer of BOTH** the checkpoint file (`completed` map + segment metadata) **and** `execution-report.md`, written per-segment from the Workflow's schema-validated results array. Owns ALL user gating at hard-stops. Invokes the Workflow tool **once per segment**.
 
-2. **Workflow script** (`${CLAUDE_PLUGIN_ROOT}/skills/execute-plan/execute-plan.workflow.js`) — owns the deterministic per-segment loop. Receives a segment payload via `args`, dispatches one `agent()` per task with `model:'sonnet'` and the `{task_id, status, files_written, evidence}` schema, honors dependency-skip, returns the per-task results array. Has no filesystem access; cannot pause for user input. **One Workflow invocation = one segment** (a segment runs from the current position up to and including the next hard-stop batch, or the end).
+2. **Workflow script** (`${CLAUDE_PLUGIN_ROOT}/skills/execute-plan/execute-plan.workflow.js`) — owns the deterministic per-segment loop. Receives a segment payload via `args`, dispatches one `agent()` per task with `model:'sonnet'` and the `{task_id, status, files_written, evidence}` schema, honors dependency-skip, returns the per-task results array. Has no filesystem access; cannot pause for user input. **One Workflow invocation = one segment** (a segment runs from the current position up to and including the next segment boundary, which only requires user review when explicitly marked or agreed).
 
 3. **Task-executor agent** (`dev-workflow:execute-plan`, model=sonnet) — invoked by the Workflow script for each task. Makes the task's code/file changes, runs its `**Verify:**`, and returns the structured `{task_id, status, files_written, evidence}` result. **Writes NO bookkeeping files** — not the checkpoint, not the report. (This is the single-writer model: delegating mutation of the shared resume-critical JSON to per-task agents produced inconsistent shapes, so the main agent records everything from the reliable schema-validated return.)
 
-**A hard-stop is a natural Workflow return point** — the script returns at the end of a hard-stop batch, the main agent presents the segment summary, and waits for "continue" before invoking the next segment.
+**Segment boundaries save progress.** Before dispatch respect scope, safety, and model budget controls. Split earlier when needed. A blocking decision pauses affected work only.
 
 **Workflow opt-in note:** The Workflow tool requires a sanctioned trigger — a skill whose instructions tell it to call Workflow. This skill IS that sanctioned trigger; calling `Workflow({scriptPath, args})` from this skill is the authorized entry point, not "ultracode".
 
@@ -55,9 +55,9 @@ If you encounter a single task whose Files list includes BOTH test and non-test 
    ```
    python3 ${CLAUDE_PLUGIN_ROOT}/skills/execute-plan/scripts/compute_checkpoints.py <plan_file> --k 3 --batch-size 5
    ```
-   Parse the JSON output: `{batch_size, total, batches, dependents, hard_stops, tasks}`. The `tasks` array is `[{id, depends_on}]` — the per-task dependency edges the workflow needs for dependency-skip. (Forward it in the args payload; do NOT re-derive deps from the plan by hand.) Note: `depends_on` captures one `**Depends on:**` ref per task (the canonical plan form), not multiple.
+   Parse the JSON output: `{batch_size, total, batches, dependents, segment_ends, hard_stops, tasks}`. The `tasks` array is `[{id, depends_on}]` — the per-task dependency edges the workflow needs for dependency-skip. (Forward it in the args payload; do NOT re-derive deps from the plan by hand.) Note: `depends_on` captures one `**Depends on:**` ref per task (the canonical plan form), not multiple.
 3. **Initialize / resume checkpoint file** at `.claude/execute-plan-checkpoint.json`:
-   - If exists and `status` is `in_progress`: resume — read `completed` map; only ids NOT in `completed` with status `done` are pending.
+   - If `status` is `in_progress` for this plan, preserve `completed` and refresh `hard_stops` from the current plan. Ignore stale automatic pauses. Use freshly computed `segment_ends` on every invocation.
      - **Plan-edit reconciliation** (always run on resume): if `actual_total != state.total`: update `state.total = actual_total` and surface "ℹ️ Plan now has {N} tasks (was {M}); resuming with updated total."
    - If exists and `status` is `complete`: skip execution, proceed to Step 3.
    - If does not exist: create with initial state:
@@ -66,7 +66,7 @@ If you encounter a single task whose Files list includes BOTH test and non-test 
        "plan_file": "<plan file path>",
        "total": <N>,
        "batch_size": <from compute_checkpoints.py>,
-       "k": <from compute_checkpoints.py>,
+       "k": 3,
        "hard_stops": [<from compute_checkpoints.py>],
        "completed": {},
        "status": "in_progress"
@@ -75,7 +75,7 @@ If you encounter a single task whose Files list includes BOTH test and non-test 
    **Writer discipline (single-writer model):** The **main agent is the SOLE writer** of the checkpoint file (both `completed` and segment metadata) AND `execution-report.md`. The task-executor agents write neither — they only make code changes and return the schema-validated `{task_id, status, files_written, evidence}` result. After each Workflow segment returns, the main agent records `completed` + the report from that results array (Step 2.4 Record). Rationale: per-task agents mutating the shared resume-critical JSON produced inconsistent shapes (a list instead of an `{id:status}` map, losing the failed status); the schema-validated return is the only reliable structured source, so all bookkeeping flows from it.
 
 4. **Segment loop** — repeat until no **pending** tasks remain. **Pending = ids absent from `completed`.** Once an id is in `completed` with ANY status (`done`/`failed`/`blocked`) it is **terminal for this run** and is never re-dispatched — a failed task is surfaced for the fix pass, not retried in the same loop (that would just fail again). The loop exits when every id is in `completed`.
-   a. **Build the next segment.** Take the pending ids (absent from `completed`), group them into the batches from `compute_checkpoints.py`'s output, and slice up to and including the **next hard-stop batch** (or the last batch if no more hard-stops). The first batch in a segment is always a hard-stop (batch 0), so the first segment always ends at the first batch. Drop any `contract_failed` ids from the dispatch set (they are recorded as failed in Reconcile, not run).
+   a. **Build the next segment.** Keep original zero-based batch indices. From the first pending task include pending tasks through the next `segment_ends` index (inclusive), respecting any earlier agreed review or budget boundary. Exclude `contract_failed` ids and record them as failed. Preserve task pairs.
    b. **Invoke the Workflow tool** with the segment payload:
       ```
       Workflow({
@@ -100,7 +100,7 @@ If you encounter a single task whose Files list includes BOTH test and non-test 
    c. **Spot-check claimed files.** For each result, verify every path in `files_written` exists on disk. (The `~/.claude/hooks/verify-agent-output.py` hook surfaces mismatches at agent return time, but spot-check here is a defense-in-depth.)
    d. **Record `completed` from the return array (authoritative).** For **every** result in the returned array, write `completed[task_id] = {status, files_written, evidence}` to the checkpoint. Also write any `contract_failed` ids as `{status:"failed", evidence:"missing Task Contract"}`. This is the single source of `completed` — the agents wrote nothing, so the array is authoritative and the `{id:status}` shape is guaranteed. (If a resumed checkpoint's `completed` is ever a malformed shape from an older run, normalize it to the `{id:{status}}` map here.)
    e. **Write `execution-report.md` from the return array.** If the report doesn't exist or lacks a section for this plan, create it with the header (`## Execution Report` / `**Plan:** <path>` / `**Status:** in-progress` / `**Tasks:** …` / `### Task Results`). Append one row per result (`- Task {id}: {title} ✅/❌/⏭️ — {evidence}`) and update this plan's header counters (completed/blocked/failed). All scoped to THIS plan's section (the report is a shared append-log).
-   f. **Hard-stop gate** — if the segment ended on a hard-stop batch AND there are still pending tasks: present the segment summary + verification, then **STOP and wait for the user to say "continue"** before invoking the next segment. A hard-stop is NOT completion; do NOT emit the "execution complete" signal here.
+   f. **Review boundary.** At an explicit `hard_stops` index (`<!-- checkpoint -->`) or agreed review point, show progress and verification and wait for the user before proceeding, including terminal handoff. On continuation resume past the acknowledged boundary. Otherwise continue automatically, including after batch zero and dependency hubs. Preserve failure reporting, dependency skips and required safety or budget approvals.
    g. If no pending tasks remain (every id in `completed`): exit the segment loop and proceed to Terminal-write.
 
 5. **Terminal-write (the completion signal — fixes the run-phase handshake).** When the loop exits with every id in `completed`:

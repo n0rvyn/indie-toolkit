@@ -1,6 +1,6 @@
 export const meta = {
   name: 'execute-plan',
-  description: 'Execute one segment of an execute-plan: dispatch one agent() per not-yet-completed task (model=sonnet) with a structured-output schema, honor dependency-skip, return the per-task results array. Segments end at hard-stop batches; the main agent invokes this script once per segment and presents the summary at hard-stops.',
+  description: 'Execute one segment of an execute-plan: dispatch one agent() per not-yet-completed task (model=sonnet) with a structured-output schema, honor dependency-skip, return the per-task results array. The main agent records progress and handles explicit checkpoints.',
   phases: [
     { title: 'Execute Segment', detail: "Iterate the segment's batches, dispatch one agent() per not-yet-done task, collect structured results." },
   ],
@@ -92,7 +92,7 @@ if (!Array.isArray(input.batches)) {
 //     checkpoint_file: string,
 //     project_root: string,
 //     tasks: [{id, depends_on}, ...],   // ALL remaining tasks (with their depends_on ids)
-//     batches: [[id, id, ...], ...],    // batches in order, sliced up to and including the next hard-stop
+//     batches: [[id, id, ...], ...],    // batches in order, sliced up to and including the next segment boundary
 //     failed_or_blocked: [id, ...],     // ids already terminal-failed/blocked in `completed`
 //                                       // (earlier segments + pre-flight contract failures) so a
 //                                       // dependent in THIS segment is skipped even though its

@@ -13,7 +13,7 @@
 - [ ] Output checks for Verification section in plan before executing
 - [ ] `contract_version: 1` plans require every selected task to include Task Contract before file edits
 - [ ] Legacy plans without `contract_version` warn once and continue
-- [ ] Output includes batch progress tracking
+- [ ] Unmarked first batches and dependency hubs record progress and continue automatically. Explicit checkpoints pause before handoff. Resume preserves completed tasks and refreshes outdated checkpoint indices. Required safety and budget approvals still apply.
 - [ ] Standalone mode **invokes** `dev-workflow:review-execution` (not "suggests") with `plan_path`, `scope_files`, and `mode: advisory` — a prose suggestion here is why review never ran on this chain
 - [ ] `test-changes` and `finish-branch` remain suggestions, not invocations
 - [ ] Each task's Verify command is run before marking task complete

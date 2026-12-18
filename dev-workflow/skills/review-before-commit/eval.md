@@ -5,8 +5,8 @@ Cases: `evals/review-before-commit/` — run with `claude plugin eval <plugin-di
 ## Output Assertions
 Not observable: host-env, interactive
 - [ ] When a user supplies a plan or evidence/corrections in a prior turn, the dispatch passes the absolute Plan file and relevant Verification context rather than relying on the agent seeing conversation history
-- [ ] If the dispatch fails or returns `Status: failed` / no `## Change Classifier Result` block, the reply says the review did NOT run and does not report "no risks" or ask "Proceed with `/commit`?"
+- [ ] On classifier failure, the main reviewer discloses the failure, completes the same checks and writes the report. Missing required evidence or independent review blocks a clean verdict and commit handoff.
 - [ ] `Breaking-change check: NOT RUN (...)` from the agent is repeated verbatim in the summary
-- [ ] Only confirmed high/medium risks after evidence verification (top 4) are asked in one AskUserQuestion call, and the answers are written into the report's `Resolution` column
+- [ ] Only undecided confirmed high/medium risks prompt questions. Prior decisions remain in the report, and approval to commit alone never authorizes repairs.
 - [ ] If a material premise remains unverified after safe checks, the report retains the proposed severity and missing evidence, no clean verdict is reported, and the factual claim is excluded from acceptance choices
-- [ ] After interactive disposition, the summary uses the verified report's counts and verdict, and asks "Proceed with `/commit`?" without committing
+- [ ] A review alone ends with the verified summary. A requested fix returns to the caller for repair, verification and re-review. A separately authorized commit proceeds after a complete review without duplicate confirmation.

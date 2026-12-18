@@ -192,10 +192,17 @@ This pattern applies to "understand X" / "explore Y" dispatches. Verification ag
 
 | Event | Script | Purpose |
 |-------|--------|---------|
+| Stop | unfinished-work.py | Requests one more pass when a reply explicitly defers unfinished work or offers to finish the requested checks later. |
 | SessionStart | check-workflow-state.sh | Detects in-progress phase, prompts resume |
 | PreToolUse | bug-fix-gate.py | Claude Code checks the first matching edit after explicit `/fix-bug` for either a complete `[预期]` line or Current / Expected pair. Codex `apply_patch` and Codex transcripts rely on the skill instructions. |
 | PreToolUse (Bash, `git *`) | scan-secrets.sh | Intercepts git commit (incl. `git -C <path> commit`, `--git-dir`, `cd <dir> && git commit`), blocks if secrets detected in the target repo's staged content |
 | PreToolUse (Edit / Write / MultiEdit / NotebookEdit, Bash) | guard-state-file.py | Denies hand writes of `.claude/dev-workflow-state.json` / `.yml` — file-tool edits, and shell writes (`>`, `tee`, `sed -i`, `cp`/`mv` onto it, interpreter one-liners); `phase.py` is the only writer |
+
+### Completion check
+
+The Stop command checks only the latest assistant message, in Chinese or English. It reads no transcript, writes no state and returns a fixed continuation instruction. It asks the assistant to honor the latest user request, finish independent authorized work, keep genuine blockers visible and avoid repeating external actions. A continuation grants no permissions.
+
+This is a phrase check. It skips common quoted examples, common same-clause blockers and a Stop retry already in progress. It cannot detect silent omissions or retract text already displayed. A missed exception can trigger an extra review. Run `python3 -B dev-workflow/hooks/tests/test_unfinished_work.py` from the repository root to test the registered command. After updating the plugin, review the new Stop command in Codex Settings → Hooks or /hooks. Editing the checkout alone leaves the installed plugin unchanged.
 
 > **2026-09-05 迁出。** 九个 hook 移到了 `~/.claude/hooks/`（注册改在 `settings.json`）：
 > `backup-before-checkout.py` / `nudge-named-source.py` / `design-sync-guard.py` / `kb-tripwire.py` /
@@ -207,7 +214,7 @@ This pattern applies to "understand X" / "explore Y" dispatches. Verification ag
 > `git checkout` 前备份 / Edit 前陈述预期），或以全局 CLAUDE.md 本身为作用对象（`lint-claude-md` 扫的是
 > 这台机器上**所有** plugin 的 skill 目录），不是本插件任何 skill 的规则。
 >
-> 留下的四个反过来——各自绑着本插件的 skill 或状态文件：`bug-fix-gate` ↔ `/fix-bug` 模板、
+> 当时留下的四个反过来——各自绑着本插件的 skill 或状态文件：`bug-fix-gate` ↔ `/fix-bug` 模板、
 > `check-workflow-state` 与 `guard-state-file` ↔ `dev-workflow-state.json`（后者 2026-09-24 随 `phase.py` 新增）、
 > `scan-secrets` ↔ `/commit` 流程（且失效代价是密钥泄漏，不为归属整洁去动它）。
 > 改规则时该同时改哪个 hook，按这条判据找。

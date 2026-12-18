@@ -49,6 +49,13 @@ class HookTests(unittest.TestCase):
                 self.assertEqual(self.decision(h, "*** Add File: a\n+ok\n*** "+line), "deny")
         self.assertIsNone(self.decision(h, "*** Add File: notes\n+*** Delete File: a.pbxproj"))
 
+    def test_project_path_boundaries(self):
+        for name in ("docs/project.pbxproj.md", "docs/App.xcworkspace.md", "App.xcworkspace-old/x"):
+            with self.subTest(name=name):
+                self.assertIsNone(self.decision("protect-pbxproj.sh", "*** Add File: " + name + "\n+x"))
+        self.assertEqual(self.decision("protect-pbxproj.sh",
+                         "*** Update File: A.xcworkspace/NOTES.md\n@@\n-x\n+y"), "deny")
+
     def test_preview(self):
         h = "protect-preview.sh"
         for patch in ["*** Delete File: A.swift", "*** Update File: A.swift\n@@\n-#Preview { A() }\n+x",

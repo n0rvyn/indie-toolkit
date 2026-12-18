@@ -42,6 +42,13 @@ run "Write to project.pbxproj is denied" Write "/a/App.xcodeproj/project.pbxproj
 run "Write to a normal file is allowed"  Write "/a/CLAUDE.md"                     ALLOW file_path
 run "Edit of xcworkspace is denied"      Edit  "/a/App.xcworkspace/contents.xcworkspacedata" DENY file_path
 
+run "project docs" Write "docs/project.pbxproj.md" ALLOW file_path
+run "workspace docs" Edit "docs/App.xcworkspace.md" ALLOW file_path
+run "similar directory" Bash "tee App.xcworkspace-old/file" ALLOW
+run "project docs via shell" Bash "echo x > docs/project.pbxproj.md" ALLOW
+run "quoted project" Bash 'tee "App Test/project.pbxproj"' DENY
+run "workspace directory" Bash 'tee App.xcworkspace/NOTES.md' DENY
+
 # --- Bash branch: true positives must keep denying ---------------------------
 run "sed -i on a pbxproj" Bash \
     "sed -i '' 's/OLD/NEW/' App.xcodeproj/project.pbxproj" DENY

@@ -51,13 +51,42 @@ def loses_preview(op, source, target, removed, added):
     return False
 
 
+def protected(path):
+    return str(path).endswith(".pbxproj") or any(
+        part.endswith(".xcworkspace") for part in Path(path).parts
+    )
+
+
+def shell_project_write(command):
+    # Ignore heredoc content but keep redirects on the opening line.
+    command = re.sub(r"""<<-?\s*["']?(\w+)["']?\n.*?\n\s*\1\b""",
+                     " <<HEREDOC ", command, flags=re.S)
+    redirect = r"(?<![0-9])>{1,2}\s*(?!/dev/null)[^\s&|>]"
+    verb = re.compile(r"sed|awk|perl|ruby|python|echo|printf|cat\s*<<|tee|" + redirect)
+    for segment in re.split(r"[;\n]|&&|\|\|", command):
+        if re.match(r"^\s*git\s", segment) or not verb.search(segment):
+            continue
+        # Include quoted paths and paths embedded in interpreter expressions.
+        if any(protected(token) for token in re.findall(r"""[^\s'"<>|&(),]+""", segment)):
+            return True
+    return False
+
+
+def project_hit(data):
+    tool = data.get("tool_name")
+    args = data.get("tool_input") or {}
+    if tool in ("Edit", "Write"):
+        return protected(args.get("file_path") or "")
+    if tool == "Bash":
+        return shell_project_write(args.get("command") or "")
+    return any(protected(p) for change in changes(data) for p in change[1:3])
+
+
 if __name__ == "__main__":
     data = json.load(sys.stdin)
     if sys.argv[1] == "project":
-        for change in changes(data):
-            if any(re.search(r"\.(pbxproj|xcworkspace)", str(p)) for p in change[1:3]):
-                print("hit")
-                break
+        if project_hit(data):
+            print("hit")
     else:
         from codex_consent import digest, require
         affected = []

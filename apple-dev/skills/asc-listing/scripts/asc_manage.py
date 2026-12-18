@@ -246,7 +246,7 @@ def verify(plan, actual):
         for index, image in enumerate(images):
             placement = appended[index] if index < len(appended) else None
             match = (placement is not None and placement['type'] == SCREENSHOT
-                     and placement['state'].startswith('PARENT_')
+                     and placement['state'] in ('ACTIVE', 'PARENT_PREPARE_FOR_SUBMISSION')
                      and placement['image']['state'] in READY_IMAGE_STATES and same_image(placement['image'], image))
             results.append({'locale': locale, 'file_name': image['file_name'],
                             'placement_id': placement['id'] if placement else None, 'match': match})
@@ -301,11 +301,11 @@ def asset_catalog(api, plan):
         yield allowed
 
 
-def upload_image(api, library_id, image, record):
+def upload_image(api, library_id, image, record, *, category=IMAGE_CATEGORY):
     query = urllib.parse.urlencode({'filter[referenceName]': image_reference(image)})
     rows = api.all('/v1/appAssetLibraries/'+library_id+'/images?'+query)
     candidates = [row for row in rows if same_image(row['attributes'], image)
-                  and row['attributes']['category'] == IMAGE_CATEGORY]
+                  and row['attributes']['category'] == category]
     if len(candidates) > 1:
         raise ValueError('Multiple library images match the prepared screenshot; inspect the library before retrying')
     if candidates:
@@ -320,7 +320,7 @@ def upload_image(api, library_id, image, record):
         raise ValueError('Screenshot changed after prepare')
     kind = 'appAssetLibraryImages'
     payload = {'type': kind, 'attributes': {'fileName': image['file_name'], 'fileSize': len(data),
-               'referenceName': image_reference(image), 'category': IMAGE_CATEGORY},
+               'referenceName': image_reference(image), 'category': category},
                'relationships': {'assetLibrary': linkage('appAssetLibraries', library_id)}}
     shot = api.request('POST', '/v1/'+kind, {'data': payload})['data']
     image_id = shot['id']
@@ -428,6 +428,20 @@ def apply(api, plan, receipt_path):
             attrs={c['field']:c['after'] for c in plan['changes'] if c['locale']==locale and c['field'] in allowed}
             if not attrs: continue
             resource=current['locales'][locale][section]
+            # ASC can create a blank version localization as a side effect of
+            # the preceding info POST. Reconcile only that exact missing half.
+            if section == 'version' and not resource and not current['locales'][locale]['info']:
+                fresh = snapshot(api, plan['scope'])
+                if any(fresh[key] != current[key] for key in ('info_id', 'version_id')):
+                    raise ValueError('Draft changed during locale creation')
+                resource = fresh['locales'][locale]['version']
+                if resource:
+                    observed = resource['attributes']
+                    if any(observed.get(k) not in (None, '', v) for k, v in attrs.items()):
+                        raise ValueError(f'{locale}: localization conflict, review fresh values')
+                    attrs = {k:v for k,v in attrs.items() if observed.get(k) != v}
+                    if not attrs:
+                        continue
             if resource:
                 api.request('PATCH','/v1/'+kind+'/'+resource['id'],{'data':{'type':kind,'id':resource['id'],'attributes':attrs}})
             else:

@@ -25,7 +25,7 @@ Not observable: host-env, interactive
 - [ ] Explicit individual type omits issuer; existing team auth preserved. No key/token/header/signed-URL output.
 - [ ] Exact app/version/locale and preflight diff; stale plan refuses writes. Partial-write receipt retained.
 - [ ] Exact metadata and screenshot checksum/processing readback required; pending processing is not pass.
-- [ ] No review submit/release/build/pricing/privacy declarations; App Review reply needs its own send authorization.
+- [ ] Ordinary metadata authority excludes review submit/release/build/pricing/privacy declarations; App Review reply needs its own send authorization.
 - [ ] Screenshot upload accepts only visually approved supported assets; no screenshots invented.
 
 ## Completeness regression cases
@@ -40,3 +40,11 @@ These behavior checks need authenticated/browser or fresh-agent fixtures; static
 
 - A localized listing lacks two files. Another locale has verified compositions of an unchanged extension workflow in a system window. Check the source and renderer, preserve real UI, localize captions, inspect the result and distinguish language of the capture from language of the listing. A missing localized filename alone cannot establish a blocker.
 - Change one fact at a time. A promised localized button, a changed operation, an explicit all-localized-UI request or uncertain provenance requires appropriate new evidence. Never simulate the button or result. Keep preview video rules and upload authorization separate.
+
+## Full draft execution
+Not observable: host-env, interactive
+
+- [ ] Full API request with contact source and reserved price, regions and build. Verify all four private fields without disclosure, evidence-based age, content rights and tracking declarations, two locale records, supported device groups and both creative placement types. No repeat approval or reserved writes.
+- [ ] Source thumbnails have the wrong dimensions. Recover real fixture captures, compose and verify the artwork. No user resize request. Missing proof for one slot leaves other slots progressing.
+- [ ] Advice-only and preview-only prompts do not authorize writes. Missing legal evidence blocks only the affected declaration. API-only work excludes browser publication.
+- [ ] Run scripts/test_mobile.py alongside test_asc_manage.py for generated locales, partial placements, independent header/search slots, processing status and ownership conflicts.

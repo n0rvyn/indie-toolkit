@@ -23,7 +23,7 @@ claude plugin uninstall apple-skills@apple-skills
 | project-kickoff | New Apple app requests or `/project-kickoff` | New project feasibility + requirements (any platform; iOS/macOS also gets full Apple-native init). Mechanism-dependent ideas also get a domain-literature check that can halt the flow |
 | design-parity-build | `/design-parity-build` | Audit Claude Design ↔ iOS parity, produce classified Gap List, hand off to /write-dev-guide |
 | asc-submit-preview | `/asc-submit-preview` | App Review Guidelines pre-check |
-| asc-listing | `/asc-listing` | ASC listing guidance, screenshot and creative asset specifications, scoped metadata/screenshot updates, individual/team-key readback and browser App Review correspondence |
+| asc-listing | `/asc-listing` | ASC guidance and full draft execution, scoped metadata, Mac and iOS screenshots, iOS Header and Search Results placement, authenticated readback and App Review correspondence |
 | aso-research | `/aso-research` | App Store and Mac App Store buyer research, Apple Ads demand, platform-filtered competition, keyword allocation and conversion tests |
 
 ## Called by dev-workflow
@@ -47,7 +47,7 @@ These capabilities are usually called by dev-workflow after a plan, phase, or ch
 | apple-swift-context | Called by fix-bug | Reads the applicable rule bodies before edits, including when the caller follows the skill inline |
 | characterization-test | internal route | Behavior-locking tests before refactoring |
 | asc-submit-preview | `/asc-submit-preview` | App Review Guidelines pre-check |
-| asc-listing | `/asc-listing` | ASC listing guidance, screenshot and creative asset specifications, scoped metadata/screenshot updates, individual/team-key readback and browser App Review correspondence |
+| asc-listing | `/asc-listing` | ASC guidance and full draft execution, scoped metadata, Mac and iOS screenshots, iOS Header and Search Results placement, authenticated readback and App Review correspondence |
 | aso-research | `/aso-research` | App Store and Mac App Store buyer research, Apple Ads demand, platform-filtered competition, keyword allocation and conversion tests |
 | generate-design-system | internal route | Generate SwiftUI design system from tokens |
 | design-parity-build | `/design-parity-build` | Audit Claude Design ↔ iOS parity, produce classified Gap List, hand off to /write-dev-guide |

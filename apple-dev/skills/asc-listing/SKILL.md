@@ -7,14 +7,13 @@ effort: medium
 <!-- cost-posture: inherit, effort medium. The two read-only code audits in this skill (Mode B privacy
   evidence, Step 3.5 claim-to-code anchoring) are judgment and run in the apple-dev:app-review-auditor
   agent (effort: high), because an inline skill's `effort:` is ignored when Claude auto-invokes it
-  (probed 2026-09-26) while an agent's always applies. What stays inline: Mode A's per-section user
-  confirmation, Mode C answers, and Mode D read-back + post-rejection forensics (needs the rejection
+  (probed 2026-09-26) while an agent's always applies. What stays inline: guidance-mode explanations, Mode C answers, and Mode D read-back + post-rejection forensics (needs the rejection
   message and live readback) — Mode D hypothesis-forming is residual high-judgment work held at medium,
   kept honest by the diff-before-hypothesis rule. No inline `model:` pin. -->
 
 # App Store Connect 上架审查
 
-逐项指导 App Store Connect 中 iOS/macOS App 上架需要填写的内容，或执行提交前审计。
+根据请求直接填写并核验 App Store Connect 草稿、提供填写指导，或检查提交资料。
 
 参考资料在 `asc-listing/references/` 目录中（相对于 skills 目录），按需加载。制作或审看截图、Product Page Header、Search Results 或 Universal 时，读取 [素材制作与验收](references/asc-store-artwork.md) 和 [设备槽位与字段规格](references/asc-version-and-review.md)。
 
@@ -26,7 +25,9 @@ For app release-preparation work with a selected source project, invoke `apple-d
 
 ### Direct updates and App Review correspondence
 
-When the user requests direct updates/upload, use explicit read → prepare → authorized apply → readback from [references/asc-updates.md](references/asc-updates.md). Existing authorization persists; guidance-mode section confirmations do not override a direct-update request. Metadata permission does not authorize submission/release, privacy declarations or sending correspondence. Read that reference for individual-key authentication, scoped manifests, screenshots, [Header and Search Results](references/asc-updates.md#header-and-search-results) and partial-failure recovery.
+**Route by intent before modes A–D.** For “fill ASC”, “complete all API-supported fields”, “帮我填 ASC” and similar direct instructions, execute [full draft completion](references/full-draft.md). Finish every authorized applicable field and media slot, including localized screenshots, Header and Search Results. Read the direct-update and completeness references. Topic modes provide evidence checks without section-by-section approval. Respect preview-only, text-only, API-only and owner-reserved tasks. Resolve routine gaps yourself and keep independent work moving.
+
+When the user requests direct updates/upload, use explicit read → prepare → authorized apply → readback from [references/asc-updates.md](references/asc-updates.md). Existing authorization persists; guidance-mode section confirmations do not override a direct-update request. Text-only permission excludes declarations. Honor explicit all-field authority for supported draft questionnaires with verified facts. Submission, release, privacy publication and correspondence each need separate authority. Read that reference for individual-key authentication, scoped manifests, screenshots, [Header and Search Results](references/asc-updates.md#header-and-search-results) and partial-failure recovery.
 
 For Apple submission messages, use the documented signed-in browser fallback; distinguish these from customer reviews and reviewer notes. Do not claim an API reply capability merely because a library contains resolution-center models.
 
@@ -34,7 +35,7 @@ For Apple submission messages, use the documented signed-in browser fallback; di
 
 从用户消息判断：
 
-**模式 A — 全量填写指导**：用户首次上架或说"帮我填 ASC"。按顺序引导所有字段。
+**模式 A — 全量填写指导**：仅适用于咨询填法或要求逐项指导。首次上架也要区分指导与直接填写。
 
 **模式 B — 隐私标签**：用户专门问隐私标签。聚焦 App Privacy 部分。
 
@@ -59,7 +60,7 @@ For Apple submission messages, use the documented signed-in browser fallback; di
 
 ### Step 3: 执行审查
 
-**模式 A**：按 reference 中的字段顺序，逐项向用户解释并确认填写内容。每完成一个大部分（App Information / Privacy / Version），确认再进入下一部分。
+**模式 A**：按字段顺序说明依据。仅在明确要求逐项确认时分段等待。直接填写走上方全量流程。
 
 **模式 B**：代码证据扫描交给 `apple-dev:app-review-auditor`（effort: high）。用 Agent tool 派发，`subagent_type: "apple-dev:app-review-auditor"`，传：
 
@@ -90,7 +91,7 @@ For Apple submission messages, use the documented signed-in browser fallback; di
 4. **被拒之后先 `diff` 再提假说。** 先分清哪些字段真的变了。
 5. **报你看到的数字。** 关键词字段上限 100 UTF-8 字节，含分隔逗号。`show` 直接报告实测字节数。
 
-### Step 3.5: 描述里的每条功能，回代码找落点（模式 A 必做）
+### Step 3.5: 描述里的每条功能，回代码找落点（模式 A 和直接撰写或更新文案时必做）
 
 **这一步没有别人管。** `asc-submit-preview` 查代码 vs 审核指南，本 skill 查表单填没填全，`aso-research` 定文案写什么 —— **「描述里写的功能，二进制里到底有没有」落在三者的缝里**，而它是 2.3.1（描述与实际不符）整类拒审的来源。
 
@@ -98,7 +99,7 @@ For Apple submission messages, use the documented signed-in browser fallback; di
 
 **执行者是 `apple-dev:app-review-auditor`（effort: high），本 skill 只负责取文本、派发、渲染。**
 
-1. **取原文**：`python3 $SC show <app> --full` 拉每个 locale 的 description 与 promotional text（见「读回后端真实内容」）；拉不到（没凭据 / 新 App 尚未填）时请用户粘贴。**逐字传，不许摘要或改写** —— 审的是 Apple 看到的那段文字。
+1. **取原文**：`python3 $SC show <app> --full` 拉每个 locale 的 description 与 promotional text（见「读回后端真实内容」）；新 App 尚未填时传入本轮拟写的逐字原文。已有原文可读时直接使用。**逐字传，不许摘要或改写** —— 审的是 Apple 看到的那段文字。
 2. **派发**：Agent tool，`subagent_type: "apple-dev:app-review-auditor"`，传 `mode: claims`、项目根目录绝对路径、按 locale 分段的原文（注明来源：`show --full` 或用户粘贴）。
 3. **用返回**：`Claims` 表按下面格式渲染；`blocker: yes` 的每一行进 Step 4 阻塞项；`Unclaimed Stubs` 附在表后；`Targets` 一段原样保留作为独立 target 判定的证据。
 4. ⛔ 派发失败、返回 `status: blocked`、或返回里没有 Claims 表：**功能句核对没有跑**。在报告里写「Step 3.5 未执行：{原因}」，并把它列为阻塞项 —— 不许自己在主上下文里草草对一遍后打 ✅，也不许当作「没有缺陷」。
@@ -201,7 +202,7 @@ python3 $SC assert <app> --locale zh-Hans --field keywords --present 记账 \
 - 商店元数据按 **locale** 组织，不按国家/地区。没有「只改某国」的关键词字段，所以针对单一国家的合规要求，要么改全局文案，要么下架该商店。
 - 单次读可能撞上传播延迟。判断状态变化时，隔几分钟读两次再下结论。
 - 版本顺序 Apple 不保证：`appStoreVersions` 与 `reviewSubmissions` 都没有 `sort` 参数、也没承诺默认顺序（2026-08-28 对着 Apple 文档核过）。脚本按 `createdDate` / `submittedDate` 在本地排序并打印时间戳——看时间戳，别信位置。`diff` 与 `assert --version` 显式锁版本，完全不依赖顺序。
-- `asc_readback.py` remains GET-only. Direct authorized draft writes use `asc_manage.py` with the reviewed diff and exact readback described in [asc-updates.md](references/asc-updates.md). Do not force copy/paste when the user has authorized a supported direct workflow.
+- `asc_readback.py` remains GET-only. Direct authorized draft writes use `asc_manage.py` and iOS stills use `asc_assets.py` with the reviewed diff and exact readback described in [asc-updates.md](references/asc-updates.md). Do not force copy/paste when the user has authorized a supported direct workflow.
 
 **读不到的（别浪费探针去找）**：
 

@@ -135,7 +135,7 @@ For Apple framework details beyond the rules file, search the matching guide bel
 | Accessibility | — | `external/hig/accessibility.md` |
 | macOS apps | `external/macos-spm-packaging.md` | — |
 | Data persistence | `swiftdata-guide.md` (含 Community Patterns 节) | `external/swiftdata-api/` |
-| Testing | `external/swift-testing-patterns.md`, `testing-guide.md` (UT/UI 模式、Page Object、等待策略、mock、覆盖率) | `external/swift-testing-api/`, `xc-ui-test-guide.md` (E2E / 打桩 / 快照回归 / a11y 审计 / CI) |
+| Testing | `external/swift-testing-patterns.md`, `testing-guide.md` (运行时功能验证、UT/UI 模式、Page Object、等待策略、mock、覆盖率) | `external/swift-testing-api/`, `xc-ui-test-guide.md` (E2E / 打桩 / 快照回归 / a11y 审计 / CI) |
 | Localization | `localization-guide.md` (String Catalogs / 复数规则 / 变量处理) | — |
 | Concurrency | `external/swift-concurrency-patterns.md` | `external/swift-concurrency-api/` |
 | Widgets | — | `external/widgetkit/` |

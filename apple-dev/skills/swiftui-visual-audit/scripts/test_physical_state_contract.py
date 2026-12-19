@@ -5,7 +5,7 @@ from pathlib import Path
 ROOT=Path(__file__).resolve().parents[3]
 class Tests(unittest.TestCase):
     def test_guidance_reaches_actual_testing_consumers(self):
-        for relative in ['references/testing-guide.md','references/apple-swift-rules.md','skills/apple-swift-context/SKILL.md','skills/runtime-feature-verify/SKILL.md','skills/swiftui-visual-audit/SKILL.md']:
+        for relative in ['references/testing-guide.md','references/apple-swift-rules.md','skills/apple-swift-context/SKILL.md','skills/swiftui-visual-audit/SKILL.md']:
             self.assertIn('xc-ui-test-guide.md',(ROOT/relative).read_text(),relative)
         rule=(ROOT/'references/xc-ui-test-guide.md').read_text().split('## 0. Physical XCTest state restoration',1)[1].split('<!-- section: 1.',1)[0]
         for text in ['portraitUpsideDown','landscapeLeft','landscapeRight','unknown/faceUp/faceDown','Hard process termination','cleanup pending','rotation lock','permissions','verification']:

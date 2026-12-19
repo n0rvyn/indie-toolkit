@@ -91,8 +91,19 @@ func login_whenNetworkFails_throwsNetworkError()
 }
 ```
 
-<!-- section: 2. UI Test 最佳实践 keywords: UI test, XCUITest, Page Object, element identification, wait -->
+<!-- section: 2. UI Test 最佳实践 keywords: UI test, XCUITest, Page Object, element identification, wait, 运行时功能验证, runtime feature verification -->
 ## 2. UI Test 最佳实践
+
+### 运行时功能验证
+
+Mock 会绕过真实依赖中的故障。验证用户可见功能时，根据功能选择能证明实际结果的证据。例如：
+
+- 复制：读取剪贴板内容。
+- 持久化：重新打开后核对数据。
+- AI / 网络：核对实际请求目标、响应及界面结果。
+- 编辑操作：核对编辑器实际内容，计数变化只能作为辅助证据。
+
+区分真实依赖、隔离环境和逻辑测试各自证明的范围。界面未显示数据时，进一步检查数据是否实际写入，避免将渲染或读取故障误判为数据丢失。
 
 ### Page Object 模式
 

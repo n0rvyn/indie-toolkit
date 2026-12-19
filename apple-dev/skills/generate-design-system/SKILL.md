@@ -350,7 +350,7 @@ Return:
 
 **iOS 26+ 项目**：
 - Liquid Glass UX 建议（色彩对比度、glass effect 是否过度使用）→ grep `${CLAUDE_PLUGIN_ROOT}/references/external/ios-design-consultant.md`
-- 想用 screenshot-driven 视觉迭代生成具体 view → `design-parity-build` skill
+- 需要对照外部设计稿审计现有 iOS 页面差异 → `design-parity-audit` skill
 
 **实施时**：
 - 检测 hardcoded value / token 未落地 → `/review-execution`，diff 碰到 `*View.swift` 时自动派 `apple-dev:ui-reviewer`，判据是 `${CLAUDE_PLUGIN_ROOT}/references/design-contract-schema.md`

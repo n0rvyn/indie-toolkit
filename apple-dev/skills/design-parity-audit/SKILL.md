@@ -1,17 +1,17 @@
 ---
-name: design-parity-build
-description: "Use when auditing a Claude Design (or similar handoff) against an iOS codebase, or the user says 'design parity', 'design 1:1', 'verify Claude Design', 'Claude Design audit', 'audit design implementation', '设计落地审计', 'Claude Design 对齐', '1:1 还原 Claude Design', or '/design-parity-build'. Writes audit doc to docs/06-plans/ for /write-dev-guide. Not for: per-View hardcoded-value scan (run /review-execution, which dispatches apple-dev:ui-reviewer), subjective review without an external design source (run /review-execution — it dispatches apple-dev:design-reviewer only when the diff ADDS a *View.swift, and apple-dev:ui-reviewer when one is merely modified), DS codegen (generate-design-system)."
+name: design-parity-audit
+description: "Audit an external design handoff against an existing iOS project when the requested deliverable is a parity report, gap list, or token audit (设计落地审计、设计差异报告). Also accepts /design-parity-audit. Skip when asked to build, fix, reproduce a design, or visually verify ongoing work. Inspecting a mockup during development alone does not call for a separate audit."
 compatibility: Requires macOS and Xcode
 effort: medium
 ---
 
 <!-- cost-posture: inherit (orchestration + user interaction — mode selection, Decision Point grouping with the user, audit doc synthesis, bridge to /write-dev-guide). The high-effort judgment (detector runs, gap classification) lives in apple-dev:design-parity-auditor, pinned effort: high, because an inline skill's effort pin is ignored on auto-invoke. Do NOT downgrade the model per dev-workflow Skill Cost Posture rule. -->
 
-# Design Parity Build
+# Design Parity Audit
 
-Audit a Claude Design (or equivalent design handoff) against an iOS codebase, classify every gap, and hand off a phased implementation plan to `/write-dev-guide`.
+Audit a Claude Design (or equivalent design handoff) against an iOS codebase, classify every gap, and produce a gap report usable by `/write-dev-guide`.
 
-The skill is **audit + bridge only**. It does not modify Swift code, sync tokens, or execute phases. After it produces the audit document, the user runs `/write-dev-guide` (which auto-discovers the file via `docs/06-plans/*-design.md`), then `/run-phase` per phase.
+The skill is **audit + bridge only**. It does not modify Swift code, sync tokens, or execute phases. If the user requests both audit and development, honor their review points and return to the authorized work after the report. The report alone grants no permission to edit the app.
 
 ## Not This Skill
 
@@ -23,8 +23,8 @@ The skill is **audit + bridge only**. It does not modify Swift code, sync tokens
 
 ## Inputs
 
-1. **Mode** (required): `full-build` / `single-page` / `polish` / `ds-only`. If invocation does not specify, ask via `AskUserQuestion`.
-2. **Design source handoff** (required): user provides at invocation the Claude Design output — URLs, exported markdown, prompts, screenshots, link bundles. The skill does NOT scan the project for design files automatically. If handoff is absent, ask the user to paste before continuing.
+1. **Mode** (required): `full-build` / `single-page` / `polish` / `ds-only`. Infer from clear scope. Ask only when the choice changes coverage.
+2. **Design source handoff** (required): use the user’s identified design source, including material already in the conversation — URLs, exported markdown, prompts, screenshots, link bundles. The skill does NOT scan the project for design files automatically. If handoff is absent, ask the user to paste before continuing.
 3. **iOS project root** (auto-detected from cwd; ask if ambiguous).
 4. **Optional scope** (single-page mode only): the page name(s) to audit.
 
@@ -34,7 +34,7 @@ The skill is **audit + bridge only**. It does not modify Swift code, sync tokens
 
 Parse invocation arguments for `mode=` or a bare mode keyword (`full-build` / `single-page` / `polish` / `ds-only`).
 
-If absent, ask the user via `AskUserQuestion`:
+If absent, use the requested scope to choose the mode. Clarify only ambiguous scope.
 
 | Mode | When to choose |
 |------|----------------|
@@ -45,7 +45,7 @@ If absent, ask the user via `AskUserQuestion`:
 
 ### Step 2: Lock Design Source
 
-Use the handoff content the user supplied with invocation. If absent:
+Use the identified handoff, including an earlier attachment or path. If absent:
 
 > 请粘贴 Claude Design 的 handoff 内容（URL / 导出 markdown / 提示词 / 截图链接均可）。本 skill 不主动扫盘，只用你提供的内容作为唯一设计真相来源。
 
@@ -66,9 +66,9 @@ Record handoff content in conversation context for the rest of the session, **an
 
 Run `grep -rln "struct .*View: View" --include="*.swift" .` (limit to first 5 matches). If 0 hits:
 
-> ⚠️ 没有找到 SwiftUI View — 这个项目看起来不是 iOS UI 项目。design-parity-build 仅适用于 iOS UI 项目。是否继续？(yes / no)
+> ⚠️ 没有找到 SwiftUI View — 这个项目看起来不是 iOS UI 项目。design-parity-audit 仅适用于 iOS UI 项目。是否继续？(yes / no)
 
-If user says no, stop with `❌ design-parity-build targets iOS UI projects only.`. If yes, proceed but record a Note in the audit doc that page-search results may be incomplete.
+If user says no, stop with `❌ design-parity-audit targets iOS UI projects only.`. If yes, proceed but record a Note in the audit doc that page-search results may be incomplete.
 
 Then read in order, recording paths found:
 
@@ -203,7 +203,7 @@ refs: [design-handoff-link-1, design-handoff-link-2]
 {list of Defer (Decision Point) and Blocked items, plus anything the audit could not verify}
 
 ## 8. Hard Constraints (for /write-dev-guide)
-- Design wins when design and code disagree.
+- Compare against the agreed design. Preserve explicit user decisions and existing behavior omitted from the design.
 - DS / Tokens phase MUST precede page-level phases (if any DS gap exists).
 - Each designed page = one phase. Do not merge multiple pages into one phase.
 - Do not implement Decision Point items.
@@ -212,25 +212,7 @@ refs: [design-handoff-link-1, design-handoff-link-2]
 
 ### Step 8: Hand Off
 
-Print to chat (do NOT invoke any other skill programmatically):
-
-```
-✅ Design Parity Audit complete.
-
-Output: docs/06-plans/YYYY-MM-DD-design-parity-{mode}-design.md
-- Confirmed gaps: {N}
-- Decision Points pending: {M} (listed in Open Questions)
-- Blocked: {K}
-
-Next step:
-  /write-dev-guide
-
-The audit doc above will be auto-discovered via docs/06-plans/*-design.md glob.
-The "Suggested Phase Outline" section gives write-dev-guide the foundation-first ordering.
-The "Hard Constraints" section enforces design-wins / no-implement-DP rules.
-
-After dev-guide is approved, run /run-phase for Phase 1.
-```
+Report the audit file, confirmed gaps, pending decisions, blocked checks and any missing coverage. Respect review stops. For an audit alone, stop after reporting. If planning is requested, `/write-dev-guide` can discover the saved `*-design.md` report. Resume any separately authorized work without requiring a new instruction.
 
 ## Mode Behavior
 
@@ -252,7 +234,7 @@ After dev-guide is approved, run /run-phase for Phase 1.
 
 These are enforced both during audit and propagated to the audit doc for `/write-dev-guide`:
 
-1. **Design wins** when design and code disagree.
+1. Use the agreed design as the comparison baseline. Preserve explicit user decisions. An omission in the design alone does not authorize removing existing behavior.
 2. **DS / Tokens gaps must precede page-level fixes**. If any DS gap exists in the Gap List, the first phase must be the DS / Tokens Foundation phase.
 3. **Aggregation**: a Page gap caused by missing/wrong shared token/component is classified as `Design System/Tokens`, not `Page`. Per-page hardcoded local fixes are forbidden when a DS-level fix exists.
 4. **Do not** optimize, improve UX, simplify, or reinterpret beyond the design.
@@ -269,7 +251,7 @@ After Step 8, the user has:
 
 1. `docs/06-plans/YYYY-MM-DD-design-parity-{mode}-design.md` (audit doc)
 2. Console summary: confirmed / pending / blocked counts
-3. Explicit next-step instruction (`/write-dev-guide`)
+3. Coverage limits and evidence for any blocked checks
 
 The five matrices live inside the audit doc as sections 1–5; they are not separate files.
 
@@ -307,7 +289,7 @@ python3 "$DET"/n6_surface_color.py --render R           # does the glass hit its
 **Every finding goes into the Gap List, or is explicitly waived with a reason.** A detector finding you neither fixed nor waived is a finding you suppressed.
 
 > **Why these are Step 0 and not an appendix.**
-> This skill's own description promises "1:1". In practice it read documents and compared them to other documents. It never built, never rendered, never diffed — and it could satisfy every one of its Success Criteria **without finding a single real defect**, because those criteria only asked whether the audit *document* was well-formed.
+> An earlier audit promised "1:1" but compared documents only. It never built, never rendered, never diffed — and it could satisfy every one of its Success Criteria **without finding a single real defect**, because those criteria only asked whether the audit *document* was well-formed.
 >
 > Meanwhile, in a controlled test, the build that had **everything** — full contract, full source, reference screenshots — shipped with: a chart hand-rolled in `Path` (contract said Swift Charts), the prototype's fake-bezel padding ported literally along with an `.ignoresSafeArea()` that switched off the platform mechanism, a four-state enum whose `@State` was never written, and a dark card rendering *brighter* than the wall behind it. **All four are invisible to any review that looks at pictures or reads prose.** All four are a grep.
 

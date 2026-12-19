@@ -81,7 +81,8 @@ A subagent a skill dispatches is classified on its own: `execute-plan` (skill) i
 | `verify-plan`, `write-plan`, `run-phase`, `fix-bug`, `review-execution` | Judgment / Synthesis / Orchestration | inherit |
 | `ui-reviewer`, `design-reviewer`, `feature-reviewer`, `judge` (agents) | Judgment | inherit — moved off `sonnet` on 2026-09-24; `effort: high` |
 | `afk` | Autonomous end-to-end | inherit, `effort: xhigh` (`afk` is `disable-model-invocation`, so its pin always applies) |
-| `fix-bug`, `asc-submit-preview`, `asc-listing`, `swiftui-visual-audit`, `design-parity-build`, `review-before-commit` | Inline shell + pinned agent | Skill `effort: medium`/`high` for its own inline work; the high judgment runs in `bug-diagnoser`, `app-review-auditor`, `render-auditor`, `design-parity-auditor`, `change-classifier` (all `effort: high`) so it holds even when Claude auto-invokes the skill |
+| `swiftui-visual-audit` | Visual review | Inline `effort: medium` with optional `render-auditor` batches at `effort: high` |
+| `fix-bug`, `asc-submit-preview`, `asc-listing`, `design-parity-audit`, `review-before-commit` | Inline shell + pinned agent | Skill `effort: medium`/`high` for its own inline work; the high judgment runs in `bug-diagnoser`, `app-review-auditor`, `design-parity-auditor`, `change-classifier` (all `effort: high`) so it holds even when Claude auto-invokes the skill |
 
 ## Anti-patterns to flag
 

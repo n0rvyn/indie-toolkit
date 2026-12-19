@@ -1,6 +1,6 @@
 # Design Parity Templates
 
-Templates consumed by `apple-dev:design-parity-build`. Do not edit during a single audit run — copy and fill.
+Templates consumed by `apple-dev:design-parity-audit`. Do not edit during a single audit run — copy and fill.
 
 ## 1. Design System / Tokens Parity Matrix
 
@@ -191,7 +191,7 @@ refs:
 
 ## 8. Hard Constraints (for /write-dev-guide)
 
-- Design wins when design and code disagree.
+- Compare against the agreed design. Preserve explicit user decisions and existing behavior omitted from the design.
 - DS / Tokens phase MUST precede page-level phases (if any DS gap exists).
 - Each designed page = one phase. Do not merge multiple pages into one phase.
 - Do not implement Decision Point items.

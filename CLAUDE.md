@@ -1,5 +1,7 @@
 # indie-toolkit
 
+继续审计 `self-pacing` 或 `distill-discussion` 时，先读本机 `docs/06-plans/HANDOFF-*.md` 中最新的相关交接（如有）。其他任务跳过。
+
 Multi-plugin monorepo for Claude Code plugins, published to the `indie-toolkit` marketplace.
 
 ## Suggestion Hygiene (Anti-Fabrication Rule)

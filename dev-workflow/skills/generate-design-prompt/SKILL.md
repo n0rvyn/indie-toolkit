@@ -4,7 +4,7 @@ description: "Manual /generate-design-prompt invocation only (auto-routing disab
 disable-model-invocation: true
 model: sonnet
 context: fork
-# background: false — project-kickoff and brainstorm Step 6 feed the generated
+# background: false — project-kickoff and brainstorm feed the generated
 # prompt into the next step of the same flow.
 # `background` defaults to true, which returns only the agent name.
 background: false

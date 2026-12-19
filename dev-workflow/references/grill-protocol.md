@@ -6,14 +6,8 @@ Origin: Matt Pocock's "grill-me" skill (open-sourced as part of his Claude Code 
 
 ## When to invoke
 
-Trigger this protocol when **any** of these hold:
+Use this interview mode when the user requests a deep, structured walkthrough. Multiple modules, abstract wording or a costly decision can inform the questions, but do not trigger an interview on their own. Ordinary brainstorming can proceed directly when the goal is clear.
 
-1. The task touches 2+ existing modules (high cross-impact, design tree has branches that depend on each other)
-2. The requirements use abstract or evaluative words ("intuitive", "feels right", "better than current") without concrete observable criteria
-3. The user has rejected 2+ prior framings of the same problem (signal: shared mental model not yet established)
-4. The work will commit to a long-lived contract — public API shape, data model schema, design-system token — where a wrong call costs days to undo
-
-Otherwise, stay with `brainstorm`'s default Step 2 Grill-Loop (recommended answers, one question at a time). This protocol is an escalation, not a default.
 
 ## When NOT to invoke
 
@@ -91,7 +85,7 @@ Only the user's explicit "对齐了" / "yes proceed" exits the protocol.
 
 ### Step G4 — Hand off to the consuming skill
 
-The consuming skill (typically `brainstorm` Step 3 onward, or `write-plan` Step 2) inherits:
+The consuming skill (typically `brainstorm` after the interview, or `write-plan` Step 2) inherits:
 - The design tree with resolved decisions marked
 - The convergence summary's "design concept" paragraph (used verbatim in the design doc's overview)
 - The list of still-open decisions (becomes the consuming skill's DP-xxx candidates)
@@ -114,17 +108,6 @@ Calibrate intensity to stake. A 50-question grill on a 10-line CSS tweak is fric
 - **NOT a substitute for reading code.** Before asking any clarifying question, the AI must have read the relevant files. Asking "how does X currently work?" when the answer is in a file the AI hasn't opened is laziness disguised as alignment.
 - **NOT a way to defer judgment.** If the AI has a strong recommendation based on code evidence, it must state it as the recommendation, not hide it behind a neutral question.
 - **NOT a chat-mode entry point.** The protocol terminates with a design concept that consumes into another skill's flow. If there's no consuming skill (no plan to write, no design to capture), the protocol shouldn't have been invoked.
-
-## Distinguishing from `brainstorm` Step 2 (default Grill-Loop)
-
-`brainstorm`'s default Step 2 already does most of this — recommended-answer questions, one at a time, an Expectation Recap before proceeding. That default works for ~80% of brainstorms.
-
-This protocol differs in two ways:
-
-1. **Explicit design tree first** (G1). The default mode lets questions emerge ad-hoc; this protocol surfaces the dependency structure before asking anything.
-2. **Higher convergence bar** (G3). The default mode advances after a brief recap; this protocol requires explicit "对齐了" after a Convergence Summary that enumerates resolved + still-open.
-
-Use the default when the design is mostly clear and a few questions will settle it. Use this protocol when the design has structure that's not yet visible — branches, dependencies, contested assumptions.
 
 ## Source
 

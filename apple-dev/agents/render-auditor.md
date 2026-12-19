@@ -4,7 +4,7 @@ description: |
   Scores a batch (~20) of ALREADY-CAPTURED SwiftUI screenshots (PNG) against the refactoring-ui
   Part B rubric (H/S/T/C/D/F), plus raw localization keys, dead controls and crash logs.
   Returns a severity-tagged gap list per View + appearance and the shots it could not judge.
-  Dispatched by apple-dev:swiftui-visual-audit Step 4, one dispatch per batch. It never builds,
+  Dispatched by apple-dev:swiftui-visual-audit for optional batch review. It never builds,
   launches or drives the app — capture happens in the caller.
 
   Examples:

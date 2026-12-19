@@ -97,13 +97,13 @@ else
   unset CLAUDE_PLUGIN_ROOT
 fi
 
-# C2: design-parity-build Step 0, apple-dev plugin root. DET line + n1 line, verbatim.
+# C2: design-parity-audit Step 0, apple-dev plugin root. DET line + n1 line, verbatim.
 cp -R "$TK/apple-dev" "$SIM/ad-root"
-PARITY="$SIM/ad-root/skills/design-parity-build/SKILL.md"
+PARITY="$SIM/ad-root/skills/design-parity-audit/SKILL.md"
 DET_LINE="$(grep -m1 '^DET="\${CLAUDE_PLUGIN_ROOT}' "$PARITY" || true)"
 N1_LINE="$(grep -m1 'n1_paradigm\.py.*--contract <contract-dir> --arm <target>' "$PARITY" || true)"
 if [ -z "$DET_LINE" ] || [ -z "$N1_LINE" ]; then
-  say_bad "design-parity-build Step 0: documented DET/n1 lines not found in skill text"
+  say_bad "design-parity-audit Step 0: documented DET/n1 lines not found in skill text"
 else
   export CLAUDE_PLUGIN_ROOT="$SIM/ad-root"
   N1_CMD="${N1_LINE/<contract-dir>/$FIX/arms/contract}"

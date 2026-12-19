@@ -21,7 +21,7 @@ claude plugin uninstall apple-skills@apple-skills
 | Skill | Trigger | Description |
 |-------|---------|-------------|
 | project-kickoff | New Apple app requests or `/project-kickoff` | New project feasibility + requirements (any platform; iOS/macOS also gets full Apple-native init). Mechanism-dependent ideas also get a domain-literature check that can halt the flow |
-| design-parity-build | `/design-parity-build` | Audit Claude Design ↔ iOS parity, produce classified Gap List, hand off to /write-dev-guide |
+| design-parity-audit | `/design-parity-audit` | Compare an external design with existing iOS code and report gaps for planning |
 | asc-submit-preview | `/asc-submit-preview` | App Review Guidelines pre-check |
 | asc-listing | `/asc-listing` | ASC guidance and full draft execution, scoped metadata, Mac and iOS screenshots, iOS Header and Search Results placement, authenticated readback and App Review correspondence |
 | aso-research | `/aso-research` | App Store and Mac App Store buyer research, Apple Ads demand, platform-filtered competition, keyword allocation and conversion tests |
@@ -50,10 +50,10 @@ These capabilities are usually called by dev-workflow after a plan, phase, or ch
 | asc-listing | `/asc-listing` | ASC guidance and full draft execution, scoped metadata, Mac and iOS screenshots, iOS Header and Search Results placement, authenticated readback and App Review correspondence |
 | aso-research | `/aso-research` | App Store and Mac App Store buyer research, Apple Ads demand, platform-filtered competition, keyword allocation and conversion tests |
 | generate-design-system | internal route | Generate SwiftUI design system from tokens |
-| design-parity-build | `/design-parity-build` | Audit Claude Design ↔ iOS parity, produce classified Gap List, hand off to /write-dev-guide |
+| design-parity-audit | `/design-parity-audit` | Compare an external design with existing iOS code and report gaps for planning |
 | project-kickoff | New Apple app requests or `/project-kickoff` | New project feasibility + requirements (any platform; iOS/macOS also gets full Apple-native init). Mechanism-dependent ideas also get a domain-literature check that can halt the flow |
 | render-preview | run-phase (visual step) | 渲染 SwiftUI #Preview 成 PNG（RenderPreview 主 + axe/swiftui-render 无头 fallback） |
-| swiftui-visual-audit | run-phase (visual step) | 逐 View 截图审计（light + dark，macOS + iOS），按 refactoring-ui rubric 评分输出 gap-by-View 列表 |
+| swiftui-visual-audit | Visual review | Inspect requested screens or a whole SwiftUI app, report visual findings and coverage |
 | mac-app-shot | run-phase (visual step) | 单窗截图 + 驱动（CoreGraphics 点击/键盘） + edit→rebuild→relaunch 循环，sandboxed view ImageRenderer fallback |
 
 ## Agents (7)
@@ -65,8 +65,8 @@ These capabilities are usually called by dev-workflow after a plan, phase, or ch
 | design-reviewer | Visual quality review (fresh context) |
 | feature-reviewer | Product completeness review (fresh context) |
 | app-review-auditor | App Store rejection-risk audit: `mode=guidelines` (1–5 + 5.1.x privacy table) for asc-submit-preview / asc-listing Mode B, `mode=claims` (store copy ↔ code anchors) for asc-listing Step 3.5 |
-| design-parity-auditor | Runs design detectors and audits a saved Claude Design handoff vs the iOS code; returns matrices, gap list, proposed waivers for the user (design-parity-build) |
-| render-auditor | Scores batches of captured PNGs against refactoring-ui Part B; returns severity-tagged gaps per View × appearance (swiftui-visual-audit Step 4) |
+| design-parity-auditor | Runs design detectors and audits a saved Claude Design handoff vs the iOS code; returns matrices, gap list, proposed waivers for the user (design-parity-audit) |
+| render-auditor | Scores batches of captured PNGs against refactoring-ui Part B; returns severity-tagged gaps per View × appearance (optional batch review for swiftui-visual-audit) |
 
 ## Hooks
 

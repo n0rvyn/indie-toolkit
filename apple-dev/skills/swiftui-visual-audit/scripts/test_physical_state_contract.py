@@ -13,7 +13,10 @@ class Tests(unittest.TestCase):
     def test_ios_cleanup_registration_precedes_launch_and_rotation(self):
         source=(ROOT/'skills/swiftui-visual-audit/SKILL.md').read_text()
         ios=source.split('### iOS\n',1)[1]
-        launch=ios.split('func launch(_ mode: String)',1)[1].split('func shoot',1)[0]
+        launch=ios.split('func launch(',1)[1].split('func shoot',1)[0]
+        self.assertIn('modeRequiresPortrait: Bool = false',launch)
+        self.assertIn('if modeRequiresPortrait { XCUIDevice.shared.orientation = .portrait }',launch)
+        self.assertEqual(launch.count('XCUIDevice.shared.orientation = .portrait'),1)
         self.assertLess(launch.index('let prior'),launch.index('app.launch()'))
         self.assertLess(launch.index('addTeardownBlock'),launch.index('app.launch()'))
         self.assertIn('meaningful.contains(prior) ? prior : .portrait',launch)

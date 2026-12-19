@@ -72,7 +72,7 @@ Keep tables tight. Each row should fit on one screen line. If a meaning needs a 
 
 ## How dev-workflow skills consume this file
 
-- `brainstorm` Step 1: reads the file if present; uses canonical terms in clarifying questions; at Step 6 suggests updating if recurring domain terms emerged
+- `brainstorm` uses existing terms when exploring alternatives and recording approved designs.
 - `write-plan` Step 1: reads alongside `docs/00-AI-CONTEXT.md`; plan tasks use canonical terms in `Expected behavior`, `User interaction`, and `Touched surface` fields
 - `fix-bug`: uses canonical terms in the Current / Expected block and the closing before/after report
 - `feature-spec-writer`: reads if present; feature specs use canonical terms in user journey descriptions

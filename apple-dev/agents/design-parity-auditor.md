@@ -6,14 +6,14 @@ description: |
   inventory, coverage matrix, page-by-page match report and an 11-field Gap List, following
   design-parity-templates.md. Returns Decision Point candidates and PROPOSED detector waivers for
   the caller to settle with the user; it never settles them itself and never edits Swift.
-  Dispatched by apple-dev:design-parity-build (Step 4). It does not see the conversation:
+  Dispatched by apple-dev:design-parity-audit (Step 4). It does not see the conversation:
   everything it needs is in the dispatch prompt and the files it names.
 
   Examples:
 
   <example>
-  Context: design-parity-build locked mode, saved the handoff to files and located DesignSystem.swift.
-  user: "/design-parity-build mode=polish"
+  Context: design-parity-audit locked mode, saved the handoff to files and located DesignSystem.swift.
+  user: "/design-parity-audit mode=polish"
   assistant: "I'll dispatch the design-parity-auditor agent with the handoff files, DS paths, contract dir and detector dir."
   </example>
 

@@ -8,7 +8,7 @@
 >
 > - `apple-dev/agents/ui-reviewer.md` — Part A1 (spacing scale membership), Part A5 (same-suffix layout consistency)
 > - `apple-dev/agents/design-reviewer.md` — Part A12 (spacing scale membership), Part A5 (same-suffix layout consistency)
-> - `apple-dev/skills/design-parity-build/SKILL.md` — Gap List classification (Native exception field), 11-field gap taxonomy, Step 4 token comparison
+> - `apple-dev/skills/design-parity-audit/SKILL.md` — Gap List classification (Native exception field), 11-field gap taxonomy, Step 4 token comparison
 > - `design-handoff/skills/design-spec-contract/SKILL.md` — consumes Block 6 (Native exceptions) for its DESIGN.md `Native exceptions` section (its own `materials`/`motion` blocks are design-spec-contract-owned, not governed here)
 >
 > Two former consumers — `sync-design-md` (Step 4 thresholds) and `validate-design-tokens`
@@ -100,7 +100,7 @@ LAB conversion. The trade is computability over perceptual accuracy.
 
 ### Consumers
 
-- `design-parity-build` Step 4 — token comparison (reuse, do not re-implement)
+- `design-parity-audit` Step 4 — token comparison (reuse, do not re-implement)
 - `ui-reviewer` / `design-reviewer` — per-token drift thresholds
 
 ---
@@ -184,7 +184,7 @@ missing any field is malformed and the audit that produced it is incomplete.
 
 ### Consumers
 
-- `design-parity-build` Step 5 (Gap List)
+- `design-parity-audit` Step 5 (Gap List)
 - `design-parity-templates.md` Section 5 (Gap List Entry template)
 
 ---
@@ -267,6 +267,6 @@ trail is honest about what was examined and skipped).
 
 ### Consumers
 
-- `design-parity-build` Step 5 (Gap List — `Native exception` field, `Fix type` = `Native exception`)
+- `design-parity-audit` Step 5 (Gap List — `Native exception` field, `Fix type` = `Native exception`)
 - `design-handoff/skills/design-spec-contract/SKILL.md` — DESIGN.md `Native exceptions` section
 - `ui-e2e` axis-1 future wiring — native-exception components are not diffed on axis 1

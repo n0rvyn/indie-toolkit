@@ -35,6 +35,6 @@ Policy for this pass:
 
 `apple-dev` daily entries for the follow-up task:
 - `project-kickoff`
-- `design-parity-build`
+- `design-parity-audit`
 - `asc-submit-preview`
 - `asc-listing`

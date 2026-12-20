@@ -1,0 +1,13 @@
+{
+  "app": "佳同步",
+  "category": "garmin",
+  "region": "CN",
+  "available": ["CN", "US"],
+  "language": "zh-Hans",
+  "price": "免费下载",
+  "audience": "同时使用两个地区账号的佳明跑者",
+  "problem": "一次跑步只出现在国区，怎么同步到国际账号？",
+  "proof": "可比较两个账号的活动并同步选定记录",
+  "source": "https://apps.apple.com/cn/app/id6760798981",
+  "exclude": []
+}

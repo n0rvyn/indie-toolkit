@@ -9,6 +9,7 @@ on:
       - "mactools/**"
       - "skill-master/**"
       - "miniprogram/**"
+      - "app-marketing/**"
   workflow_call:
     inputs:
       plugins:
@@ -69,7 +70,7 @@ jobs:
           else
             # push path (indie-toolkit's own native trigger)
             MARKET_FILE=".claude-plugin/marketplace.json"
-            ALL_PLUGINS=("dev-workflow" "apple-dev" "mactools" "skill-master" "miniprogram")
+            ALL_PLUGINS=("dev-workflow" "apple-dev" "mactools" "skill-master" "miniprogram" "app-marketing")
             MARKET_TAG_PREFIX="indie-toolkit-"
           fi
 

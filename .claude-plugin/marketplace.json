@@ -91,6 +91,20 @@
         "submission"
       ],
       "strict": true
+    },
+    {
+      "name": "app-marketing",
+      "version": "0.1.0",
+      "description": "Plan organic app campaigns, prepare channel-specific assets, track authorized posts and refine channel rankings from feedback",
+      "source": "./app-marketing",
+      "category": "productivity",
+      "tags": [
+        "marketing",
+        "organic-growth",
+        "campaigns",
+        "analytics"
+      ],
+      "strict": true
     }
   ]
 }

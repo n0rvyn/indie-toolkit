@@ -2,6 +2,10 @@
 
 Plan free organic promotion for one app, prepare localized campaign assets and learn from verified post outcomes. This Claude Code plugin shares public channel guidance across apps while keeping campaign briefs, account data and performance evidence in each private project. Python 3.10+ runs the offline tools without third-party packages.
 
+## 推广片与教程
+
+推广片优先从观众愿意转述的情境切入，让产品在关键时刻派上用场。教程优先回答怎么做、如何确认成功。同一平台可以承载两种内容。见[视频创作与审阅](knowledge/editorial.md)。
+
 ## 使用
 
 在仓库根目录以 `claude --plugin-dir ./app-marketing` 加载本地版本。市场发布后可用 `/plugin install app-marketing@indie-toolkit`。已有 ASO 报告可直接复用，无须修改商店。宿主提供联网核验、素材制作与已授权的操作能力。

@@ -10,3 +10,5 @@ Read `../../knowledge/workflow.md` and `../../knowledge/platforms.md` relative t
 
 Check the campaign artifacts, evidence, live platform rules and account eligibility against workflow 发布. Reconcile existing attempts first. Preview the exact final post and media. Use only an authorized route. If scope is missing, produce a manual kit and identify the missing authority. Do not treat this skill invocation as permission. Execute eligible approved sends once, verify remote identity, text, media and visibility, then record per section 5. For a manual send wait for actual proof before recording.
 Return per-channel verified URL and time, pending review, unknown outcome, manual kit or precise failure. Do not substitute another platform or retry an uncertain write.
+
+For manual delivery reuse a verified current kit. Follow workflow.md (手机发布页) if missing or stale. For iPhone work consult ../../knowledge/iphone.md as field notes. Keep analytics read-only.

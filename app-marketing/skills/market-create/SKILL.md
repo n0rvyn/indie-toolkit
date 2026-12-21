@@ -12,3 +12,5 @@ Read campaign.json, each brief.md, knowledge/templates.md, current editor limits
 Run preview on each finished post. Show the actual outputs, source references, account requirements and any blockers. Mark missing media incomplete. Never upload or send here.
 
 Before drafting, read knowledge/editorial.md. Inspect authorized author samples, then pick a separate angle per platform. For promo videos, favor a memorable situation, a turn and a payoff tied to a verified product action. Use humor when it fits. For how-to requests, lead with the task and show how to verify success. Let the brief and audience decide, even on the same platform. Test the spoken version on actual audio where available. Keep auditions private and preserve the prior version for comparison.
+
+When manual delivery is requested, prepare one kit for the finalized selection per workflow.md (手机发布页). Pass its path and covered versions to the caller.

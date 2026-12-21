@@ -37,3 +37,9 @@ python3 -B -m unittest discover -s tests
 核对 B站、小红书、知乎三个文件夹。真实活动另用私有目录。DEV 预览无须密钥，实际提交和采集从环境读取 DEV_API_KEY。手发记录由操作者核验，CLI 校验素材指纹，不替操作者确认网址内容。发布受阻时保留原记录。开发者可按执行约定保存审阅后的 reviews.json 并在下次 plan 传入 --reviews。
 
 [作者风格、音色与实际案例评估](knowledge/editorial.md) · 每轮在私有活动目录记录创作反馈。实际投放数据与作者选择分别维护。
+
+## 个人设置与长文复制
+
+按任务需要复用偏好，图文无需设置配音。见 [首次使用与复用](knowledge/workflow.md#首次使用与复用)。用 python3 scripts/preferences.py show 查看。配置独立存于 XDG_CONFIG_HOME 或 ~/.config 下的 app-marketing/preferences.json。知乎和公众号使用 scripts/copy_article.py 生成离线复制页。
+
+手机手发使用 [发布页](knowledge/workflow.md#手机发布页)。按平台复制和在 Finder 打开媒体文件夹。再次使用 XCTest 或读取互动数据见 [iPhone 操作记录](knowledge/iphone.md)。反馈新增 likes 和 shares，历史数据未记录的项目保持未知。

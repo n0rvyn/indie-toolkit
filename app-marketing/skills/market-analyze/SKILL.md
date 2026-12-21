@@ -12,3 +12,5 @@ Read receipts and historical evidence. For each verified post collect authorized
 Return evidence paths, comparable outcomes, counterexamples, comments by theme and next creative test. Propose scoped changes with evidence, reason and guidance. Only apply reviewed changes, rerun ranking in a new location and show the before/after difference.
 
 Use the real-case review in knowledge/editorial.md. Capture creator corrections even before publication, separate them from audience outcomes, and keep raw feedback private. A creative preference alone is no evidence for a channel weight change.
+
+Read ../../knowledge/iphone.md for iPhone work. Treat analytics as read-only, including counts on engagement buttons.

@@ -11,7 +11,7 @@ from urllib.parse import urlsplit
 
 KB = Path(__file__).resolve().parents[1] / 'knowledge'
 FIELDS = 'id name markets audience assets tone policy login api chrome xctest feedback checked source'.split()
-COUNTS = 'views clicks saves replies downloads'.split()
+COUNTS = 'views clicks saves replies downloads likes shares'.split()
 
 
 def require(condition, message):
@@ -149,17 +149,49 @@ def target(folder, key):
     return path
 
 
+def layout(path):
+    config = path/'handoff.json'
+    require(not config.is_symlink(), 'symlink')
+    data = read(config) if config.exists() else {}
+    require(isinstance(data, dict), 'invalid handoff')
+    media = path/'media'
+    require(not media.is_symlink(), 'symlink')
+    names = []
+    for file in media.rglob('*'):
+        require(not file.is_symlink(), 'symlink')
+        if file.is_file():
+            names.append(str(file.relative_to(media)))
+    names.sort()
+    order = data.get('order', names)
+    require(isinstance(order, list) and all(isinstance(n, str) for n in order)
+            and sorted(order) == names, 'Media list changed')
+    cuts = data.get('after', [])
+    require(isinstance(cuts, list) and all(type(n) is int and n > 0 for n in cuts)
+            and cuts == sorted(set(cuts)), 'Check paragraph boundaries')
+    instructions = path/'handoff.md'
+    require(not instructions.is_symlink(), 'symlink')
+    notes = instructions.read_text(encoding='utf8').strip() if instructions.exists() else ''
+    guide = data.get('guide', '')
+    require(isinstance(guide, str), 'invalid guide')
+    return dict(order=order, after=cuts, guide='\n\n'.join(dict.fromkeys(
+        text for text in (notes, guide.strip()) if text)))
+
+
 def digest(path):
     post = path/'post.md'
     require(not post.is_symlink() and post.read_text(encoding='utf8').strip(), 'missing post')
+    spec = layout(path)
     h = hashlib.sha256()
-    for file in [post, *sorted((path/'media').rglob('*'))]:
+    for file in [post, *sorted(path/'media'/name for name in spec['order'])]:
         require(not file.is_symlink() and not (path/'media').is_symlink(), 'symlink')
         if file.is_file():
             h.update(json.dumps([str(file.relative_to(path)), file.stat().st_size]).encode())
             with file.open('rb') as f:
                 for chunk in iter(lambda: f.read(65536), b''):
                     h.update(chunk)
+    # Preserve historical fingerprints for the default layout.
+    if spec['order'] != sorted(spec['order']) or spec['after']:
+        h.update(json.dumps(['layout-v1', spec['order'], spec['after']]).encode())
     return h.hexdigest()
 
 
@@ -172,6 +204,7 @@ def receipt(path, link, account, fingerprint, article_id=None):
 def measure(path, s):
     post = read(path/'receipt.json')
     require(post['digest'] == digest(path), 'post changed')
+    s = dict({'likes': None, 'shares': None}, **s)
     for k in COUNTS + ['minutes', 'proceeds']:
         v = s[k]
         require(v is None or (type(v) in (int,float) and math.isfinite(v)
@@ -188,7 +221,7 @@ def report(folder):
     for t in read(folder/'campaign.json')['targets']:
         path = target(folder,t['id'])
         for f in sorted(path.glob('observation-*.json')):
-            s = read(f)
+            s = dict({'likes': None, 'shares': None}, **read(f))
             for a,b in [('clicks','views'),('downloads','clicks'),('proceeds','minutes')]:
                 s[a+'_per_'+b] = s[a]/s[b] if s[b] and s[a] is not None else None
             rows.append(dict(s, id=t['id'], evidence=str(f)))
@@ -233,8 +266,9 @@ def main():
     else:
         path = target(a.folder,a.channel)
         if a.cmd == 'preview':
-            result = dict(digest=digest(path), post=(path/'post.md').read_text(encoding='utf8'),
-                          media=[str(f) for f in (path/'media').rglob('*') if f.is_file()])
+            spec = layout(path)
+            result = dict(digest=digest(path), handoff=spec, post=(path/'post.md').read_text(encoding='utf8'),
+                          media=[str(path/'media'/name) for name in spec['order']])
         elif a.cmd == 'record':
             receipt(path,a.url,a.account,a.digest)
             result = read(path/'receipt.json')

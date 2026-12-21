@@ -1,0 +1,62 @@
+<!doctype html><html lang="zh-Hans"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>@@APP@@ · 发布素材</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f5f6ef;color:#072e2b;font:16px/1.72 -apple-system,'PingFang SC',sans-serif}
+main{max-width:1260px;margin:auto;padding:24px 4% 100px}header,nav{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px}
+h1{font-size:clamp(30px,4vw,50px);letter-spacing:-1px;margin:18px 0}h2{margin:0;font-size:25px}h3{font-size:21px;line-height:1.48;margin:0 0 14px}
+section{border-top:1px solid #b5c9bf;padding:28px 0 40px;scroll-margin-top:62px}section header{margin-bottom:20px}
+nav{justify-content:flex-start;gap:20px}a,summary{color:#08675b;text-underline-offset:5px;cursor:pointer}
+small,aside p,span{font-size:14px;color:#456560}small{display:block;margin:7px 0 14px}
+em{font:16px monospace;margin-right:14px;color:#087765}button{font:500 14px -apple-system,'PingFang SC',sans-serif;color:#073d37;background:transparent;border:1px solid #7da399;cursor:pointer;min-height:38px;padding:7px 14px;margin:0 7px 8px 0;border-radius:22px}
+button:hover,.folder{background:#073d37;color:white}.folder:hover{background:#08675b}output{display:block;position:sticky;top:0;z-index:1;background:#063b35;color:white;padding:10px 16px;line-height:1.5;font-size:14px;margin-bottom:20px}
+.grid{display:grid;grid-template-columns:1fr 1.1fr;gap:4%}.grid>*{min-width:0}aside p{margin:8px 0 18px}
+.gallery{display:grid;gap:12px}.many{grid-template-columns:repeat(3,minmax(0,1fr))}
+figure{margin:0;min-width:0}img,video{display:block;width:100%;border-radius:8px;background:#082e2c}video{aspect-ratio:16/9}
+figcaption{font:13px/1.6 monospace;color:#456560;padding-top:4px}details{margin:8px 0 12px}article{background:white;padding:14px 22px}
+pre{white-space:pre-wrap;font:inherit;margin:12px 0 0}main{overflow-wrap:anywhere}dialog{max-width:90vw;width:630px;border:none}textarea{width:100%;height:40vh}
+@media(max-width:760px){.grid{display:block}aside{margin-bottom:20px}section{scroll-margin-top:95px}main{padding-top:4px}nav{margin-bottom:16px}button{padding:6px 10px}.many{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+<main><header><h1>@@APP@@ · 发布素材</h1><nav>@@NAV@@</nav></header>
+<output role="status">按平台传素材，再逐项复制。粘贴到手机后核对首尾和字数。</output>
+@@SECTIONS@@<section id="text"><h2>文字备用</h2><p>若手机粘贴出旧内容，可将对应平台的 TXT 一起传到手机。文件首行是标题。</p><button class="folder" data-folder="text">在 Finder 打开文字 ↗</button><button data-copy="text-dir">复制文字目录路径</button><pre hidden id="text-dir">@@PATH@@</pre></section></main>
+<dialog><p>未写入剪贴板。请手动复制所选文字。</p><textarea readonly></textarea><button>关闭</button></dialog>
+<script>
+const statusLine=document.querySelector('output'), dialog=document.querySelector('dialog')
+dialog.querySelector('button').onclick=()=>dialog.close()
+const direct=location.protocol==='file:'
+if(direct)statusLine.textContent='离线预览 · 双击同目录的「打开发布页.command」可直达 Finder。'
+for(const b of document.querySelectorAll('section button')){
+ const name=b.closest('section').querySelector('h2').lastChild.textContent
+ const key=b.dataset.folder
+ if(key&&direct)b.textContent='查看 Finder 打开方式'
+ b.onclick=async()=>{
+  if(key){
+   if(direct){statusLine.textContent='双击同目录的「打开发布页.command」，或复制路径后在 Finder 按 ⇧⌘G。';return}
+   try{
+    const res=await fetch('finder/'+key,{method:'POST',headers:{'X-Finder':'1'}})
+    if(!res.ok)throw Error()
+    statusLine.textContent=name+' · 已请求 Finder 打开素材目录'
+   }catch{statusLine.textContent='未打开，请重新启动发布页，或复制路径后在 Finder 按 ⇧⌘G。'}
+   return
+  }
+  const el=document.getElementById(b.dataset.copy||b.dataset.rich)
+  const text=b.dataset.rich?Array.from(el.children,p=>Array.from(p.childNodes,
+    node=>node.nodeName==='BR'?'\n':node.textContent).join('')).join('\n\n'):el.textContent
+  try{
+   if(b.dataset.rich)await navigator.clipboard.write([new ClipboardItem({
+    'text/html':new Blob([el.innerHTML],{type:'text/html'}),
+    'text/plain':new Blob([text],{type:'text/plain'})
+   })])
+   else await navigator.clipboard.writeText(text)
+   statusLine.textContent=name+' · 已复制到本机 · '+Array.from(text).length+' 字符 · '+(text.length>22?text.slice(0,9)+' … '+text.slice(-9):text)
+  }catch{
+   if(b.dataset.rich){
+    el.closest('details').open=true
+    const r=document.createRange();r.selectNodeContents(el);getSelection().removeAllRanges();getSelection().addRange(r)
+    el.scrollIntoView({block:'center'});statusLine.textContent='已选中排版正文，请手动复制。'
+   }else{const field=dialog.querySelector('textarea');field.value=text;dialog.showModal();field.select()}
+  }
+ }
+}
+</script></html>

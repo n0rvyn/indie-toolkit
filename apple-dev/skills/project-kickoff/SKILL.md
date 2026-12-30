@@ -884,7 +884,7 @@ Read `references/project-init-templates.md` 的「docs 目录结构」段，按�
 **步骤 B**：Read `references/project-init-templates.md` 的「CLAUDE.md 追加模板」段，在实际的 CLAUDE.md / AGENTS.md 末尾追加项目特定内容，不替换已有生成部分、不另建第二套文件。根据项目实际信息填充模板中的占位符。
 
 **平台门控**（标记本身是 prose 指令，**不写入**生成的 CLAUDE.md）：
-- `platform==apple`：写完整追加模板——含 `## Swift 6 并发（本项目）` 段、`编码规范` 下的 Swift Design System token 表（间距/布局/圆角/颜色/阴影）、`项目特定约束` 的 `必须：[由 9.2.1 生成的平台 API 规则]` 占位行。iOS 路径 = 现状（字节级不变）。
+- `platform==apple`：写完整追加模板——含 `## Swift 6 并发（本项目）` 段、`编码规范` 下的 Swift Design System token 表（间距/布局/圆角/颜色/阴影）、`项目特定约束` 的 `必须：[由 9.2.1 生成的平台 API 规则]` 占位行。保留 Apple 专属的首次上传加密声明提示。
 - `platform==other`：仅写通用骨架段（文档真相源 / 搜索约定 / 计划执行规则 / 完成功能后留档 / `## 编码规范` 的通用部分[通用规范指针 + UI 约束] / 遇到困惑 + 通用约束行如色觉无障碍），不写苹果专属段（`## Swift 6 并发` / Design System token 表 / 9.2.1 平台 API 占位）。
 
 #### 9.2.1 平台 API 规则生成

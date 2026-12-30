@@ -95,20 +95,16 @@ App Store 列表的默认语言。用户所在区域无本地化版本时显示�
 
 ### 8. App Encryption Documentation（加密声明）
 
-**在 Info.plist 中设置**：
-```xml
-<key>ITSAppUsesNonExemptEncryption</key>
-<false/>
-```
+首次配置 App Store / TestFlight 构建时就处理。缺少 [ITSAppUsesNonExemptEncryption](https://developer.apple.com/documentation/bundleresources/information-property-list/itsappusesnonexemptencryption) 时，ASC 会在上传新版本时重复询问。核对主 App 和随包交付的第三方库、SDK，包括它们实际使用的 TLS 实现。
 
-**选择 NO（false）的条件**：
-- 仅使用 HTTPS
-- 仅使用 iOS 系统加密 API（如 CryptoKit、Security framework）
-- 不包含自定义加密算法
-
-**需要选 YES 并上传文档的情况**：
-- 使用自定义加密算法
-- 使用非标准加密库
+- 无加密或确认仅用豁免加密时，在主 App 的 Info.plist 配置源写入以下布尔值。若由 XcodeGen 生成，写在对应 target 的 `info.properties` 中，避免重新生成时丢失。
+  ```xml
+  <key>ITSAppUsesNonExemptEncryption</key>
+  <false/>
+  ```
+- ASC 问算法类型时，无加密或仅调用 Apple 系统加密（如通过 URLSession 使用系统 HTTPS）选 **None of the algorithms mentioned above**。随包提供标准算法选第二项，专有或非标准算法选第一项，两类都有选第三项。算法类型和豁免资格分开判断，不能仅凭“没有自定义算法”填 false。
+- 非豁免时填布尔值 `true`，按 [Apple 加密文档要求](https://developer.apple.com/help/app-store-connect/manage-app-information/determine-and-upload-app-encryption-documentation/) 办理。需要审批码时，`ITSEncryptionExportComplianceCode` 只填 Apple 批准后提供的值。依据不足时保留现有声明，指出待核实的依赖或用途。
+- 首次上传前及加密实现或依赖变化后，核对归档主 App 的最终 Info.plist（macOS 在 Contents 下）中键的类型和值。没有归档时注明仅核对了配置。修改项目只影响新构建，已上传构建仍需在 ASC 单独处理。仅获 ASC 资料编辑授权时报告项目缺项。
 
 ### 9. Digital Services Act（数字服务法案）
 

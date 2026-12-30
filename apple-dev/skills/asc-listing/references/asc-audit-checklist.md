@@ -33,7 +33,7 @@
 - [ ] Secondary Category（可选；空值不是阻塞）
 - [ ] Age Rating 年龄分级问卷
 - [ ] Content Rights 内容权利声明
-- [ ] 加密声明（Info.plist 或上传文档）
+- [ ] 按 [加密声明](asc-fields-guide.md) 第 8 节核对归档 Info.plist 和适用的审批资料
 - [ ] App Privacy 已保存的收集回答（与隐私政策 URL 分开）
 - [ ] App Privacy 已 Publish 状态（未实查不得标已发布）
 - [ ] Pricing：明确价格计划，包括免费；基准地区不足以证明价格

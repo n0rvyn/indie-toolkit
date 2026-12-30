@@ -210,7 +210,7 @@ python3 $SC assert <app> --locale zh-Hans --field keywords --present 记账 \
 
 - **App Privacy 隐私标签** —— ASC API 不暴露，只能在后台确认。本 skill 的模式 B 产出的是「该怎么勾」的判断，不是「勾没勾」的核实。
 - **许可协议（标准 / 自定义）** 与 **数字服务法案 Trader 身份** —— 同样不暴露。
-- `/v1/apps/{id}/appEncryptionDeclarations` 返回 404（该关系不存在）。加密声明看 `Info.plist` 的 `ITSAppUsesNonExemptEncryption`，不看 API。
+- 首次准备上架或遇到 App Encryption Documentation 时，按 [字段指南第 8 节](references/asc-fields-guide.md) 核对加密声明。读回时区分已上传构建的加密状态和本地 Info.plist。
 
 ## Completion Criteria
 

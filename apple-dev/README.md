@@ -2,6 +2,8 @@
 
 Complete iOS/macOS/iPadOS development workflow plugin.
 
+For App Store and TestFlight builds, project-kickoff includes encryption declaration guidance in Apple project instructions. The asc-listing readiness checklist covers [the archived Info.plist and App Encryption Documentation](skills/asc-listing/references/asc-fields-guide.md) in section 8.
+
 ## Self-Contained
 
 This plugin is fully self-contained and does not depend on `vabole/apple-skills`. All external vendor content has been absorbed into `references/external/`. If you previously installed the `apple-skills` plugin, you may uninstall it:

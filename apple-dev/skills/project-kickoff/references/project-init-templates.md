@@ -30,7 +30,7 @@ For Apple kickoff, preserve this existing template and the project instruction-f
 在 /init 生成的 CLAUDE.md 末尾追加以下内容（不替换 /init 生成的部分）：
 
 > **平台门控（标记本身是 prose 指令，不写入生成的 CLAUDE.md）**：
-> - `platform==apple`：写完整追加模板——含 `## Swift 6 并发（本项目）` 段、`编码规范` 下的 Swift Design System token 表（间距/布局/圆角/颜色/阴影）、`项目特定约束` 的 `必须：[由 9.2.1 生成的平台 API 规则]` 占位行。iOS 路径 = 现状（字节级不变）。
+> - `platform==apple`：写完整追加模板——含 `## Swift 6 并发（本项目）` 段、`编码规范` 下的 Swift Design System token 表（间距/布局/圆角/颜色/阴影）、`项目特定约束` 的 `必须：[由 9.2.1 生成的平台 API 规则]` 占位行。保留 Apple 专属的首次上传加密声明提示。
 > - `platform==other`：仅写通用骨架段（文档真相源 / 搜索约定 / 计划执行规则 / 完成功能后留档 / `## 编码规范` 的通用部分[通用规范指针 + UI 约束] / 遇到困惑 + 通用约束行如色觉无障碍），不写苹果专属段（`## Swift 6 并发` / Design System token 表 / 9.2.1 平台 API 占位）。
 
 ```markdown
@@ -99,6 +99,7 @@ For Apple kickoff, preserve this existing template and the project instruction-f
 
 必须：[项目特定必须项]
 {{platform==apple:必须：[由步骤 9.2.1 生成的平台 API 规则]}}
+{{platform==apple:首次配置 App Store / TestFlight 主 App target 时，核实应用和第三方依赖的加密用途。无加密或仅用豁免加密时，在生成 Info.plist 的配置源写入布尔值 ITSAppUsesNonExemptEncryption = false。非豁免用 true，按 Apple 要求补审批码。未判定时保留现状并记录待核实项。首次上传前及加密依赖变化后复核归档内的 Info.plist。}}
 必须：正面/负面/警告状态同时使用图标区分，不只靠颜色（色觉无障碍）
 \```
 

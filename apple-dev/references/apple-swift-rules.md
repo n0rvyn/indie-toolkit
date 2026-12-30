@@ -545,23 +545,25 @@ _Inline attribution: vendor 自 vabole/apple-skills v1.0.10 `skills/ios-dev/SKIL
 _Inline attribution: 改编自 vabole/apple-skills:ios-dev Topic Router，全部路由指向本仓 `apple-dev/references/`。_
 
 | Topic | Guide | API Reference |
-|-------|-------|---------------|
-| State management | `external/swiftui-ui-patterns/` | `external/swiftui-api/state.md`, `binding.md`, `observation.md`, `environment.md` |
+|---|---|---|
+| State management | `external/swiftui-ui-patterns/` | `external/swiftui-api/state.md`, `external/swiftui-api/binding.md`, `external/swiftui-api/observation.md`, `external/swiftui-api/environment.md` |
 | View composition | `external/swiftui-view-refactor.md` | — |
-| Performance | `external/swiftui-performance-audit.md` | — |
-| Navigation | `external/swiftui-ui-patterns/` | `external/swiftui-api/navigationstack.md`, `navigationsplitview.md` |
+| Performance | `external/swiftui-performance-audit.md`, `profiling-guide.md` (os_signpost / MetricKit / Instruments / XCTMetric) | — |
+| Navigation | `external/swiftui-ui-patterns/` | `external/swiftui-api/navigationstack.md`, `external/swiftui-api/navigationsplitview.md` |
 | Sheets & modals | `external/swiftui-ui-patterns/` | `external/swiftui-api/sheet.md` |
 | Lists & ForEach | `external/swiftui-ui-patterns/` | `external/swiftui-api/list.md` |
 | ScrollView | `external/swiftui-ui-patterns/` | `external/swiftui-api/scrollview.md` |
-| Forms & input | — | `external/swiftui-api/form.md`, `textfield.md`, `picker.md` |
+| Forms & input | — | `external/swiftui-api/form.md`, `external/swiftui-api/textfield.md`, `external/swiftui-api/picker.md` |
 | Charts | `external/swiftui-charts.md` | `external/swiftui-api/chart.md` |
 | Animations | `external/swiftui-animations.md` | — |
 | Liquid Glass | `external/ios-design-consultant.md` | `external/ios-liquid-glass/` |
-| Visual design | `external/ios-design-consultant.md` | `external/hig/` |
+| Visual design | `external/ios-design-consultant.md`, `ui-design-principles.md` (§1 字体 / §4 层级 / §5 布局 / §17 深度层级 / §18 图片 / §19 收尾打磨 / §20 层级战术) | `external/hig/` |
+| UI review | `apple-ui-checklist.md` (platform checks), `ui-design-principles.md` §13 (visual checks) | `external/hig/layout.md` |
 | Accessibility | — | `external/hig/accessibility.md` |
 | macOS apps | `external/macos-spm-packaging.md` | — |
 | Data persistence | `swiftdata-guide.md` (含 Community Patterns 节) | `external/swiftdata-api/` |
-| Testing | `external/swift-testing-patterns.md` | `external/swift-testing-api/`, `xc-ui-test-guide.md` |
+| Testing | `external/swift-testing-patterns.md`, `testing-guide.md` (运行时功能验证、UT/UI 模式、Page Object、等待策略、mock、覆盖率) | `external/swift-testing-api/`, `xc-ui-test-guide.md` (E2E / 打桩 / 快照回归 / a11y 审计 / CI) |
+| Localization | `localization-guide.md` (String Catalogs / 复数规则 / 变量处理) | — |
 | Concurrency | `external/swift-concurrency-patterns.md` | `external/swift-concurrency-api/` |
 | Widgets | — | `external/widgetkit/` |
 | Tips | — | `external/tipkit/` |
@@ -569,6 +571,8 @@ _Inline attribution: 改编自 vabole/apple-skills:ios-dev Topic Router，全部
 | Photos | — | `external/photosui/` |
 | App Store metadata | `aso-guide.md` | — |
 | Simulator commands | `external/simulator-cheatsheet.md` | — |
+
+For topics without a local guide (UIKit, Combine, MapKit, HealthKit, StoreKit), consult [Apple Developer Documentation](https://developer.apple.com/documentation/).
 
 <!-- section: App 反馈与关于入口 keywords: about, feedback, review, 更多作品, 关于, 反馈, release -->
 ## App 反馈与关于入口

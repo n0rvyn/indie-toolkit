@@ -91,7 +91,7 @@ Platform-specific sections are tagged with `platform: iOS` or `platform: macOS`.
 
 | File | Content |
 |------|---------|
-| apple-swift-rules.md | Swift dev rules (build cycle, concurrency, UI, macOS patterns) |
+| apple-swift-rules.md | Swift rules, [SwiftUI checklist](references/apple-swift-rules.md#swiftui-correctness-checklist-vendored-from-vaboleapple-skillsios-dev) and [topic index](references/apple-swift-rules.md#topic-router-local-references) for design, review, testing and framework guides |
 | apple-ui-checklist.md | UI code compliance checklist (iOS + macOS sections) |
 | ui-design-principles.md | Professional UI design principles |
 | apple-hig-design-tokens.md | Parameterizable design token system |

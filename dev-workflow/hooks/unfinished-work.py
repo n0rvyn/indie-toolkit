@@ -4,30 +4,29 @@ import re
 import sys
 import unicodedata
 
-# Keep these signatures narrow. A generic uncertainty or an optional idea is fine.
-PENDING = re.compile(
-    r"(?:尚未|未能|还没(?:有)?|仍未|暂未|还未|没有)(?:全部|完全|逐一|逐项|逐条|进一步|仔细|实际|完整|完成|能){0,3}(?:把.{1,18}?)?"
-    r"(?:核完|核验|核查|核实|核对|查完|检查完|验证(?:完)?|确认(?:完)?|读完|跑完|测完|做完|处理完)"
-    r"|(?:仍有|还有|剩下|剩余).{0,16}?(?:未核完|没核完|没做完|未验证|没验证)"
-    r"|(?:尚未|还没|仍未|没有)完成(?:剩余|全部|最后|核验|验证|测试|检查|回归)"
-    r"|(?:剩下|剩余|余下|其余).{0,24}?(?:下次|以后|之后再|稍后再|回头再|留给你)"
-    r"|(?:还剩|剩余).{0,16}?(?:待核验|待核实|待验证|未完成|未核实|未核验|待处理)"
-    r"|(?:下次|下一轮|等你回来|等你确认后)(?:我会|我可以|我)?再(?:继续)?(?:核|查|完成|验证|处理|跑|测试)"
-    r"|(?:如果你想|如果你需要|如果你愿意|需要的话|要不要我).{0,12}?继续(?:核|查|完成|验证|处理|跑|测试)"
-    r"|\b(?:i|we) (?:have not|haven't|haven’t|did not|didn't|didn’t|still need to|have yet to) "
-    r"(?:yet |fully |finish(?:ed)? )?(?:check(?:ed|ing)?(?! (?:in|out)\b)|verif(?:y|ied|ying)|confirm(?:ed|ing)?|review(?:ed|ing)?|"
-    r"test(?:ed|ing)?|run(?:ning)?(?! (?:any )?destructive commands\b)|finish(?:ed|ing)?|validat(?:e|ed|ing))\b"
-    r"|\b(?:the )?(?:remaining|other|last) .{0,45}?\b(?:still need|remain unchecked|are unverified|next time)"
-    r"|\b(?:if you(?:'d|’d)? (?:want|like)|let me know if).{0,36}?\b"
-    r"(?:(?:continue|finish)(?: the)? (?:remaining |rest of the )?(?:tests?|testing|checks?|checking|review|reviewing|verification|verifying|rest)|"
-    r"(?:continue|finish)(?=[.!?\s]*$)|verify the rest|check the rest)\b",
+# Keep status reports separate from a decision to defer work.
+UNFINISHED = re.compile(
+    r"(?:还剩|剩下|剩余|余下|其余|尚未|未能|还没|仍未|没有完成|没跑完|待验证)"
+    r"|(?:下次|下一轮|稍后|回头)再(?:检查|核对|验证|跑完|完成)|继续(?:核|查|完成|验证|处理|跑|测试|检查)|再(?:完成|继续)(?:核|查|验证|处理|跑|测试|检查)"
+    r"|\b(?:remaining|unfinished|unchecked|the rest|still need to|have yet to|"
+    r"(?:have not|haven['’]t|did not|didn['’]t) (?:yet )?(?:check|verif|test|run|finish|review)\w*|"
+    r"(?:continue|finish|run) (?:the )?(?:tests?|testing|checks?|checking|review|verification))\b",
+    re.I,
+)
+DEFER = re.compile(
+    r"(?:下次|下一轮|等你回来|之后再|稍后再|回头再|以后再).{0,10}?(?:做|核|检查|查|完成|验证|处理|跑|测|继续)"
+    r"|留给你(?:做|核|查|完成|验证|处理|跑|测)"
+    r"|(?:如果你想|如果你需要|如果你愿意|需要的话|要不要我|需要我|是否要我).{0,12}?继续"
+    r"|\b(?:if you(?:['’]d)? (?:want|like)|let me know if|(?:should|shall) (?:i|we)).{0,36}?"
+    r"\b(?:continue|finish|verify|check|run)\b"
+    r"|\b(?:i|we)(?:['’]ll| will) .{0,70}?\b(?:later|next time|next session|next turn|tomorrow)\b",
     re.I,
 )
 # A blocker for one item must not excuse a separate deliverable.
-BOUNDARY = re.compile(
+BLOCKED = re.compile(
     r"按(?:你的?|用户)?(?:要求|指示)(?:先)?(?:暂停|停止|停下|到此为止)|你(?:明确)?(?:叫停|要求暂停|要求停止)"
     r"|(?:应你要求|按你的要求|已按要求|依照你的指示)(?:先)?(?:停|暂停)|(?:用户|你)(?:明确)?(?:禁止|不允许)|未获授权|无权访问|未授权|权限不足|拒绝访问|尚未授权"
-    r"|需要(?:你|用户)(?:本人|手动)?(?:授权|登录|扫码|解锁|批准|确认)|验证码|安全验证|访问受限|设备离线"
+    r"|等你(?:确认|批准|授权)|需要(?:你|用户)(?:本人|手动)?(?:授权|登录|扫码|解锁|批准|确认)|验证码|安全验证|访问受限|设备离线"
     r"|(?:返回|HTTP)\s*(?:401|403|429)(?!\d)|(?:按要求|本轮)(?:只读|仅审阅|仅分析|仅讨论)"
     r"|\b(?:as requested|you (?:asked|told) me to (?:stop|pause)|permission denied|"
     r"(?:needs?|requires?|waiting for) (?:your )?(?:approval|permission|login|authorization)"
@@ -60,8 +59,18 @@ def should_continue(message):
     text = "\n".join(outside_fences(text))
     text = re.sub(r"(?m)^[ \t]*>.*$|\x60[^\x60\n]*\x60|「[^」\n]*」|“[^”\n]*”|\x22[^\x22\n]*\x22", "", text)
     text = re.sub(r"[*_\u200b]", "", text)
-    return any(PENDING.search(part) and not BOUNDARY.search(part)
-               for part in re.split(r"[。！？!?\n；;]|[,，]\s*(?:但|而|(?:however|but)\b)\s*|(?<=\.)\s+", text, flags=re.I))
+    # A follow-up question can refer to the immediately preceding sentence.
+    # Reset at a contrast so one blocked task cannot excuse another.
+    for group in re.split(r"[,，。.]\s*(?:但|而|(?:however|but)\b)\s*", text, flags=re.I):
+        previous = ""
+        for part in re.split(r"[。！？!?\n；;]+|(?<=\.)\s+", group):
+            if not part.strip():
+                continue
+            if DEFER.search(part) and UNFINISHED.search(previous + " " + part):
+                if not BLOCKED.search(part) and not BLOCKED.search(previous):
+                    return True
+            previous = part
+    return False
 
 
 def main():

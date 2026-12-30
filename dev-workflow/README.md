@@ -192,7 +192,7 @@ This pattern applies to "understand X" / "explore Y" dispatches. Verification ag
 
 | Event | Script | Purpose |
 |-------|--------|---------|
-| Stop | unfinished-work.py | Requests one more pass when a reply explicitly defers unfinished work or offers to finish the requested checks later. |
+| Stop | unfinished-work.py | Requests one more pass when a reply explicitly defers unfinished work or offers to finish the requested checks later. Status reports alone do not trigger a retry. |
 | SessionStart | check-workflow-state.sh | Detects in-progress phase, prompts resume |
 | PreToolUse | bug-fix-gate.py | Claude Code checks the first matching edit after explicit `/fix-bug` for either a complete `[预期]` line or Current / Expected pair. Codex `apply_patch` and Codex transcripts rely on the skill instructions. |
 | PreToolUse (Bash, `git *`) | scan-secrets.sh | Intercepts git commit (incl. `git -C <path> commit`, `--git-dir`, `cd <dir> && git commit`), blocks if secrets detected in the target repo's staged content |

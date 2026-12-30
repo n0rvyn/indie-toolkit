@@ -8,6 +8,8 @@ effort: medium
 
 Use the same screen for direct requests and `/handoff`. Keep project findings in `docs/09-lessons-learned/` and cross-project findings in `~/.claude/knowledge/`. Respect the user's chosen scope.
 
+Keep observed conditions and counterexamples with a finding. Saving a lesson grants no authority to impose a future restriction. Route policy proposals separately using the [candidate guide](../../references/rule-candidates.md).
+
 ## Supported Content Types
 
 | Type | When to use | Suggested body structure |

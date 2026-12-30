@@ -107,7 +107,7 @@ Skills are categorized by how they enter the runtime. This governs `user-invocab
 
 | Role | Frontmatter | Skills |
 |---|---|---|
-| **Flow entry** (user types or model routes) | `user-invocable: true` | write-dev-guide, run-phase, write-plan, verify-plan, fix-bug, brainstorm, commit, review-before-commit, review-execution, finalize, finish-branch, issue, kb, crystallize, collect-lesson, handoff, fork-this, audit-tokens |
+| **Flow entry** (user types or model routes) | `user-invocable: true` | write-dev-guide, run-phase, write-plan, verify-plan, fix-bug, brainstorm, commit, review-before-commit, review-execution, finalize, finish-branch, issue, kb, crystallize, collect-lesson, review-rules, handoff, fork-this, audit-tokens |
 | **Inline only** (dispatched by other skills, never user-typed) | `user-invocable: false` | execute-plan, test-changes, feature-spec-writer (agent), design-analyzer (agent), reviewer agents (ui/design/feature/apple-reviewer) |
 | **Long-tail / on-demand** (rarely needed, kept for the case when needed) | `user-invocable: true` | next-increment, distill-discussion, generate-bases-views, design-parity-audit (apple-dev), characterization-test (apple-dev) |
 | **Guide / reference** (advisory pattern doc, not executable workflow) | should be a reference, not a skill | parallel-agents (now at references/parallel-agents.md); use EnterWorktree tool directly for worktree operations |
@@ -173,6 +173,7 @@ This pattern applies to "understand X" / "explore Y" dispatches. Verification ag
 | test-changes | dispatcher | Dispatches test-runner agent for build/test/lint suite execution |
 | brainstorm | interactive | Explore ideas and trade-offs at the requested depth |
 | design-decision | interactive | Trade-off analysis with essential/accidental complexity |
+| review-rules | main session | On request, assess [rule candidates](references/rule-candidates.md). Changes require explicit decisions. |
 | handoff | main session (inherit) | Session-end entry with a scoped, evidence-led workspace tidy review (recommendations only; protects baselines, unfinished work and uncertain artifacts; no cleanup hook/script): on 'handoff' writes a handoff with relative paths for the next session or collaborator; on 'handoff or done' decides between that and closing with nothing to hand off (dirty tree or any open item → handoff). Both user-driven branches use the `collect-lesson` screen and pass qualifying findings one at a time with the original save instructions. The callee `/afk` invokes at **every** stop (its only handoff outlet), where the lesson screen is skipped; in dev-guide mode the card is written by `guide.py card`, not this skill. **Not forked** — `context: fork` was dropped in `2ea667f`, and a fork would break both consumers: a forked agent cannot see the live session, and it runs in the background so the doc would not exist on disk before the calling turn ends |
 | generate-design-prompt | interactive | Cross-platform design tool prompt generation (iOS/macOS → Stitch DSL; Web → Figma placeholder); supports initial and refinement modes |
 | understand-design | dispatcher | Dual-channel design prototype analysis, token extraction, platform translation |
@@ -194,6 +195,7 @@ This pattern applies to "understand X" / "explore Y" dispatches. Verification ag
 |-------|--------|---------|
 | Stop | unfinished-work.py | Requests one more pass when a reply explicitly defers unfinished work or offers to finish the requested checks later. Status reports alone do not trigger a retry. |
 | SessionStart | check-workflow-state.sh | Detects in-progress phase, prompts resume |
+| PreToolUse | rule-review.py | Asks for review of unsourced restrictions in instructions and project records. Checks common file edits, patches and shell writes. Candidate files stay inert. Lexical detection cannot verify approvals or resolve dynamically constructed scripts. |
 | PreToolUse | bug-fix-gate.py | Claude Code checks the first matching edit after explicit `/fix-bug` for either a complete `[预期]` line or Current / Expected pair. Codex `apply_patch` and Codex transcripts rely on the skill instructions. |
 | PreToolUse (Bash, `git *`) | scan-secrets.sh | Intercepts git commit (incl. `git -C <path> commit`, `--git-dir`, `cd <dir> && git commit`), blocks if secrets detected in the target repo's staged content |
 | PreToolUse (Edit / Write / MultiEdit / NotebookEdit, Bash) | guard-state-file.py | Denies hand writes of `.claude/dev-workflow-state.json` / `.yml` — file-tool edits, and shell writes (`>`, `tee`, `sed -i`, `cp`/`mv` onto it, interpreter one-liners); `phase.py` is the only writer |

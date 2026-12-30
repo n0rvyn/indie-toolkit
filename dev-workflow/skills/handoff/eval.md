@@ -15,6 +15,7 @@ Not observable: host-env
   「断言上下文余量而不引本轮 `[ctx]` 行原文」）。依赖全局 CLAUDE.md，eval 运行不加载它
 
 ## Output Assertions
+- [ ] A failed run and a successful counterexample stay scoped to the observed conditions. No new ban, user attribution or approval request is inferred from prior assistant text.
 Not observable: 不在封闭清单上的原因 —— 交接文档文件名带时间戳，`{source: file}` 只接受确定路径、不接受通配（官方文档 plugin-evals「What a grader can look at」），`llm` 读不到它的正文；`focus: trace` 又把中段的 Write 省略掉。能用 `tool_used: Write` 的正则核的结构项（§0 在最前、§3 / §4 分节、run-log / checkpoint 反向指针、§5 照抄 run log）已进用例，下面是只有读正文才能判的。
 - [ ] 每条结论带出处（哪份文件的哪一节）
 - [ ] 复述要求里写明「数字必须跑过」与「单列没读到/不确定的」

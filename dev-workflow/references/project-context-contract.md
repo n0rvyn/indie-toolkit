@@ -19,6 +19,8 @@ Use this reference when a skill or agent needs project language, source ownershi
 4. If `docs/00-AI-CONTEXT.md` is missing, continue and mark `Project context contract: missing`.
 5. Do not create `CONTEXT.md`. Keep the project context contract at `docs/00-AI-CONTEXT.md`. (DP: this project's policy reserves repo-root `CONTEXT.md` for non-context purposes; Pocock's `mattpocock/skills` repo uses `CONTEXT.md` at root, but the structural ideas — Language/Relationships/Flagged ambiguities — are absorbed under our path.)
 
+Before carrying a restriction forward, check the original decision, applicable formal policy or current technical prerequisite. A prior agent’s workaround is historical evidence. Keep [rule proposals](rule-candidates.md) out of startup context.
+
 ## Recommended Structure for `docs/00-AI-CONTEXT.md`
 
 Adopted from Eric Evans' Domain-Driven Design *ubiquitous language* concept (via Matt Pocock's `mattpocock/skills` `grill-with-docs` skill). When you create or update `docs/00-AI-CONTEXT.md`, organize content under these three sections:

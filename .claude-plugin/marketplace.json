@@ -5,14 +5,14 @@
   },
   "metadata": {
     "description": "Indie toolkit with iOS development, macOS tooling, and more",
-    "version": "4.14.0"
+    "version": "4.15.0"
   },
   "plugins": [
     {
       "name": "dev-workflow",
       "source": "./dev-workflow",
       "description": "Cross-stack development workflow for brainstorming, planning, phase orchestration, execution, review, GitHub issue triage, debugging, design analysis, knowledge management, commits and sessions",
-      "version": "4.8.1",
+      "version": "4.8.2",
       "category": "development",
       "tags": [
         "workflow",
@@ -30,7 +30,7 @@
       "name": "apple-dev",
       "source": "./apple-dev",
       "description": "Complete iOS/macOS/iPadOS development workflow plugin for Claude Code with design parity, visual audit (per-View screenshots, light/dark, macOS + iOS), and window-shot driving",
-      "version": "1.29.2",
+      "version": "1.29.3",
       "category": "development",
       "tags": [
         "ios",
@@ -94,7 +94,7 @@
     },
     {
       "name": "app-marketing",
-      "version": "0.3.0",
+      "version": "0.4.0",
       "description": "Plan organic app campaigns, prepare channel-specific assets, track authorized posts and refine channel rankings from feedback",
       "source": "./app-marketing",
       "category": "productivity",

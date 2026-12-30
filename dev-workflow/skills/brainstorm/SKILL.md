@@ -18,6 +18,8 @@ When the request is clear, answer directly. If an unresolved choice changes the 
 
 Compare viable directions against the same criteria. Show the effect on a real user or workflow, important costs, risks, and evidence that would change your recommendation. Use visual examples for visual decisions. Distinguish candidates, rejected options and accepted decisions. Respect requested review stops. Continue already authorized work without another recap or approval round once the material choices are settled.
 
+For visual UI alternatives, consult [the pre-design workflow](../../references/refactoring-ui-distilled.md#section-a-pre-design-workflow) and the sections on hierarchy or spacing as relevant. Keep the approved scope and project design system.
+
 ## When saving a design
 
 Save only when requested or authorized by the active workflow. A requested list of ideas stays a list of candidates, even when written to disk. Use the user's destination when specified. For an approved design feeding project planning, use `docs/06-plans/YYYY-MM-DD-<topic>-design.md` with this frontmatter:

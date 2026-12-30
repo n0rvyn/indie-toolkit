@@ -227,6 +227,7 @@ This is a phrase check. It skips common quoted examples, common same-clause bloc
 
 - **Opus thinks, Sonnet does, Opus reviews** — model routing based on task type, not context conservation
 - Bug fix, plan verification, and design decision skills use universal methodology (value domain tracing, reverse reasoning, entry point uniqueness, complexity analysis) that works across tech stacks
+- UI design choices use [design guidance](references/refactoring-ui-distilled.md). Rendered views use [the per-view rubric](references/refactoring-ui.md#part-b--auditable-metrics-per-view-checklist).
 - iOS-specific checks (Design Token consistency, Swift concurrency) are provided by the `apple-dev` plugin's references
 - Review agents run in separate contexts for unbiased assessment; writing tasks run in main context to benefit from full conversation history
 

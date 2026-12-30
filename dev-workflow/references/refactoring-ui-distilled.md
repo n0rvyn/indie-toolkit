@@ -1,9 +1,7 @@
 # Refactoring UI — Distilled Methodology
 
-Platform-agnostic distillation of Refactoring UI (Adam Wathan + Steve
-Schoger) Chapters 1–3. Used by: `dev-workflow:brainstorm`,
-`dev-workflow:design-decision`, and
-downstream design-system generators (e.g. `apple-dev:generate-design-system`).
+Design guidance from Refactoring UI (Adam Wathan and Steve Schoger), chapters 1–3.
+For existing products use the approved design system and scope. For measurable checks on a rendered view, use [the audit rubric](refactoring-ui.md#part-b--auditable-metrics-per-view-checklist).
 
 ## Section A: Pre-design Workflow
 
@@ -18,6 +16,8 @@ task: complete a form, review a summary, configure a setting, browse a list
 of items. Begin the sketch from that task. The question "where do the boxes
 go?" is a layout question and comes later, not first. If you begin with
 layout, you end up designing a beautiful room with no function.
+
+Sketch in grayscale first so spacing, contrast and size carry the design.
 
 **Detail comes later.** Low-fidelity sketches — rough shapes, arrows,
 handwritten labels — are the fastest way to explore a user flow and catch
@@ -92,6 +92,8 @@ element does not need to use a heading tag. Keep these concerns separate when
 building: choose heading levels for document structure and accessibility,
 choose visual treatment for the desired reading hierarchy. Mixing them leads
 to components that are hard to maintain and harder to restyle.
+
+Give destructive actions prominence according to their role. Reserve strong warning treatments for the confirmation step when appropriate.
 
 ## Section C: Spacing Doctrine
 
@@ -202,6 +204,8 @@ older project may still carry them in `docs/02-architecture/design-personality.m
 which design-system generators read if present.
 
 ## Section E: Limit Your Choices
+
+Define scales for size, weight, line height, color, margin, padding, width, height, shadows, radius, border width and opacity. Reuse existing scales when present.
 
 A design system is not a cage. It is a set of pre-decided constraints that
 eliminate decision fatigue so the team's energy goes toward the problems

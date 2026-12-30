@@ -132,8 +132,8 @@ Exact values are "trust your eyes." Existence, consistency, non-linearity, and t
 
 Use when **designing** new UI; these are judgment/process, not checkable on an existing View.
 
-- **Start from scratch** (p.7–33): start with a *feature* not the layout/shell · detail & color come later (design in grayscale first; let spacing/contrast/size carry it) · don't design too much, work in short cycles · be a pessimist (ship the smallest useful version) · choose a personality (font / color / radius / language) · **limit your choices / systematize everything** (define scales up front for size, weight, line-height, color, margin, padding, width, height, shadow, radius, border-width, opacity).
-- **Hierarchy** (p.36): hierarchy is the biggest "designed" lever · emphasize by **de-emphasizing** competitors · labels are a last resort (combine label+value) · separate visual from document hierarchy (style ≠ semantic tag) · destructive ≠ automatically big-red-bold.
+- **Starting a feature and choosing constraints** (pp. 7–33). Use [the pre-design workflow](refactoring-ui-distilled.md#section-a-pre-design-workflow), [personality](refactoring-ui-distilled.md#section-d-personality-framework) and [limiting choices](refactoring-ui-distilled.md#section-e-limit-your-choices) for detail, color, scale and audience decisions. Preserve existing product constraints.
+- **Hierarchy** (p. 36). Apply [hierarchy tactics](refactoring-ui-distilled.md#section-b-hierarchy-tactics) for emphasis, labels, semantic structure and destructive actions.
 - **Layout** (p.76–95): you don't have to fill the whole screen (use only the width you need; give elements a max-width, shrink only when forced) · grids are overrated (fixed width for sidebars, fluid for content) · relative sizing doesn't scale (fine-tune sizes/padding independently per breakpoint).
 - **Type/fonts** (p.108): neutral sans / system stack; prefer typefaces with ≥5 weights; avoid condensed short-x-height for body.
 - **Think outside the box** (p.242): selectable **cards** instead of radio rows; richer tables/dropdowns (sections, columns, icons, color).

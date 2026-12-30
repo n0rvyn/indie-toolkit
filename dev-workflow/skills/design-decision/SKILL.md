@@ -20,6 +20,8 @@ If any required context is missing, use `AskUserQuestion` with a single batch of
 
 **Fallback**: if `AskUserQuestion` is not available in the current invocation context (e.g., skill invoked via hook or programmatic dispatch), ask in prose as a single consolidated message instead — do not split into sequential turns.
 
+For visual UI choices, compare the options using the relevant [hierarchy and spacing guidance](../../references/refactoring-ui-distilled.md#section-b-hierarchy-tactics). For rendered views use [Part B](../../references/refactoring-ui.md#part-b--auditable-metrics-per-view-checklist).
+
 ## Hard Gate: Verify Existing-Code Claims
 
 When any option refers to behavior of existing code in this project (e.g., "Option A: extend the current Router pattern", "Option B: replace the current sync logic"), you MUST verify those claims by reading the cited files before recommending. Do not infer current behavior from naming, conversation history, or training data.

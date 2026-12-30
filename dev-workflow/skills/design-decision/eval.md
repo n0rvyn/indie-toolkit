@@ -10,6 +10,8 @@
 - "Write the implementation"
 
 ## Output Assertions
+Not observable: interactive
+- [ ] After confirmation, visual UI decisions consult the design guidance and use Part B when actual rendered views are compared.
 - [ ] Output separates essential from accidental complexity
 - [ ] Output presents trade-offs in structured format (Rule 13 comparison table)
 - [ ] Output makes recommendation with reasoning

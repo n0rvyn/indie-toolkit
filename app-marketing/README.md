@@ -43,3 +43,7 @@ python3 -B -m unittest discover -s tests
 按任务需要复用偏好，图文无需设置配音。见 [首次使用与复用](knowledge/workflow.md#首次使用与复用)。用 python3 scripts/preferences.py show 查看。配置独立存于 XDG_CONFIG_HOME 或 ~/.config 下的 app-marketing/preferences.json。知乎和公众号使用 scripts/copy_article.py 生成离线复制页。
 
 手机手发使用 [发布页](knowledge/workflow.md#手机发布页)。按平台复制和在 Finder 打开媒体文件夹。再次使用 XCTest 或读取互动数据见 [iPhone 操作记录](knowledge/iphone.md)。反馈新增 likes 和 shares，历史数据未记录的项目保持未知。
+
+## 账号维护
+
+在插件目录执行 `python3 -B scripts/maintenance.py /path/to/private-campaigns`，按账号、平台和原帖去重，校验素材指纹，读取最新 observation。样表不算观测。调用方可使用 maintenance.schedule、gates、summarize 计算轮查、资格缺口与四周结果。日期使用 ISO 自然日。公开规则以各版当期公告为准。排程、账号资料、搜索和通知由私有项目管理，插件不发帖。

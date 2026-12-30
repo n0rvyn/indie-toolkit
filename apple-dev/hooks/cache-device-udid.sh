@@ -1,5 +1,5 @@
 #!/bin/bash
-# SessionStart hook: cache the connected physical iOS device's hardware UDID.
+# PreToolUse helper: cache the connected physical iOS device's hardware UDID.
 #
 # Why: the xcodebuild destination SOP says "跑 tests → 真机优先", which needs the
 # HARDWARE UDID (00008140-…) that `-destination "platform=iOS,id=…"` expects —
@@ -17,7 +17,7 @@
 #         a test target for the user. Consumers with 2+ lines must ask (or read
 #         the project's own pinned UDID), never take the first line.
 #         Absent when no device is connected.
-# Fail-open: any error -> exit 0, leave cache untouched. Never blocks a session.
+# Fail-open: any error -> exit 0, leave cache untouched. Never denies a command.
 
 set -euo pipefail
 trap 'exit 0' EXIT ERR
@@ -57,13 +57,16 @@ for line in sys.stdin:
         continue
     name = s.split("(")[0].strip()
     print(f"{udid}|{name}")
-' 2>/dev/null || true)
+' 2>/dev/null) || exit 0
 
-# Reflect SessionStart-time truth: no device connected -> clear, never keep a
+# Reflect lookup-time truth: no device connected -> clear, never keep a
 # stale UDID (a stale one sends `xcodebuild test` at a device that is not there,
 # and the SOP's fallback to a booted sim would never trigger).
 if [ -n "${entry:-}" ]; then
-    printf '%s\n' "$entry" > "$CACHE" 2>/dev/null || true
+    tmp=$(mktemp "$CACHE.XXXXXX")
+    trap 'rm -f "$tmp"' EXIT
+    printf '%s\n' "$entry" > "$tmp"
+    mv -f "$tmp" "$CACHE"
 else
     rm -f "$CACHE" 2>/dev/null || true
 fi

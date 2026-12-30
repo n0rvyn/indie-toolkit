@@ -40,6 +40,7 @@ import re
 import subprocess
 import sys
 import tempfile
+import time
 from functools import lru_cache
 
 SEGMENT_SPLIT = re.compile(r"(?:\|\||&&|[;|&\n])")
@@ -476,6 +477,34 @@ def block(msg):
     decide("deny", msg)
 
 
+def _needs_device_cache(seg):
+    if "devicectl" in seg:
+        query = _is_invocation(seg, "devicectl")
+        if query and query[1][:2] == ["list", "devices"]:
+            return True
+    if ".device-udid-cache" not in seg:
+        return False
+    reader = _is_invocation(seg, "cat", "head", "tail", "grep", "rg", "awk", "sed", "wc", "cut")
+    if not reader:
+        return False
+    paths = {prefix + "/.claude/.device-udid-cache"
+             for prefix in ("~", "$HOME", "${HOME}", os.path.expanduser("~"))}
+    return any(arg.rstrip(")").strip("'\"") in paths for arg in reader[1])
+
+
+def _refresh_device_cache():
+    # Only a lookup hint. The device still needs live connection checks.
+    cache = os.path.expanduser("~/.claude/.device-udid-cache")
+    try:
+        if os.path.isfile(cache) and 0 <= time.time() - os.path.getmtime(cache) < 60:
+            return
+        script = os.path.join(os.path.dirname(__file__), "cache-device-udid.sh")
+        subprocess.run(["bash", script], timeout=8, stdout=subprocess.DEVNULL,
+                       stderr=subprocess.DEVNULL, check=False)
+    except (OSError, subprocess.TimeoutExpired):
+        pass  # Optional discovery must never block a tool call.
+
+
 def main():
     try:
         data = json.load(sys.stdin)
@@ -503,7 +532,9 @@ def main():
             decide("ask", reason)
         needs_consent.append(reason)
 
+    refresh_devices = False
     for seg in _segments(command):
+        refresh_devices = refresh_devices or _needs_device_cache(seg)
         cd_hit = _is_invocation(seg, "cd")
         if cd_hit:
             cwd = _apply_cd(cwd, cd_hit[1])
@@ -588,6 +619,9 @@ def main():
                 codex_consent.shell(data)
         except Exception:
             block("无法核验对话审批，已拦截。")
+
+    if refresh_devices and not needs_consent:
+        _refresh_device_cache()
 
 
 def _sop_pointer(session_id):

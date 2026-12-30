@@ -5,7 +5,7 @@
   },
   "metadata": {
     "description": "Indie toolkit with iOS development, macOS tooling, and more",
-    "version": "4.13.1"
+    "version": "4.14.0"
   },
   "plugins": [
     {
@@ -94,7 +94,7 @@
     },
     {
       "name": "app-marketing",
-      "version": "0.2.1",
+      "version": "0.3.0",
       "description": "Plan organic app campaigns, prepare channel-specific assets, track authorized posts and refine channel rankings from feedback",
       "source": "./app-marketing",
       "category": "productivity",

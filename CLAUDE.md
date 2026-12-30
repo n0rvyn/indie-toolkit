@@ -1,5 +1,7 @@
 # indie-toolkit
 
+继续 app-marketing 插件开发时，**新会话第一件事：读 docs/06-plans/HANDOFF-2026-12-20-2111.md**（仅本机，如有）。
+
 继续审计 `self-pacing` 或 `distill-discussion` 时，先读本机 `docs/06-plans/HANDOFF-*.md` 中最新的相关交接（如有）。其他任务跳过。
 
 Multi-plugin monorepo for Claude Code plugins, published to the `indie-toolkit` marketplace.

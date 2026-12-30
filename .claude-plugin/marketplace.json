@@ -5,7 +5,7 @@
   },
   "metadata": {
     "description": "Indie toolkit with iOS development, macOS tooling, and more",
-    "version": "4.16.0"
+    "version": "4.16.1"
   },
   "plugins": [
     {
@@ -30,7 +30,7 @@
       "name": "apple-dev",
       "source": "./apple-dev",
       "description": "Complete iOS/macOS/iPadOS development workflow plugin for Claude Code with design parity, visual audit (per-View screenshots, light/dark, macOS + iOS), and window-shot driving",
-      "version": "1.29.3",
+      "version": "1.29.4",
       "category": "development",
       "tags": [
         "ios",

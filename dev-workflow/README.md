@@ -92,7 +92,7 @@ fix-bug                                  → state the symptom and goal once, re
   ↓ (multi-file / architectural / replacing a design)
   write-plan with the diagnosis evidence → execute-plan + test-changes
   ↓ (optional, post-fix)
-collect-lesson                           → docs/09-lessons-learned/ or ~/.claude/knowledge/<category>/
+collect-lesson                           → docs/09-lessons-learned/ or ~/.agents/knowledge/<category>/
 ```
 
 **When to use**: error with stack trace, unexpected behavior, build/test failures, multi-issue batches.
@@ -197,6 +197,7 @@ This pattern applies to "understand X" / "explore Y" dispatches. Verification ag
 | SessionStart | check-workflow-state.sh | Detects in-progress phase, prompts resume |
 | PreToolUse | rule-review.py | Asks for review of unsourced restrictions in instructions and project records. Checks common file edits, patches and shell writes. Candidate files stay inert. Lexical detection cannot verify approvals or resolve dynamically constructed scripts. |
 | PreToolUse | bug-fix-gate.py | Claude Code checks the first matching edit after explicit `/fix-bug` for either a complete `[预期]` line or Current / Expected pair. Codex `apply_patch` and Codex transcripts rely on the skill instructions. |
+| PreToolUse (Bash) | [git-backup/hook.py](hooks/git-backup/README.md) | Saves recoverable local snapshots before supported Git restore, path checkout, hard reset and clean commands. Python 3.11+. |
 | PreToolUse (Bash, `git *`) | scan-secrets.sh | Intercepts git commit (incl. `git -C <path> commit`, `--git-dir`, `cd <dir> && git commit`), blocks if secrets detected in the target repo's staged content |
 | PreToolUse (Edit / Write / MultiEdit / NotebookEdit, Bash) | guard-state-file.py | Denies hand writes of `.claude/dev-workflow-state.json` / `.yml` — file-tool edits, and shell writes (`>`, `tee`, `sed -i`, `cp`/`mv` onto it, interpreter one-liners); `phase.py` is the only writer |
 
@@ -206,7 +207,13 @@ The Stop command checks only the latest assistant message, in Chinese or English
 
 This is a phrase check. It skips common quoted examples, common same-clause blockers and a Stop retry already in progress. It cannot detect silent omissions or retract text already displayed. A missed exception can trigger an extra review. Run `python3 -B dev-workflow/hooks/tests/test_unfinished_work.py` from the repository root to test the registered command. After updating the plugin, review the new Stop command in Codex Settings → Hooks or /hooks. Editing the checkout alone leaves the installed plugin unchanged.
 
-> **2026-09-05 迁出。** 九个 hook 移到了 `~/.claude/hooks/`（注册改在 `settings.json`）：
+### Git recovery and KB location
+
+The plugin owns Git Backup again. Use the [recovery guide](hooks/git-backup/README.md) to verify the active registration and export snapshots. A previous standalone `backup-before-checkout.py` can duplicate backups when both registrations run.
+
+New shared lessons live in `~/.agents/knowledge/`. Before upgrading an existing installation, migrate the old shared knowledge folder with its untracked notes and preserve a compatibility link while older clients still write there. Project lessons remain in `docs/09-lessons-learned/`.
+
+> **2026-09-05 迁出记录，Git 备份现已回归插件。** 九个 hook 移到了 `~/.claude/hooks/`（注册改在 `settings.json`）：
 > `backup-before-checkout.py` / `nudge-named-source.py` / `design-sync-guard.py` / `kb-tripwire.py` /
 > `cost-hint.sh`（原 `suggest-agent-dispatch.sh`） / `suggest-read-routing.sh` / `verify-agent-output.py` /
 > `lint-claude-md.py` / `check-repeated-edit.py`。
@@ -219,7 +226,7 @@ This is a phrase check. It skips common quoted examples, common same-clause bloc
 > 当时留下的四个反过来——各自绑着本插件的 skill 或状态文件：`bug-fix-gate` ↔ `/fix-bug` 模板、
 > `check-workflow-state` 与 `guard-state-file` ↔ `dev-workflow-state.json`（后者 2026-09-24 随 `phase.py` 新增）、
 > `scan-secrets` ↔ `/commit` 流程（且失效代价是密钥泄漏，不为归属整洁去动它）。
-> 改规则时该同时改哪个 hook，按这条判据找。
+
 
 ## Workflow State
 

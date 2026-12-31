@@ -1,0 +1,60 @@
+#!/usr/bin/env python3
+import argparse
+import json
+import os
+import subprocess
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from backup import location, snapshot
+from commands import parse
+from restore import restore
+from retention import ID, LEGACY, manifest, snapshots, usage
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    subs = ap.add_subparsers(dest="action", required=True)
+    subs.add_parser("list")
+    subs.add_parser("status")
+    sub = subs.add_parser("save")
+    sub.add_argument("command", help="预览并备份，不执行 Git 写操作")
+    for action in ("show", "restore"):
+        sub = subs.add_parser(action)
+        sub.add_argument("id")
+        if action == "restore":
+            sub.add_argument("--index", action="store_true")
+            sub.add_argument("--output")
+            sub.add_argument("names", nargs="+")
+    args = ap.parse_args()
+    if args.action == "save":
+        plan = parse(args.command, Path.cwd())
+        if not plan:
+            raise ValueError("非支持的备份命令")
+        print(snapshot(plan, args.command) or "无需备份")
+        return
+    root, base = location(Path.cwd())
+    if args.action == "status":
+        print(base, usage(base), "bytes")
+    elif args.action == "list":
+        for p in snapshots(base):
+            if LEGACY.fullmatch(p.name):
+                print(p.name, "旧版", p)
+            else:
+                m = manifest(p)
+                print(p.name, len(m["items"]), repr(m["command"]))
+    elif not ID.fullmatch(args.id):
+        raise ValueError("请使用 list 中的新版备份编号")
+    elif args.action == "show":
+        print(json.dumps(manifest(base / args.id), indent=2, ensure_ascii=False))
+    else:
+        restore(root, base / args.id, args.names, args.index, args.output)
+
+
+if __name__ == "__main__":
+    os.umask(0o077)
+    try:
+        main()
+    except (OSError, ValueError, KeyError, IndexError, subprocess.SubprocessError) as e:
+        sys.exit(str(e))

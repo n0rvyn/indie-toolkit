@@ -32,12 +32,11 @@ print(json.dumps({'tool_name': tool, 'session_id': sid,
 " "$tool" "$fpath" "$content" "test-$SID-$RANDOM")
     local __err
     __err=$(mktemp)
-    out=$(printf '%s' "$input" | python3 "$HOOK" 2>"$__err" >/dev/null)
+    out=$(printf '%s' "$input" | python3 "$HOOK" 2>"$__err")
     if grep -q 'Traceback\|SyntaxError\|IndentationError' "$__err" 2>/dev/null; then
         echo "  FAIL: $name — hook crashed: $(head -1 "$__err")"; FAIL=$((FAIL+1)); rm -f "$__err"; return
     fi
-    # the hook nudges on stderr, so stderr IS the output under test
-    out=$(cat "$__err" 2>/dev/null)
+
     rm -f "$__err"
     if [ "$expect" = "NONE" ]; then
         if [ -z "$out" ]; then echo "  PASS: $name (silent)"; PASS=$((PASS+1))
@@ -49,6 +48,15 @@ print(json.dumps({'tool_name': tool, 'session_id': sid,
 }
 
 echo "=== swift-rule-detectors.py ==="
+
+run "default let" Write A.swift 'let onTap: (() -> Void)? = nil' memberwise
+run "default var" Write A.swift 'var onTap: (() -> Void)? = nil' NONE
+run "file scope test" Write A.swift '@Test func example() {}' totalTestCount
+run "suite" Write A.swift 'struct Group { @Test func example() {} }' '测试框架与文件放置'
+run "UI test target" Edit FooUITests/A.swift 'import Testing' '依赖 XCTestCase'
+run "lazy stack" Edit A.swift 'LazyVStack { Text("a") }' '可访问性树'
+run "lazy stack comment" Edit A.swift '// LazyVStack {}' NONE
+run "documentation" Write docs/A.swift 'LazyVStack {}' NONE
 
 # --- scope -------------------------------------------------------------------
 run "non-swift file is ignored" Write "/p/README.md" \
@@ -111,8 +119,8 @@ import json,sys
 print(json.dumps({'tool_name':'Write','session_id':sys.argv[1],
                   'tool_input':{'file_path':'/p/A.swift','content':sys.argv[2]}}))
 " "$SESSION" "$1"; }
-first=$(mk 'VStack { }.background(Color.red)' | python3 "$HOOK" 2>&1 >/dev/null)
-second=$(mk 'HStack { }.background(Color.blue)' | python3 "$HOOK" 2>&1 >/dev/null)
+first=$(mk 'VStack { }.background(Color.red)' | python3 "$HOOK" 2>&1)
+second=$(mk 'HStack { }.background(Color.blue)' | python3 "$HOOK" 2>&1)
 if [ -n "$first" ] && [ -z "$second" ]; then
     echo "  PASS: fires once, then stays silent in the same session"; PASS=$((PASS+1))
 else

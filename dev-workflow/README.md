@@ -92,7 +92,7 @@ fix-bug                                  → state the symptom and goal once, re
   ↓ (multi-file / architectural / replacing a design)
   write-plan with the diagnosis evidence → execute-plan + test-changes
   ↓ (optional, post-fix)
-collect-lesson                           → docs/09-lessons-learned/ or ~/.agents/knowledge/<category>/
+kb-collect                           → docs/09-lessons-learned/ or ~/.agents/knowledge/<category>/
 ```
 
 **When to use**: error with stack trace, unexpected behavior, build/test failures, multi-issue batches.
@@ -107,7 +107,7 @@ Skills are categorized by how they enter the runtime. This governs `user-invocab
 
 | Role | Frontmatter | Skills |
 |---|---|---|
-| **Flow entry** (user types or model routes) | `user-invocable: true` | write-dev-guide, run-phase, write-plan, verify-plan, fix-bug, brainstorm, commit, review-before-commit, review-execution, finalize, finish-branch, issue, kb, crystallize, collect-lesson, review-rules, handoff, fork-this, audit-tokens |
+| **Flow entry** (user types or model routes) | `user-invocable: true` | write-dev-guide, run-phase, write-plan, verify-plan, fix-bug, brainstorm, commit, review-before-commit, review-execution, finalize, finish-branch, issue, kb, crystallize, kb-collect, review-rules, handoff, fork-this, audit-tokens |
 | **Inline only** (dispatched by other skills, never user-typed) | `user-invocable: false` | execute-plan, test-changes, feature-spec-writer (agent), design-analyzer (agent), reviewer agents (ui/design/feature/apple-reviewer) |
 | **Long-tail / on-demand** (rarely needed, kept for the case when needed) | `user-invocable: true` | next-increment, distill-discussion, generate-bases-views, design-parity-audit (apple-dev), characterization-test (apple-dev) |
 | **Guide / reference** (advisory pattern doc, not executable workflow) | should be a reference, not a skill | parallel-agents (now at references/parallel-agents.md); use EnterWorktree tool directly for worktree operations |
@@ -174,7 +174,7 @@ This pattern applies to "understand X" / "explore Y" dispatches. Verification ag
 | brainstorm | interactive | Explore ideas and trade-offs at the requested depth |
 | design-decision | interactive | Trade-off analysis with essential/accidental complexity |
 | review-rules | main session | On request, assess [rule candidates](references/rule-candidates.md). Changes require explicit decisions. |
-| handoff | main session (inherit) | Session-end entry with a scoped, evidence-led workspace tidy review (recommendations only; protects baselines, unfinished work and uncertain artifacts; no cleanup hook/script): on 'handoff' writes a handoff with relative paths for the next session or collaborator; on 'handoff or done' decides between that and closing with nothing to hand off (dirty tree or any open item → handoff). Both user-driven branches use the `collect-lesson` screen and pass qualifying findings one at a time with the original save instructions. The callee `/afk` invokes at **every** stop (its only handoff outlet), where the lesson screen is skipped; in dev-guide mode the card is written by `guide.py card`, not this skill. **Not forked** — `context: fork` was dropped in `2ea667f`, and a fork would break both consumers: a forked agent cannot see the live session, and it runs in the background so the doc would not exist on disk before the calling turn ends |
+| handoff | main session (inherit) | Session-end entry with a scoped, evidence-led workspace tidy review (recommendations only; protects baselines, unfinished work and uncertain artifacts; no cleanup hook/script): on 'handoff' writes a handoff with relative paths for the next session or collaborator; on 'handoff or done' decides between that and closing with nothing to hand off (dirty tree or any open item → handoff). Both user-driven branches use the `kb-collect` screen and pass qualifying findings one at a time with the original save instructions. The callee `/afk` invokes at **every** stop (its only handoff outlet), where the lesson screen is skipped; in dev-guide mode the card is written by `guide.py card`, not this skill. **Not forked** — `context: fork` was dropped in `2ea667f`, and a fork would break both consumers: a forked agent cannot see the live session, and it runs in the background so the doc would not exist on disk before the calling turn ends |
 | generate-design-prompt | interactive | Cross-platform design tool prompt generation (iOS/macOS → Stitch DSL; Web → Figma placeholder); supports initial and refinement modes |
 | understand-design | dispatcher | Dual-channel design prototype analysis, token extraction, platform translation |
 | verify-plan | dispatcher | Dispatches plan-verifier and retains the full report. After a proposal, surfaces the verdict and material changes or open choices. |
@@ -183,7 +183,7 @@ This pattern applies to "understand X" / "explore Y" dispatches. Verification ag
 | audit-tokens | fork (sonnet) | Multi-dimensional Claude Code token consumption analysis with self-contained HTML report; auto cost-posture recommendations; auto-invokes its own scripts/diagnose.py for root-cause attribution |
 | fork-this | fork (sonnet) | Mid-session orthogonal split: when topic A's discussion surfaces problem B, generate minimal seed prompt for B in a new session WITHOUT polluting current A context |
 | crystallize | interactive | Save authorized decisions directly, respecting review requests and unresolved choices |
-| collect-lesson | main session (inherit) | Keep verified, new, reusable findings. Check both stores, save when authorized, report project Git status and distinguish corrections from replacements. |
+| kb-collect | main session (inherit) | Keep verified, new, reusable findings. Check both stores, save when authorized, report project Git status and distinguish corrections from replacements. |
 | kb | fork (sonnet) | Search project and shared knowledge together. Check titles, keywords and text in both languages, confirm matches by reading, follow replacements and flag platform version changes. |
 | distill-discussion | interactive | Extract structured outputs (crystals, lessons) from raw discussion files |
 | generate-bases-views | interactive | Generate Obsidian Bases (.base) views over crystals, lessons, and vault notes |
@@ -193,6 +193,7 @@ This pattern applies to "understand X" / "explore Y" dispatches. Verification ag
 
 | Event | Script | Purpose |
 |-------|--------|---------|
+| UserPromptSubmit, PostToolUse, PostToolUseFailure | kb-recall.py | Checks prompts and signals in Bash, Read and Grep results. Claude Code reports tool failures separately. |
 | Stop | unfinished-work.py | Requests one more pass when a reply explicitly defers unfinished work or offers to finish the requested checks later. Status reports alone do not trigger a retry. |
 | SessionStart | check-workflow-state.sh | Detects in-progress phase, prompts resume |
 | PreToolUse | rule-review.py | Asks for review of unsourced restrictions in instructions and project records. Checks common file edits, patches and shell writes. Candidate files stay inert. Lexical detection cannot verify approvals or resolve dynamically constructed scripts. |
@@ -206,6 +207,16 @@ This pattern applies to "understand X" / "explore Y" dispatches. Verification ag
 The Stop command checks only the latest assistant message, in Chinese or English. It reads no transcript, writes no state and returns a fixed continuation instruction. It asks the assistant to honor the latest user request, finish independent authorized work, keep genuine blockers visible and avoid repeating external actions. A continuation grants no permissions.
 
 This is a phrase check. It skips common quoted examples, common same-clause blockers and a Stop retry already in progress. It cannot detect silent omissions or retract text already displayed. A missed exception can trigger an extra review. Run `python3 -B dev-workflow/hooks/tests/test_unfinished_work.py` from the repository root to test the registered command. After updating the plugin, review the new Stop command in Codex Settings → Hooks or /hooks. Editing the checkout alone leaves the installed plugin unchanged.
+
+### Local knowledge lookup
+
+Use `/kb` to look up prior work and `/kb-collect` to evaluate, deduplicate and save a verified finding. The search skill and the non-blocking hook share [kb_search.py](scripts/kb_search.py). Both read the current project and the shared store directly. Newly saved Markdown participates on the next search. No external service, index build or additional model call is required by the hook.
+
+The hook sends up to two matching references per event to the current conversation. Metadata includes title, path and available project, date and version fields. The host sends this context to its model. Body text stays out of the hint. Verify the source against current conditions. Broken replacements stay visible to manual lookup only. Session deduplication uses empty hashed markers in the system temporary directory.
+
+Automatic lookup samples bounded text and favors specific identifiers, diagnostics and combinations of uncommon terms. Generic queries, synonyms and large logs can miss. Use `/kb` for deeper bilingual lookup. To inspect candidates locally run `python3 -I -B /path/to/dev-workflow/scripts/kb_search.py -- "query"` from the project. Run `python3 -B dev-workflow/hooks/tests/test_kb_recall.py` from the toolkit checkout for regression coverage.
+
+After updating, check hook trust in Codex and verify delivery in both hosts. The four Swift checks from the legacy standalone `kb-tripwire.py` now live in apple-dev. Keeping that registration alongside the updated Apple plugin can duplicate hints.
 
 ### Git recovery and KB location
 

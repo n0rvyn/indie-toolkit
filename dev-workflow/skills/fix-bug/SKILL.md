@@ -93,7 +93,7 @@ Tools worth reaching for when they fit:
   - A fix that spans many files, changes architecture, or replaces a design: write a plan with `dev-workflow:write-plan` and wait for approval. Make the literal line `Caller: dev-workflow:fix-bug` the first line of that prompt, followed by the diagnosis evidence: the confirmed cause with file:line, the other sites with the same cause, the affected consumers, and the replacement costs if a design is being replaced. Pass the issue links, approved decisions and unresolved proposals separately for each issue.
   - A small, local fix: just make it.
 - A subagent saying it wrote a file is a claim. Check the file is on disk before acting on it.
-- If the cause was non-obvious, suggest `/collect-lesson` at the end.
+- If the cause was non-obvious, suggest `/kb-collect` at the end.
 
 ## Completion Criteria
 

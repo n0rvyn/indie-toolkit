@@ -1,6 +1,6 @@
 ---
 name: crystallize
-description: "Use when asked to save settled decisions, crystallize a discussion, or record decisions for planning. Respect preview-only requests. Extracts the decision history from the current conversation into a persistent crystal file that /write-plan and plan-verifier consume. Not when: extracting a postmortem after a fixed bug or completed task — use collect-lesson instead."
+description: "Use when asked to save settled decisions, crystallize a discussion, or record decisions for planning. Respect preview-only requests. Extracts the decision history from the current conversation into a persistent crystal file that /write-plan and plan-verifier consume. Not when: extracting a postmortem after a fixed bug or completed task — use kb-collect instead."
 effort: medium
 ---
 

@@ -1,6 +1,6 @@
 ---
 name: handoff
-description: "Use when ending the current session: the user says 'handoff', '交接', 'handoff or done', or '收尾' to close the session. It decides between writing a full transfer doc for a new session (next day, different person) and closing with nothing to hand off, and in both cases screens the session for a lesson worth saving through dev-workflow:collect-lesson, defaulting to none. Also invoked by dev-workflow:afk at every stop (its only handoff outlet), where it reads the run's disk artifacts instead of the conversation and skips the lesson screen. Not for a bare 'done' mid-task ('done with step 2', 'ok done, next'), not for mid-session orthogonal splits (use /fork-this), and not for the thin locator card afk dev-guide mode writes (`guide.py card` writes that itself)."
+description: "Use when ending the current session: the user says 'handoff', '交接', 'handoff or done', or '收尾' to close the session. It decides between writing a full transfer doc for a new session (next day, different person) and closing with nothing to hand off, and in both cases screens the session for a lesson worth saving through dev-workflow:kb-collect, defaulting to none. Also invoked by dev-workflow:afk at every stop (its only handoff outlet), where it reads the run's disk artifacts instead of the conversation and skips the lesson screen. Not for a bare 'done' mid-task ('done with step 2', 'ok done, next'), not for mid-session orthogonal splits (use /fork-this), and not for the thin locator card afk dev-guide mode writes (`guide.py card` writes that itself)."
 disable-model-invocation: false
 effort: medium
 ---
@@ -61,9 +61,9 @@ effort: medium
 
 走交接时先写完交接文档。交接和收尾都看本次发现，包括主动验证出的新知识。用户偏好沿用现有偏好规则，只影响当前任务的进度留在交接里。
 
-有发现时，读取 [collect-lesson 的 Step 1 和 Step 2](../collect-lesson/SKILL.md#step-1-is-it-worth-saving)，按那里的三个问题和查重结果筛选。没有候选时用一句话说明原因，不调用收录流程。
+有发现时，读取 [kb-collect 的 Step 1 和 Step 2](../kb-collect/SKILL.md#step-1-is-it-worth-saving)，按那里的三个问题和查重结果筛选。没有候选时用一句话说明原因，不调用收录流程。
 
-有候选时（最多 2 条），逐条说明结论和依据，标明出处轮次。每次调用 `dev-workflow:collect-lesson` 处理一条，传入证据、查重结果和用户关于保存的原话。单独要求交接或收尾只展示草稿。若第一条在等确认，同一条回复列出第二条待收录的内容。若已授权，依次处理完。
+有候选时（最多 2 条），逐条说明结论和依据，标明出处轮次。每次调用 `dev-workflow:kb-collect` 处理一条，传入证据、查重结果和用户关于保存的原话。单独要求交接或收尾只展示草稿。若第一条在等确认，同一条回复列出第二条待收录的内容。若已授权，依次处理完。
 
 ## 这份交接有两个读者，别只写给一个
 

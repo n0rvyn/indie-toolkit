@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""PreToolUse(Edit|Write|MultiEdit) detector delivery for the Swift rule sections.
+"""PreToolUse(apply_patch|Edit|Write|MultiEdit) detector delivery for the Swift rule sections.
 
 Why a hook and not a skill / not `paths:` — all three measured on 2026-08-16:
 
@@ -30,7 +30,7 @@ Noise control: each detector fires at most once per session. Editing twenty
 SwiftUI files must not produce twenty identical nudges (see
 dev-workflow/hooks/check-repeated-edit.py's 2026-07-11 noise fix).
 
-Never blocks: stderr only, always exit 0.
+Non-blocking additionalContext for both hosts.
 """
 
 import json
@@ -38,6 +38,9 @@ import os
 import re
 import sys
 import tempfile
+from pathlib import Path
+
+from codex_patch import changes, existing
 
 REF = os.path.join(
     os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
@@ -57,7 +60,7 @@ DETECTORS = [
         "testing",
         "测试框架与文件放置",
         re.compile(r"@Test\b|import Testing\b|XCTestCase|import XCTest"),
-        "Swift Testing 而非 XCTest；Xcode 26+ 用同步文件夹，禁止写「要手动改 pbxproj」/「要拖进 Xcode」。",
+        "单元测试优先 Swift Testing，UI 自动化用 XCTestCase；Xcode 26+ 用同步文件夹，禁止写「要手动改 pbxproj」/「要拖进 Xcode」。",
     ),
     (
         "repeated-action-control",
@@ -100,11 +103,12 @@ def already_fired(session_id, key):
     """One nudge per detector per session; without a session id, do not repeat-guard."""
     if not session_id:
         return False
+    session_id = re.sub(r"[^a-zA-Z0-9_-]", "", session_id)[:100]
     path = os.path.join(tempfile.gettempdir(), f".swift-detector-{session_id}-{key}")
-    if os.path.exists(path):
-        return True
     try:
-        open(path, "w").close()
+        open(path, "x").close()
+    except FileExistsError:
+        return True
     except OSError:
         pass
     return False
@@ -119,29 +123,49 @@ def main():
     tool_name = data.get("tool_name") or ""
     tool_input = data.get("tool_input") or {}
     session_id = data.get("session_id")
+    notices = []
     if tool_name == "apply_patch":
-        from codex_patch import changes, existing
-        notices = []
         for op, source, target, _, added in changes(data):
             if op == "Delete" or target.suffix != ".swift":
                 continue
             if source != target and source.suffix != ".swift":
                 added = existing(source) + "\n" + added
-            notices.extend(detect(str(target), added, session_id))
-        if notices:
-            print(json.dumps({"hookSpecificOutput": {
-                "hookEventName": "PreToolUse",
-                "additionalContext": "\n".join(dict.fromkeys(notices)),
-            }}, ensure_ascii=False))
-        return
-    for notice in detect(tool_input.get("file_path") or "",
-                         written_text(tool_name, tool_input), session_id):
-        print(notice, file=sys.stderr)
+            notices.extend(detect(target, added, session_id, source if op == "Update" else None))
+    else:
+        target = Path(data.get("cwd") or ".") / (tool_input.get("file_path") or "")
+        notices.extend(detect(target, written_text(tool_name, tool_input), session_id,
+                              None if tool_name == "Write" else target))
+    if notices:
+        print(json.dumps({"hookSpecificOutput": {
+            "hookEventName": "PreToolUse",
+            "additionalContext": "\n".join(dict.fromkeys(notices)),
+        }}, ensure_ascii=False))
 
 
-def detect(path, text, session_id):
-    if not path.endswith(".swift") or not text:
+def pitfalls(path, text, source):
+    # Partial edits lack surrounding declarations. Phrase checks as conditional advice.
+    if any(part.lower() in {"doc", "docs", "knowledge"} for part in path.parts):
         return
+    code = re.sub(r'//[^\n]*|/\*.*?\*/|"(?:\\.|[^"\\\n])*"', "", text, flags=re.S)
+    if re.search(r"(?m)^[ \t]*let\s+\w+\s*:[^=\n]*=\s*(?:nil|\{\s*\})\s*$", code):
+        yield "memberwise", "若这是 struct 的存储属性，带默认值的 let 不进入合成的 memberwise init。检查调用点是否需要传参。"
+    if re.search(r"(?m)^\s*@Test\b", code):
+        suite = r"\b(?:struct|class|actor|enum|extension)\s+\w+|@Suite\b"
+        if not re.search(suite, code) and not (source and re.search(suite, existing(source))):
+            yield "suiteless", "文件级 @Test 合法。按类型名用 -only-testing 筛选时，核对实际执行的测试名和 totalTestCount。"
+    if re.search(r"UITests?(?:/|\.swift$)", str(path)) and re.search(r"(?m)^\s*import\s+Testing\b", code):
+        yield "ui-test", "核对 target。XCUITest 依赖 XCTestCase，请确认 UI 用例实际被收集并执行。"
+    if re.search(r"\bLazyVStack\s*[(\{]", code):
+        yield "lazy-stack", "曾有 LazyVStack 渲染正常但可访问性树缺少整段内容的案例。用当前数据核对 VoiceOver 或 XCUITest 可见的行和分组。"
+
+
+def detect(path, text, session_id, source=None):
+    if path.suffix != ".swift" or not text:
+        return
+    for key, hint in pitfalls(path, text, source):
+        if not already_fired(session_id, key):
+            yield f"[swift-check] {hint}"
+    path = str(path)
     is_test_path = re.search(r"Tests?\.swift$", path) is not None
 
     for key, section, pattern, why in DETECTORS:

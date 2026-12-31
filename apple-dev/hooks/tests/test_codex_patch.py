@@ -3,6 +3,7 @@ import json
 import os
 from pathlib import Path
 import re
+import shlex
 import subprocess
 import tempfile
 import unittest
@@ -25,9 +26,11 @@ class HookTests(unittest.TestCase):
         event = dict(hook_event_name="PreToolUse", tool_name=tool,
                      cwd=str(self.cwd), transcript_path=str(self.tx), tool_input=inputs)
         groups = json.loads((ROOT / "hooks.json").read_text())["hooks"]["PreToolUse"]
-        self.assertTrue(any(re.search(g["matcher"], tool) and any(
-            h["command"].endswith("/" + script) for h in g["hooks"]) for g in groups))
-        p = subprocess.run(["bash" if script.endswith(".sh") else "python3", str(ROOT / script)],
+        commands = [shlex.split(h["command"]) for g in groups if re.search(g["matcher"], tool)
+                    for h in g["hooks"] if shlex.split(h["command"])[-1].endswith("/" + script)]
+        self.assertEqual(len(commands), 1)
+        argv = [arg.replace("${CLAUDE_PLUGIN_ROOT}", str(ROOT.parent)) for arg in commands[0]]
+        p = subprocess.run(argv,
                            cwd=self.cwd, input=json.dumps(event), text=True,
                            env=dict(os.environ, PYTHONDONTWRITEBYTECODE="1"), capture_output=True)
         self.assertIn(p.returncode, (0, 2), p.stderr)
@@ -74,6 +77,13 @@ class HookTests(unittest.TestCase):
     def test_swift(self):
         h = "swift-rule-detectors.py"
         self.assertIn("swift-rules", self.call(h, "*** Add File: doc\n+foo\n*** Add File: FooTests.swift\n+import Testing")[1]["additionalContext"])
+        for code, expected in [("let f: (() -> Void)? = nil", "memberwise"),
+                               ("@Test func works() {}", "totalTestCount"),
+                               ("import Testing", "依赖 XCTestCase"),
+                               ("LazyVStack {}", "可访问性树")]:
+            out = self.call(h, "*** Add File: DemoUITests/A.swift\n+" + code)[1]
+            self.assertEqual(out["hookEventName"], "PreToolUse")
+            self.assertIn(expected, out["additionalContext"])
         self.assertFalse(self.call(h, "*** Delete File: A.swift")[1])
 
 if __name__ == "__main__":

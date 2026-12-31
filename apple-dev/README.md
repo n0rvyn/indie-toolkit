@@ -75,7 +75,7 @@ These capabilities are usually called by dev-workflow after a plan, phase, or ch
 | Hook | Event | Purpose |
 |------|-------|---------|
 | protect-pbxproj | PreToolUse | Protects `.pbxproj` files and `.xcworkspace` directories and their contents. Documentation such as `project.pbxproj.md` remains editable. |
-| xcodebuild-guard | PreToolUse (Bash) | Gates `xcodebuild` invocations against the destination / concurrency SOP; denies via `exit 0` + `permissionDecision: deny` JSON, not a non-zero exit. Also asks before killing device/simulator services under a running test. It also asks before restarting CoreDeviceService / remotepairingd / remoted while an iPhone is reachable only over Wi-Fi: the tunnel would be rebuilt on Wi-Fi, and on China-region iPhones UI tests then fail with code 74 |
+| xcodebuild-guard | PreToolUse (Bash) | Checks test destination and concurrency, requests approval for simulator startup and sensitive service changes, and links to the bundled Xcode testing guide. |
 | swift-rule-detectors | PreToolUse (apply_patch\|Edit\|Write\|MultiEdit) | Delivers the matching section of `references/apple-swift-rules.md` at write time, keyed on what is being written (container-width intent, test framework & placement, control-shape consistency, orientation locking). Checks defaulted let properties, file-level test filters, UI test imports and LazyVStack accessibility. Non-blocking hints once per session per check. Partial edits can lack surrounding scope |
 | cache-device-udid | PreToolUse (Bash) | xcodebuild-guard refreshes hardware UDIDs on devicectl list devices or direct shell cache reads. Reuses results for 60 seconds. Check connectivity before testing. |
 | protect-preview | PreToolUse | Asks for confirmation when an Edit/Write/MultiEdit would reduce a Swift file's `#Preview`/`PreviewProvider` count (fail-open; never hard-blocks) |
@@ -100,6 +100,7 @@ Platform-specific sections are tagged with `platform: iOS` or `platform: macOS`.
 | swift-coding-standards.md | Swift naming, code organization and concurrency checks by target configuration |
 | swiftdata-guide.md | SwiftData best practices |
 | testing-guide.md | Unit test, UI test, TDD |
+| [xcode-testing.md](references/xcode-testing.md) | Destination selection, shared device safety, result bundles and launch diagnostics |
 | profiling-guide.md | OSSignposter, MetricKit, XCTMetric, anti-patterns, Instruments |
 | xc-ui-test-guide.md | Advanced XCUITest (flow tests, network stub, snapshot, a11y, CI) |
 | localization-guide.md | String Catalogs, pluralization |

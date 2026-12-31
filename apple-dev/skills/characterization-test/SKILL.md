@@ -146,19 +146,21 @@ struct {TypeName}CharacterizationTests {
 
 Execute:（test 留 CLI；如先做 build 验证，优先 `BuildProject`）
 
-**Destination 不在这里写死** — 按 `test-changes` Step A2.5/A3 解析：连着的真机硬件 UDID 优先 → 否则已 booted 的 sim 的 UDID → 两者都没有就只跑 `build-for-testing` 并报告「⚠️ 测试未运行」（绝不主动 boot）。
-
-⛔ 不要写 `-destination '…,name=iPhone 16'`：`name=` 指向未 booted 的 sim 时 xcodebuild 会 **clone 一台新 sim**（不是 boot 同名那台），并发下 clone 风暴整批崩。这条是 `~/.claude/rules/xcodebuild-ios.md` 的规则 2，并由 apple-dev 的 `hooks/xcodebuild-guard.py` 在 PreToolUse 层直接 `deny`——照旧写法在这台机器上根本跑不起来。
+按 [Xcode 测试目标与故障诊断](../../references/xcode-testing.md) 设置 `DESTINATION`。尊重指定目标，iOS 真机优先。仅在允许模拟器时选取已获准且已启动的 UDID。使用 `id=`，避免 `name=`。无可用目标时只做 `build-for-testing`，报告测试未运行，不能据此建立行为基线。
 
 ```bash
+RESULT_BUNDLE="$(mktemp -d)/baseline.xcresult"
 xcodebuild test \
+  -resultBundlePath "$RESULT_BUNDLE" \
   -scheme {scheme} \
   -destination "$DESTINATION" \
   -only-testing:{testTarget}/{TypeName}CharacterizationTests \
   -quiet 2>&1
 ```
 
-If any test fails:
+Verify the expected cases ran in the result bundle. A missing bundle, zero matching tests or a launch failure cannot establish a baseline. Diagnose these before editing any expectation.
+
+If a behavior assertion fails:
 1. Read the failure output
 2. **Fix the expected value to match actual behavior** — this is characterization testing; the current behavior IS the expected behavior
 3. Re-run until all pass

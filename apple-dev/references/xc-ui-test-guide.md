@@ -548,10 +548,11 @@ assertSnapshot(
 ```
 
 ```bash
+# 以下示例中的 UDID 必须指向获准使用的运行中模拟器。
 # 录制新 snapshot
 SNAPSHOT_TESTING_RECORD=true xcodebuild test \
     -scheme MyApp \
-    -destination 'platform=iOS Simulator,name=iPhone 15 Pro'
+    -destination "platform=iOS Simulator,id=$UDID"
 ```
 
 ### XCTAttachment 截图保存
@@ -680,24 +681,26 @@ enum AccessibilityID {
 
 ### xcodebuild test 命令
 
+按 [测试目标与故障诊断](xcode-testing.md) 核对目标。下列模拟器示例假定 CI 已分配专用设备并设置 UDID。重跑时使用新的结果包路径。
+
 ```bash
 # 运行所有 UI 测试
 xcodebuild test \
     -scheme MyApp \
-    -destination 'platform=iOS Simulator,name=iPhone 15 Pro,OS=18.0' \
+    -destination "platform=iOS Simulator,id=$UDID" \
     -testPlan UITests \
     -resultBundlePath ./TestResults.xcresult
 
 # 只运行指定测试类
 xcodebuild test \
     -scheme MyApp \
-    -destination 'platform=iOS Simulator,name=iPhone 15 Pro' \
+    -destination "platform=iOS Simulator,id=$UDID" \
     -only-testing:MyAppUITests/LoginUITests
 
 # 跳过指定测试
 xcodebuild test \
     -scheme MyApp \
-    -destination 'platform=iOS Simulator,name=iPhone 15 Pro' \
+    -destination "platform=iOS Simulator,id=$UDID" \
     -skip-testing:MyAppUITests/SlowUITests
 ```
 
@@ -707,7 +710,7 @@ xcodebuild test \
 # 启用并行测试（多个 Simulator 实例）
 xcodebuild test \
     -scheme MyApp \
-    -destination 'platform=iOS Simulator,name=iPhone 15 Pro' \
+    -destination "platform=iOS Simulator,id=$UDID" \
     -parallel-testing-enabled YES \
     -parallel-testing-worker-count 4
 
@@ -782,7 +785,7 @@ class BaseUITestCase: XCTestCase {
 # xcodebuild 内置 retry（Xcode 13+）
 xcodebuild test \
     -scheme MyApp \
-    -destination 'platform=iOS Simulator,name=iPhone 15 Pro' \
+    -destination "platform=iOS Simulator,id=$UDID" \
     -retry-tests-on-failure \
     -test-iterations 3  # 最多重试 3 次
 ```
@@ -797,24 +800,12 @@ xcodebuild test \
 
 ### CI 环境 Simulator 管理
 
+由 CI 任务提供专属模拟器的 UDID。若流水线获授权创建临时实例，保存创建命令返回的 UDID，生命周期操作仅限该实例。共享执行机不做全局清理。
+
 ```bash
-# 列出可用 Simulator
-xcrun simctl list devices available
-
-# 创建指定型号 Simulator
-xcrun simctl create "CI iPhone" "iPhone 15 Pro" "iOS 18.0"
-
-# 启动 Simulator（headless，CI 环境）
-xcrun simctl boot "CI iPhone"
-
-# 清除 Simulator 数据
-xcrun simctl erase "CI iPhone"
-
-# 删除不用的 Simulator
-xcrun simctl delete unavailable
-
-# 安装 app（用于调试 CI 问题）
-xcrun simctl install "CI iPhone" ./Build/Products/Debug-iphonesimulator/MyApp.app
+xcrun simctl list devices booted
+# 已核实运行状态、设备归属与部署权限后安装本次构建
+xcrun simctl install "${UDID:?missing CI simulator UDID}" ./Build/Products/Debug-iphonesimulator/MyApp.app
 ```
 
 ## 参考

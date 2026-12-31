@@ -1,29 +1,20 @@
 #!/usr/bin/env python3
 """PreToolUse(Bash) guard for the xcodebuild / simctl hard rules.
 
-Why a hook and not prose: the rules already exist in ~/.claude/rules/xcodebuild-ios.md,
-and prose lost twice — the July audit hand-fixed test-changes and finalize, then
-characterization-test shipped `-destination '...,name=iPhone 16'` anyway (a
-concrete bash template in context beats an abstract global rule). The same
-conclusion is written into knowledge/bug-postmortem/2026-07-27:
-「这次补的不是文字，是执行者。写进知识库没有拦住它，因为没有东西执行它。」
+The bundled references/xcode-testing.md covers destination selection and
+failure diagnosis. Gate unsafe commands even when no Swift file was opened.
 
 Decisions are emitted as PreToolUse JSON on exit 0 (docs: "JSON output is only
 processed on exit 0"), never as exit 2. That choice is deliberate: a missing or
 crashed script then produces no JSON and the call proceeds, so a broken guard
 cannot wedge every Bash call.
 
-  1. deny — `xcodebuild test` with a `name=` destination: clones a new sim, and
-     under concurrency the clone storm takes the whole batch down (SOP rule 2).
-  2. deny — `xcodebuild test` while another one is already running (SOP rule 1).
-  3. ask  — `xcrun simctl boot`: Claude uses ask, Codex verifies a chat reply.
-     This is
-     what 禁止行为「未经批准启动模拟器」 asks for (approval, not a self-declared marker).
-  4. stderr nudge, never blocks — more than one booted simulator (SOP rule 5).
-  7. ask  — killing/kickstarting CoreDeviceService / remotepairingd / remoted while
-     an iPhone is reachable only over Wi-Fi: the CoreDevice tunnel gets rebuilt on
-     Wi-Fi, and on a China-region iPhone every UI test then dies with code 74
-     (knowledge/platform-constraints/2026-09-26-iphone-xctest-code-74-…).
+  1. deny — ambiguous name-based test destinations.
+  2. deny — concurrent tests contending for the same resources.
+  3. ask — simulator startup. Codex verifies a chat reply.
+  4. hint — bundled guide and simulator ownership when relevant.
+  6. ask — stopping services under a running test.
+  7. ask — rebuilding the tunnel of a Wi-Fi-only phone.
 
 False-positive control, two layers:
   a. heredoc BODIES are removed before segmentation (`_strip_heredocs`), so a doc
@@ -159,7 +150,7 @@ def _is_invocation(segment, *tools):
 
 
 def _is_test_run(segment):
-    """xcodebuild `test` action, excluding build-for-testing / test-without-building."""
+    """xcodebuild `test` action, including test-without-building, excluding build-for-testing."""
     hit = _is_invocation(segment, "xcodebuild")
     if not hit:
         return False
@@ -415,8 +406,7 @@ def _kill_verdict(seg, command):
 # 建在当时的网卡上（`Got tunnel endpoint: …%en0` = Wi-Fi，en13/en15 = USB）。
 _TUNNEL_SERVICES = re.compile(r"(CoreDeviceService|remotepairingd|\bremoted\b)", re.I)
 
-_KB_CODE74 = ("~/.agents/knowledge/platform-constraints/"
-              "2026-09-26-iphone-xctest-code-74-wireless-data-shared-runner-uuid.md")
+GUIDE = os.path.realpath(os.path.join(os.path.dirname(__file__), "..", "references", "xcode-testing.md"))
 
 
 def _tunnel_rebuild_target(seg, command):
@@ -523,6 +513,7 @@ def main():
     #    垃圾值跟谁都不相等，于是兜底从「多拦」静默翻成「漏拦」。
     cwd = data.get("cwd") or os.getcwd()
 
+    test_requested = simulator_requested = False
     needs_consent = []
     warnings = []
 
@@ -562,16 +553,13 @@ def main():
                 warnings.append(f"重启 {svc} 会让仅通过 Wi-Fi 连接的 iPhone 重建连接。")
                 request(f"⚠️ 你要杀/重启的是 {svc}，它会让 CoreDevice 隧道按**此刻**的连接重建，"
                        f"而 {', '.join(wifi)} 现在只走 Wi-Fi（没插线）。"
-                       "2026-09-26 国行 iPhone 实测：在 Wi-Fi 下建立的隧道上，UI 测试恒定 code 74 —— "
-                       "国行「无线数据」把所有 UITests-Runner 一起禁了 Wi-Fi（它们共用 XCTRunner 的同一个 UUID），"
-                       "隧道流量算 Wi-Fi；插线时建的隧道拔线后照样能用。"
-                       "要重建就先让用户插线再批准；不跑 UI 测试、或设备不是国行，可以直接批准。"
-                       f"全文：{_KB_CODE74}")
+                       "曾有 UI 测试因 runner 网络权限受限而报 code 74。"
+                       f"先核对隧道、权限和使用者，避免中断其他任务。见 {GUIDE}")
 
         # --- 3. unapproved simctl boot -------------------------------------
         hit = _is_invocation(seg, "simctl")
         if hit and "boot" in hit[1][:1]:
-            request("CLAUDE.md 禁止行为「未经批准启动模拟器」：boot 需要你本轮明确批准。"
+            request("启动模拟器需要明确批准。"
                           "批准即放行；不批准的话，只验证能编用 `build-for-testing`，"
                           "或改用真机 `-destination \"platform=iOS,id=<UDID>\"`。")
 
@@ -580,11 +568,9 @@ def main():
 
         # --- 1. name= destination ------------------------------------------
         if re.search(r"-destination\s+['\"]?[^'\"]*\bname=", seg):
-            block("⛔ `xcodebuild test` 用了 `name=` destination（xcodebuild SOP 规则 2）。"
-                  "未 booted 的同名 sim 会被 clone 成新 sim，并发下 clone 风暴必崩。"
-                  "改用 UDID：真机 `xcrun xctrace list devices` 取硬件 UDID → "
-                  "`-destination \"platform=iOS,id=<UDID>\"`；真机不在位则用已 booted sim 的 UDID；"
-                  "都没有 → 降级 `build-for-testing` 并报告「⚠️ 测试未运行」。")
+            block("⛔ `xcodebuild test` 使用了 name=，请核对目标并按 UDID 选择设备。"
+                  "优先使用指定真机。仅在获准时选用已启动且可用的模拟器。"
+                  f"没有合适目标时可编译测试并报告测试未运行。见 {GUIDE}")
 
         # --- 2. concurrent test run ----------------------------------------
         # ⚠️ 跟**每一条**在跑的比，不是只跟第一条（见 `_other_tests_running`）。
@@ -594,21 +580,14 @@ def main():
                                    _contention_key(running, _pid_cwd(running_pid)))
             if why:
                 block("⛔ 已有一个 `xcodebuild test` 在跑，而且**和你这次抢同一样东西**"
-                      f"（xcodebuild SOP 规则 1）：{why}。"
+                      f"：{why}。"
                       f"在跑的是：{running[:120]}。等它结束，或先确认那个是不是僵进程。")
             print("[xcodebuild-guard] 另有一个 `xcodebuild test` 在跑，但两边不抢同一样东西"
                   "（不同项目、不同设备、不都在模拟器上），放行。"
                   f"在跑的是：{running[:100]}", file=sys.stderr)
 
-        # --- 4. >1 booted sim (nudge only) ---------------------------------
-        n = _booted_count()
-        if n is not None and n > 1:
-            print(f"[xcodebuild-guard] {n} 台 sim 已 booted（SOP 规则 5 建议 ≤1）。"
-                  "并发 sim 是 FRONTBOARD watchdog 崩批的常见诱因："
-                  "`xcrun simctl shutdown all` 后只留要用的那台。", file=sys.stderr)
-
-        # --- 5. SOP location, once per session (nudge only) -----------------
-        _sop_pointer(data.get("session_id"))
+        test_requested = True
+        simulator_requested |= mine[2]
 
     if needs_consent:
         try:
@@ -623,40 +602,33 @@ def main():
     if refresh_devices and not needs_consent:
         _refresh_device_cache()
 
+    if test_requested and not needs_consent:
+        hints = []
+        if simulator_requested:
+            count = _booted_count()
+            if count is not None and count > 1:
+                hints.append(f"{count} 台模拟器正在运行。核对目标 UDID 和使用者，保留其他设备的状态。")
+        if _first_guide_notice(data.get("session_id")):
+            hints.append(f"测试目标选择、结果包核验与启动失败排查见 {GUIDE}")
+        if hints:
+            print(json.dumps({"hookSpecificOutput": {
+                "hookEventName": "PreToolUse", "additionalContext": "\n".join(hints)
+            }}, ensure_ascii=False))
 
-def _sop_pointer(session_id):
-    """Point at the SOP once per session, for the one path `paths:` cannot reach.
 
-    2026-08-16 the SOP moved from ~/.claude/CLAUDE.md into
-    ~/.claude/rules/xcodebuild-ios.md with a `paths:` scope. Measured: a
-    paths-scoped rule loads only when Claude READS a matching file, so a session
-    that greps logs and runs `xcodebuild test` without ever opening a .swift file
-    never gets it — and that is exactly the "真机 test 起不来" diagnostic path
-    where the error-signature table matters most. This hook is PreToolUse(Bash)
-    and does not depend on file reads, so it can close that gap.
-
-    Once per session: repeated `-only-testing:` runs are normal, and a nudge that
-    repeats every run is a nudge that gets ignored (see check-repeated-edit.py's
-    2026-07-11 noise fix).
-    """
-    rules = os.path.expanduser("~/.claude/rules/xcodebuild-ios.md")
-    if not os.path.isfile(rules):
-        return
-    if session_id:
-        sentinel = os.path.join(
-            tempfile.gettempdir(), f".xcodebuild-sop-{session_id}"
-        )
-        if os.path.exists(sentinel):
-            return
-        try:
-            open(sentinel, "w").close()
-        except OSError:
-            pass
-    print("[xcodebuild-guard] xcodebuild SOP 全文在 `~/.claude/rules/xcodebuild-ios.md`"
-          "（destination 决策 / 9 条并发与假绿硬约束 / 真机 test 起不来的错误签名分诊表）。"
-          "它按 `paths:` 触发，只在 Read 过 Swift·Xcode 文件时才在上下文里；"
-          "本轮若没读过、而你要判断 destination 或分诊测试失败，直接 Read 它。",
-          file=sys.stderr)
+def _first_guide_notice(session_id):
+    if not os.path.isfile(GUIDE):
+        return False
+    if not session_id or not re.fullmatch(r"[a-zA-Z0-9_-]{1,128}", session_id):
+        return True
+    sentinel = os.path.join(tempfile.gettempdir(), f".xcode-testing-guide-{session_id}")
+    try:
+        open(sentinel, "x").close()
+    except FileExistsError:
+        return False
+    except OSError:
+        pass
+    return True
 
 
 if __name__ == "__main__":

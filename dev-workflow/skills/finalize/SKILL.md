@@ -42,7 +42,7 @@ Validate preconditions (all phases done?)
    - `Cargo.toml` exists → `cargo test`
    - `pyproject.toml` or `setup.py` exists → `pytest`
    - `go.mod` exists → `go test ./...`
-   - `*.xcodeproj` or `*.xcworkspace` exists → detect scheme via `xcodebuild -list -json` (pick scheme containing "Tests" or the main app scheme); for destination, follow `test-changes` Step A2.5/A3: real device first (`xcrun xctrace list devices` hardware UDID → `-destination "platform=iOS,id=$DEVICE_UDID"`); else an already-booted sim's UDID (never `name=`, never auto-boot — both global CLAUDE.md hard rules; if >1 booted → `xcrun simctl shutdown all`, then treat as 0 booted); if 0 booted and the user did not explicitly request a sim run → run `build-for-testing` only and report `⚠️ Tests not run` instead of booting. Fallback: `platform=macOS`. If detection fails, ask user via AskUserQuestion.
+   - `*.xcodeproj` or `*.xcworkspace` exists → inspect `xcodebuild -list -json` and choose the applicable scheme. Follow [test-changes A2.5/A3](../test-changes/SKILL.md) for an authorized destination. Keep other devices running. Use macOS only for a macOS target. When no destination is available, report compilation separately and block finalization until the suite runs.
    - None found → ask user for the test command via AskUserQuestion
 2. Run the full test suite. Capture output.
 3. Parse results: total, passed, failed, skipped

@@ -447,3 +447,6 @@ check("端到端：无关命令不去查设备 → 放行",
 sys.exit(1 if bad else 0)
 PY
 if [ $? -eq 0 ]; then PASS=$((PASS + 1)); else FAIL=$((FAIL + 1)); fi
+
+echo "Total groups and cases passed: $PASS   Failed: $FAIL"
+[ "$FAIL" -eq 0 ] || exit 1

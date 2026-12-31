@@ -40,6 +40,27 @@ echo 'iPhone Simulator (26.0) (00008140-0001546401FB001D)'
         return subprocess.run(["sh", "-c", self.cmd], input=json.dumps(payload), env=env,
                               text=True, capture_output=True, timeout=10, check=True).stdout
 
+    def test_guide_and_shared_simulators(self):
+        # Control process discovery and simulator responses, never touch a device.
+        ps = self.home / "ps"
+        ps.write_text("#!/bin/sh\nexit 0\n")
+        ps.chmod(0o755)
+        command = 'xcodebuild test -scheme Sample -destination "platform=iOS,id=' + UDID + '"'
+        guide = ROOT / "references/xcode-testing.md"
+        self.assertTrue(guide.is_file())
+        physical = json.loads(self.invoke(command))["hookSpecificOutput"]
+        self.assertIn(str(guide), physical["additionalContext"])
+        self.assertNotIn("permissionDecision", physical)
+        self.assertEqual(self.log.read_text(), "")
+        simulator = command.replace("iOS,", "iOS Simulator,")
+        result = self.invoke(simulator, "One (Booted)\nTwo (Booted)")
+        notice = json.loads(result)["hookSpecificOutput"]
+        self.assertEqual(notice["hookEventName"], "PreToolUse")
+        self.assertIn("2 台模拟器", notice["additionalContext"])
+        self.assertNotIn("shutdown", result)
+        self.assertNotIn("permissionDecision", notice)
+        self.assertEqual(self.log.read_text().splitlines(), ["simctl list devices booted"])
+
     def test_refresh(self):
         query = "xcrun devicectl list devices --json-output devices.json"
         read = 'cat "$HOME/.claude/.device-udid-cache"'

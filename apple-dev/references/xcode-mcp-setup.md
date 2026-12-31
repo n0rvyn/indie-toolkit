@@ -100,8 +100,4 @@ brew install imagemagick
 
 ## 6. 能力分工总览
 
-本文档只覆盖 Preview 渲染（孤立 view → PNG）。运行态 app 截图、simulator 控制、xctest 等能力分工见：
-
-```
-~/.claude/references/xcodebuild-simulator-testing.md
-```
+本文档覆盖 Preview 渲染。运行态截图、目标选择和测试结果核验见 [Xcode 测试目标与故障诊断](xcode-testing.md)。

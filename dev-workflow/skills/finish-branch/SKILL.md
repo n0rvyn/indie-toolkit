@@ -16,10 +16,10 @@ Run the project's **full** test suite (this is the merge gate, so not diff-scope
 
 **Apple project** (`*.xcodeproj` / `*.xcworkspace` at the root) — never a bare `xcodebuild test`. Follow `dev-workflow:test-changes` Step 2A's invocation rules, minus its diff scoping:
 - Scheme: `xcodebuild -list -json` (test-changes A1).
-- Destination (test-changes A2.5 / A3): real device first (`xcrun xctrace list devices` → `-destination "platform=iOS,id=$DEVICE_UDID"`); else an already-booted simulator's UDID. Always `id=`, never `name=`; never `simctl boot` on your own. If >1 booted → `xcrun simctl shutdown all`, then treat as 0 booted. 0 booted and the user did not ask for a sim run → run `build-for-testing` only and report `⚠️ Tests not run — no device or booted simulator`; that is **not** a pass — stop and ask the user. macOS-only scheme → `-destination "platform=macOS"`.
+- Destination: follow [test-changes](../test-changes/SKILL.md) A2.5/A3. Prefer a real device for iOS. Use an authorized UDID and leave other devices running. If unavailable, report `Tests not run` and stop integration. For macOS-only schemes use `-destination "platform=macOS"`.
 - Run: `xcodebuild test -scheme "$SCHEME" -destination "$DESTINATION" -resultBundlePath /tmp/finish-branch-$$.xcresult` (no `-only-testing`).
 - Pass/fail from the result bundle, not exit code or grep (test-changes A5.1): `totalTestCount == 0` is a **FAIL**.
-- Crash / hang recovery: test-changes A6 (retry once).
+- Crash / hang recovery: follow test-changes A6. Retry at most once on the original available simulator after diagnosing the failure.
 
 - If tests fail: **Stop.** Cannot proceed until tests pass.
 - If tests pass: Continue to Step 2.

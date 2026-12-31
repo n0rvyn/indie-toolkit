@@ -154,4 +154,4 @@ magick <pngPath> -resize 33.333% <outputDir>/<name>_1x.png
 ## 参考文档
 
 - 工具安装 + 命令细节：`${CLAUDE_PLUGIN_ROOT}/references/xcode-mcp-setup.md`
-- Simulator / xctest 能力分工：`~/.claude/references/xcodebuild-simulator-testing.md`
+- [运行态截图、模拟器与测试目标](../../references/xcode-testing.md)

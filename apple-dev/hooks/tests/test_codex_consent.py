@@ -87,6 +87,17 @@ class Consent(unittest.TestCase):
         self.assertEqual(decision["permissionDecision"], "deny")
         self.assertIn("中断", decision["permissionDecisionReason"])
 
+    def test_preview_edits(self):
+        self.script = "protect-preview.sh"
+        file = self.cwd / "View.swift"
+        file.write_text("#Preview { A() }")
+        edit = dict(old_string=file.read_text(), new_string="")
+        for name, args in [("Edit", edit), ("MultiEdit", dict(edits=[edit])), ("Write", dict(content=""))]:
+            self.event.update(tool_name=name, tool_input=dict(file_path=str(file), **args))
+            self.assertIn("原样提问", self.run_guard())
+        self.answer()
+        self.assertIsNone(self.run_guard())
+
     def test_preview(self):
         self.script = "protect-preview.sh"
         file = self.cwd / "View.swift"

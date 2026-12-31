@@ -73,6 +73,9 @@ def edits(tool, args):
 
 
 def review(event):
+    # Codex rejects "ask" and continues the write. Claude also sends tool_use_id.
+    codex = (event.get("tool_name") == "apply_patch" or "turn_id" in event
+             or PurePath(event.get("transcript_path") or "").name.startswith("rollout-"))
     for path, text in edits(event.get("tool_name"), event.get("tool_input") or {}):
         if not watched(path):
             continue
@@ -81,7 +84,7 @@ def review(event):
                 return {
                     "hookSpecificOutput": {
                         "hookEventName": "PreToolUse",
-                        "permissionDecision": "ask",
+                        "permissionDecision": "deny" if codex else "ask",
                         "permissionDecisionReason": (
                             f"{path}: check the proposed restriction against the original decision or current technical requirement. "
                             "For an incident, record conditions and outcome. Put unapproved policy in rule candidates. "

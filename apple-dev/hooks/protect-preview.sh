@@ -23,6 +23,22 @@ if [ "$tool_name" = "apply_patch" ]; then
 fi
 
 
+confirm_removal() {
+    printf '%s' "$input" | python3 -B -c '
+import json, os, sys
+data = json.load(sys.stdin)
+if "turn_id" in data or os.path.basename(data.get("transcript_path") or "").startswith("rollout-"):
+    sys.path.insert(0, sys.argv[1])
+    from codex_consent import digest, require
+    from codex_patch import existing
+    from pathlib import Path
+    path = Path(data.get("cwd") or ".") / data["tool_input"]["file_path"]
+    require(data, "允许这次编辑移除 SwiftUI 预览吗？\n" + str(path), digest(existing(path)))
+else:
+    print(sys.argv[2])
+' "$(dirname "$0")" "$ask_msg" || exit 2
+}
+
 # Count #Preview + PreviewProvider occurrences in a string. Fail-open to 0.
 count_previews() {
     echo "$1" | python3 -c "
@@ -78,7 +94,7 @@ except:
     # inside a #Preview body that keep the token (old_count == new_count) are not gated;
     # body correctness is caught downstream by render-preview, not here.
     if [ "$old_count" -gt 0 ] 2>/dev/null && [ "$new_count" -lt "$old_count" ] 2>/dev/null; then
-        echo "$ask_msg"
+        confirm_removal
         exit 0
     fi
 
@@ -112,7 +128,7 @@ except:
 " 2>/dev/null)
 
     if [ "$decision" = "ask" ]; then
-        echo "$ask_msg"
+        confirm_removal
         exit 0
     fi
 
@@ -152,7 +168,7 @@ except:
     # Trigger if #Preview count decreases (includes overwriting a preview-bearing
     # file with content that drops it, or emptying it).
     if [ "$existing_count" -gt 0 ] 2>/dev/null && [ "$new_count" -lt "$existing_count" ] 2>/dev/null; then
-        echo "$ask_msg"
+        confirm_removal
         exit 0
     fi
 fi

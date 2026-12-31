@@ -16,7 +16,7 @@ Reference doc consumed by `plugin-master` (Create route), `plugin-reviewer` (Dim
 
 **The savings were small.** Over 60 days of indie-toolkit usage (2026-07-26 → 09-24), every Sonnet/Haiku downgrade together saved ~$103 of ~$7,488 API-equivalent spend (1.4%). Agent/fork pins declared in this repo account for ~$22 of that.
 
-**Inline pins barely work.** Probed on CC 2.1.281: an inline `model: sonnet` (no `context: fork`) switches only when the user types `/skill`; when Claude auto-invokes the skill through the Skill tool it stays on the session model. Inline `model: haiku` did not switch on either path. `context: fork` + `model:` does switch (46/48 forked `commit` runs were on Sonnet). Full record: `~/.claude/knowledge/platform-constraints/2026-09-24-inline-skill-model-switches-only-on-typed.md`.
+**Inline pins barely work.** Probed on CC 2.1.281: an inline `model: sonnet` (no `context: fork`) switches only when the user types `/skill`; when Claude auto-invokes the skill through the Skill tool it stays on the session model. Inline `model: haiku` did not switch on either path. `context: fork` + `model:` does switch (46/48 forked `commit` runs were on Sonnet). Full record: `~/.agents/knowledge/platform-constraints/2026-09-24-inline-skill-model-switches-only-on-typed.md`.
 
 **A typed inline switch is not free.** Mid-session, the new model has no cache for the conversation and pays the write price on all of it; the output-price saving on one turn rarely covers that.
 
@@ -94,7 +94,7 @@ A subagent a skill dispatches is classified on its own: `execute-plan` (skill) i
 6. **Missing or mismatched `effort:`**: `effort:` overrides the session level in both directions, which is the point — the pin is the task's right size. No pin means the task runs at whatever the session happens to be (a lookup at `xhigh`, a review at `low`): flag as Minor. A pin that contradicts the class (e.g. `high` on a lookup, `xhigh` on a single review) — flag as Bug. (Until 2026-09-26 this entry called any pin on review work a Bug because it "caps `/effort max`"; retired — if a review needs more than `high`, the pin is wrong, not the fact of pinning.)
 7. **Below-default `effort:` on an agent with verification duty** (runs tests, executes a `**Verify:**` step, decides pass/fail): the documented cause of skipped files and unrun tests. Flag as Bug.
 
-**Axis reminder.** `model` = *knowing more* (subtle bugs, unfamiliar domains). `effort` = *trying harder* (files read, checks run). Full reference: `~/.claude/knowledge/api-usage/2026-07-09-skillsubagent-effort-overrides-session-e.md`.
+**Axis reminder.** `model` = *knowing more* (subtle bugs, unfamiliar domains). `effort` = *trying harder* (files read, checks run). Full reference: `~/.agents/knowledge/api-usage/2026-07-09-skillsubagent-effort-overrides-session-e.md`.
 
 ## Constraints on recommendation
 

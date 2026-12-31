@@ -144,7 +144,7 @@ arm: both
 
 Output assertions: `regex` (on the final reply or `{ source: file, path: … }`), `file_exists`, `tool_order`, or `llm` (short outputs only, rubric written as concrete PASS / FAIL conditions). Give each case one grader on the result and one on how Claude got there.
 
-**A skill that reads the home directory** (verified 2026-09-26, Claude Code 2.1.283; example: `dev-workflow/evals/kb/`). Each run has its own temp `$HOME`, and a case's `scaffold_script` runs with that same `$HOME`, so it can seed `~/.claude/knowledge/…` or `~/Obsidian/…` before Claude starts. Add `case.yaml` with `context: {scaffold_script: fixture.sh}` and run with `--scaffold` (without it the case runs against an empty home and fails). The run cannot **write** outside its workspace, even with an allow rule or an `--allow-tools "Write(//…)"` path grant, so grade the step before such a write (a draft, a proposed diff) and keep the write itself on the spec side as `host-env`.
+**A skill that reads the home directory** (verified 2026-09-26, Claude Code 2.1.283; example: `dev-workflow/evals/kb/`). Each run has its own temp `$HOME`, and a case's `scaffold_script` runs with that same `$HOME`, so it can seed `~/.agents/knowledge/…` or `~/Obsidian/…` before Claude starts. Add `case.yaml` with `context: {scaffold_script: fixture.sh}` and run with `--scaffold` (without it the case runs against an empty home and fails). The run cannot **write** outside its workspace, even with an allow rule or an `--allow-tools "Write(//…)"` path grant, so grade the step before such a write (a draft, a proposed diff) and keep the write itself on the spec side as `host-env`.
 
 **Grader pitfalls** (verified 2026-09-12 while building `dev-workflow/evals/fix-bug/`; details in its `FINDINGS.md`):
 

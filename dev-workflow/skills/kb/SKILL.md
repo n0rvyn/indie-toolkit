@@ -1,6 +1,6 @@
 ---
 name: kb
-description: "Use when the user says '/kb', 'search kb', 'find lesson about X', '搜知识库', '以前怎么处理 X', or needs to search the cross-project knowledge base manually. Accepts a query, searches project lessons and ~/.claude/knowledge/ for past lessons, API gotchas, architecture decisions, and learning notes. Not when: user wants to ADD a new lesson from current session (use /collect-lesson); user wants to extract decisions from a settled session (use /crystallize); user means their Obsidian PKOS vault (use /pkos — different store: PKOS vault vs ~/.claude/knowledge cross-project lessons)."
+description: "Use when the user says '/kb', 'search kb', 'find lesson about X', '搜知识库', '以前怎么处理 X', or needs to search the cross-project knowledge base manually. Accepts a query, searches project lessons and ~/.agents/knowledge/ for past lessons, API gotchas, architecture decisions, and learning notes. Not when: user wants to ADD a new lesson from current session (use /collect-lesson); user wants to extract decisions from a settled session (use /crystallize); user means their Obsidian PKOS vault (use /pkos — different store: PKOS vault vs ~/.agents/knowledge cross-project lessons)."
 user-invocable: true
 model: sonnet
 context: fork
@@ -14,7 +14,7 @@ effort: low
 
 ## Overview
 
-Search the current project's `docs/09-lessons-learned/` and the shared `~/.claude/knowledge/`. Return matching entries with context and offer to read full files.
+Search the current project's `docs/09-lessons-learned/` and the shared `~/.agents/knowledge/`. Return matching entries with context and offer to read full files.
 
 ## Process
 
@@ -37,7 +37,7 @@ This classification determines how results are presented in Step 3.
 
 ### Step 2: Search
 
-Run both passes on **each** existing store, even when the other has hits. Resolve `~/.claude/knowledge/` with `echo $HOME/.claude/knowledge/`. For a category filter use its subdirectory there. Project lessons live directly in `docs/09-lessons-learned/`, so filter by frontmatter `category:`. Include Git-ignored notes by listing the project folder with `ls` and reading files omitted from the catalog.
+Run both passes on **each** existing store, even when the other has hits. Resolve `~/.agents/knowledge/` with `echo $HOME/.agents/knowledge/`. For a category filter use its subdirectory there. Project lessons live directly in `docs/09-lessons-learned/`, so filter by frontmatter `category:`. Include Git-ignored notes by listing the project folder with `ls` and reading files omitted from the catalog.
 
 Queries usually arrive as a bag of 5–15 keywords from another skill (brainstorm, write-plan, verify-plan), mixing Chinese and English. Literal search alone handles that badly: the full phrase matches nothing, and single words match dozens of files sharing a generic word (`SwiftUI`, `prompt`, `test`). Measured on 27 real calls (2026-08-07 → 09-24): 12 entries that applied to the task were never returned, 10 of them literally findable. So find candidates two ways, then confirm by reading.
 
@@ -130,7 +130,7 @@ Need more detail on a source? Specify the number.
 Only when neither store has a matching entry:
 
 ```
-No entries found for "{query}" in docs/09-lessons-learned/ or ~/.claude/knowledge/.
+No entries found for "{query}" in docs/09-lessons-learned/ or ~/.agents/knowledge/.
 
 Suggestions:
 - Try broader or alternative keywords

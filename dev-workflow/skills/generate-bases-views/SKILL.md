@@ -30,7 +30,7 @@ For each crystal, extract frontmatter: `type`, `status`, `tags`, `refs`, date fr
 
 **lessons:**
 ```
-Glob(pattern="*.md", path="~/.claude/knowledge/")
+Glob(pattern="**/*.md", path="~/.agents/knowledge/")
 ```
 For each lesson, extract frontmatter: `category`, `keywords`, `date`.
 
@@ -275,7 +275,7 @@ views:
 
 **kb-lessons.base** — cross-project knowledge base view:
 ```yaml
-# This base file should be placed where it can see ~/.claude/knowledge/ files
+# This base file should be placed where it can see ~/.agents/knowledge/ files
 # Since Obsidian can only query within its vault, this base queries
 # PKOS notes that were bridged FROM the KB (have pkos_source field)
 

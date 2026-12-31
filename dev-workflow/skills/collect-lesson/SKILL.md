@@ -6,7 +6,7 @@ effort: medium
 
 ## Overview
 
-Use the same screen for direct requests and `/handoff`. Keep project findings in `docs/09-lessons-learned/` and cross-project findings in `~/.claude/knowledge/`. Respect the user's chosen scope.
+Use the same screen for direct requests and `/handoff`. Keep project findings in `docs/09-lessons-learned/` and cross-project findings in `~/.agents/knowledge/`. Respect the user's chosen scope.
 
 Keep observed conditions and counterexamples with a finding. Saving a lesson grants no authority to impose a future restriction. Route policy proposals separately using the [candidate guide](../../references/rule-candidates.md).
 
@@ -43,7 +43,7 @@ Review the current conversation to identify:
 
 ### Step 2: Check Existing Entries — Duplicate, Superseded, or Different Scope
 
-Search both `docs/09-lessons-learned/` and `~/.claude/knowledge/` for the subject and distinctive terms. Skip only missing directories. Include Git-ignored notes (list the project folder with `ls` and read files omitted by search). Read plausible matches even without keywords, skipping superseded entries. Reuse checks already done by `/handoff`.
+Search both `docs/09-lessons-learned/` and `~/.agents/knowledge/` for the subject and distinctive terms. Skip only missing directories. Include Git-ignored notes (list the project folder with `ls` and read files omitted by search). Read plausible matches even without keywords, skipping superseded entries. Reuse checks already done by `/handoff`.
 
 | Verdict | When | Proposed action |
 |---|---|---|
@@ -71,7 +71,7 @@ Keywords:  {keyword1}, {keyword2}, ...
 Verified on: {platform + version}            (platform-constraints only)
 Supersedes:  {old filename} — {the fact that makes it false}   (one line each, if any)
 Scope note:  {old filename} — {the condition that separates them} (one line each, if any)
-Scope:     global (saves to ~/.claude/knowledge/{category}/)
+Scope:     global (saves to ~/.agents/knowledge/{category}/)
            OR project (saves to docs/09-lessons-learned/)
 
 ---
@@ -91,7 +91,7 @@ Wait for approval on this path. Apply the user's edits, including any changes to
 For an authorized extension or correction, edit the matching entry in place and go to item 5. For a new entry:
 
 1. Determine the target directory:
-   - **Global scope**: `~/.claude/knowledge/{category}/`
+   - **Global scope**: `~/.agents/knowledge/{category}/`
    - **Project scope**: `docs/09-lessons-learned/`
 
 2. Generate filename: `YYYY-MM-DD-{slug}.md` where slug is the title lowercased, spaces replaced with hyphens, non-alphanumeric removed, truncated to 40 chars
@@ -118,13 +118,13 @@ source_project: {current project name, optional}
 
 ### Step 5: Ripple (Cross-Reference)
 
-After a global save, propagate links to related entries in `~/.claude/knowledge/`. Project saves skip automatic linking and promotion. Apply only explicitly approved local verdicts in 5c.
+After a global save, propagate links to related entries in `~/.agents/knowledge/`. Project saves skip automatic linking and promotion. Apply only explicitly approved local verdicts in 5c.
 
 #### 5a. Find Related Entries
 
 Search for entries sharing keywords with the new entry:
 
-1. Join the new entry's keywords with `|` into a single regex: `Grep(pattern="{kw1}|{kw2}|{kw3}", path="~/.claude/knowledge/", glob="*.md", output_mode="files_with_matches")`
+1. Join the new entry's keywords with `|` into a single regex: `Grep(pattern="{kw1}|{kw2}|{kw3}", path="~/.agents/knowledge/", glob="*.md", output_mode="files_with_matches")`
 2. For each matched file (excluding the new entry itself), read its frontmatter `keywords:` line
 3. Count how many of the new entry's keywords appear in the matched file's keywords
 4. Filter to files with >=2 keyword overlaps. Keep at most 5 related entries (sorted by overlap count descending).

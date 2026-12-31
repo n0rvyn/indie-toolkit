@@ -63,7 +63,7 @@ command grep -rl "NSUnitIlluminance" "$SDK/System/Library/Frameworks/"
 
 - `SensorKit.SRAmbientLightSample.lux` 是真照度，但 entitlement **只发给 Apple 批准的研究项目**，
   申请表须勾选「数据不用于商业目的、不用于开发商业产品」。商业 App 无解。
-  完整门槛与申请流程见 `~/.claude/knowledge/platform-constraints/2026-09-07-sensorkit-lux-entitlement-gated-research.md`。
+  完整门槛与申请流程见 `~/.agents/knowledge/platform-constraints/2026-09-07-sensorkit-lux-entitlement-gated-research.md`。
 - ⛔ **`ARLightEstimate.ambientIntensity` 不是照度**。Apple 文档原文单位是**流明**，是喂
   `SCNLight.intensity` 的渲染参数，未给到 lux 的换算。套用按真实 lux 定的档位阈值会系统性判错。
 - ✅ 可行路径：从相机曝光态按 ISO 2720 反推。`AVCaptureDevice.ISO` + `.exposureDuration` → EV100 → `E = C · 2^EV100`。
@@ -249,7 +249,7 @@ iOS 的 `UIBackgroundModes` 官方完整取值（`/documentation/xcode/configuri
 ⛔ **写静音渲染回调时的致命坑**：宿主类型若是 `@MainActor`，`AVAudioSourceNode` 的渲染闭包
 会**继承隔离**，在实时音频线程上 `EXC_BREAKPOINT` 当场崩且**编译期零警告**。
 闭包要加 `@Sendable`。全文见
-`~/.claude/knowledge/bug-postmortem/2026-09-07-mainactor-closure-traps-on-audio-render-thread.md`。
+`~/.agents/knowledge/bug-postmortem/2026-09-07-mainactor-closure-traps-on-audio-render-thread.md`。
 
 📌 实测工程：`~/Code/Projects/Poise`（🧪 探针）。做法要点：App 被挂起时 Timer 也停，
 所以「后台还推不推」**不能在后台实时测**——记录每个样本的时间戳，回前台后做间隔分析。
@@ -346,4 +346,4 @@ https://developer.apple.com/tutorials/data/documentation/<路径>.json  # metada
 用它报零之前，先确认它在别处返回过非零（正控）。
 
 实证 2026-09-07：Xcode 26.3 只带 iOS 26.2 SDK，而设备跑 iOS 27。整份传感器枚举漏掉全部 iOS 27 增量，
-且当时未声明 SDK 版本。完整教训见 `~/.claude/knowledge/workflow/2026-09-07-local-sdk-version-bounds-capability-survey.md`。
+且当时未声明 SDK 版本。完整教训见 `~/.agents/knowledge/workflow/2026-09-07-local-sdk-version-bounds-capability-survey.md`。

@@ -415,7 +415,7 @@ def _kill_verdict(seg, command):
 # 建在当时的网卡上（`Got tunnel endpoint: …%en0` = Wi-Fi，en13/en15 = USB）。
 _TUNNEL_SERVICES = re.compile(r"(CoreDeviceService|remotepairingd|\bremoted\b)", re.I)
 
-_KB_CODE74 = ("~/.claude/knowledge/platform-constraints/"
+_KB_CODE74 = ("~/.agents/knowledge/platform-constraints/"
               "2026-09-26-iphone-xctest-code-74-wireless-data-shared-runner-uuid.md")
 
 

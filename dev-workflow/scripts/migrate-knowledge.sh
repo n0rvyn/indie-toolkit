@@ -1,5 +1,5 @@
 #!/bin/bash
-# One-time migration: consolidate project lessons into ~/.claude/knowledge/
+# One-time migration: consolidate project lessons into ~/.agents/knowledge/
 #
 # Usage:
 #   bash migrate-knowledge.sh              # Execute migration
@@ -11,7 +11,7 @@
 
 set -uo pipefail
 
-TARGET="$HOME/.claude/knowledge"
+TARGET="$HOME/.agents/knowledge"
 DRY_RUN=false
 if [[ "${1:-}" == "--dry-run" ]]; then
   DRY_RUN=true

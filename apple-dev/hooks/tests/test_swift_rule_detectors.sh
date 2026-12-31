@@ -4,7 +4,7 @@
 # Each case reproduces the shape of real Swift source, not a paraphrase: a case
 # that does not actually contain the trigger token tests nothing and passes no
 # matter what the hook does (see
-# ~/.claude/knowledge/workflow/2026-08-16-paraphrased-failing-input-makes-test-vacuous.md).
+# ~/.agents/knowledge/workflow/2026-08-16-paraphrased-failing-input-makes-test-vacuous.md).
 set -u
 
 HOOK="$(cd "$(dirname "$0")/.." && pwd)/swift-rule-detectors.py"

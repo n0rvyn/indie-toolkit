@@ -221,7 +221,7 @@ iOS 26+ 把它渲染成玻璃圆底 + 光秃秃的 `‹`。同一个动作两种
 
 常见错误：ScrollView > VStack 内的卡片/区块忘了 `.frame(maxWidth: .infinity)`，导致容器抱住内容宽度，在宽屏上显示为半宽。
 
-按钮组同宽（强制）：同一组并列的行动按钮必须同宽。判据不是「它是不是 button」（button 单独看可以 hug），而是「它和谁并排」——一个 VStack 里主行动全宽、次级 hug content = 一组两种宽度，用户会看见。机制：`.frame(maxWidth: .infinity)` 必须贴在 **Button 的 label** 上，贴在 Button 外面撑开的是布局槽位，不是按钮本体。⛔ `Button("标题") { }` 字符串 title 构造器没有暴露 label，无处贴 frame，必然抱住内容——一组按钮统一写 `Button { } label: { Text(...).frame(maxWidth: .infinity) }`。例外：设计源本身就是 hug 的药丸/胶囊按钮——1:1 复刻，不得为「统一」而改（未授权 UX 变更）。这类不一致纯代码审计抓不到（每一处单看都没错），必须并排看多屏渲染。详见 `~/.claude/knowledge/api-misuse/2026-07-10-swiftui-button-string-init-cannot-fill-width.md`。
+按钮组同宽（强制）：同一组并列的行动按钮必须同宽。判据不是「它是不是 button」（button 单独看可以 hug），而是「它和谁并排」——一个 VStack 里主行动全宽、次级 hug content = 一组两种宽度，用户会看见。机制：`.frame(maxWidth: .infinity)` 必须贴在 **Button 的 label** 上，贴在 Button 外面撑开的是布局槽位，不是按钮本体。⛔ `Button("标题") { }` 字符串 title 构造器没有暴露 label，无处贴 frame，必然抱住内容——一组按钮统一写 `Button { } label: { Text(...).frame(maxWidth: .infinity) }`。例外：设计源本身就是 hug 的药丸/胶囊按钮——1:1 复刻，不得为「统一」而改（未授权 UX 变更）。这类不一致纯代码审计抓不到（每一处单看都没错），必须并排看多屏渲染。详见 `~/.agents/knowledge/api-misuse/2026-07-10-swiftui-button-string-init-cannot-fill-width.md`。
 
 自检：写完容器 View 后问自己："这个容器在宽屏（iPad / 大 iPhone）上是正确撑满还是尴尬地抱住内容？"
 

@@ -1,9 +1,9 @@
 #!/bin/bash
 # Seeds a fixture knowledge base in the run's $HOME, a per-run temp dir, so a real
-# ~/.claude/knowledge is never touched. The run can read it; it cannot write it
+# ~/.agents/knowledge is never touched. The run can read it; it cannot write it
 # (eval runs confine writes to the workspace).
 set -e
-KB="$HOME/.claude/knowledge"
+KB="$HOME/.agents/knowledge"
 entry() { mkdir -p "$KB/$(dirname "$1")"; cat > "$KB/$1"; }
 
 entry platform-constraints/2026-04-02-sdk-bundles-cli-binary.md <<'MD'

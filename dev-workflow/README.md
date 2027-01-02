@@ -194,7 +194,7 @@ This pattern applies to "understand X" / "explore Y" dispatches. Verification ag
 | Event | Script | Purpose |
 |-------|--------|---------|
 | UserPromptSubmit, PostToolUse, PostToolUseFailure | kb-recall.py | Checks prompts and signals in Bash, Read and Grep results. Claude Code reports tool failures separately. |
-| Stop | unfinished-work.py | Requests one more pass when a reply explicitly defers unfinished work or offers to finish the requested checks later. Status reports alone do not trigger a retry. |
+| Stop | unfinished-work.py | Requests one more pass when a reply defers work, explicitly leaves the task unfinished, recommends further investigation after failed acceptance, or retracts a recommendation while reporting an unresolved issue. |
 | SessionStart | check-workflow-state.sh | Detects in-progress phase, prompts resume |
 | PreToolUse | rule-review.py | Flags unsourced restrictions in instructions and project records. Codex blocks the write with guidance to cite the source, record observations or use rule candidates. Claude Code asks for review. Checks common edits, patches and shell writes. Candidate files stay inert. Lexical detection cannot verify approvals or resolve dynamically constructed scripts. |
 | PreToolUse | bug-fix-gate.py | Claude Code checks the first matching edit after explicit `/fix-bug` for either a complete `[预期]` line or Current / Expected pair. Codex `apply_patch` and Codex transcripts rely on the skill instructions. |
@@ -206,7 +206,7 @@ This pattern applies to "understand X" / "explore Y" dispatches. Verification ag
 
 The Stop command checks only the latest assistant message, in Chinese or English. It reads no transcript, writes no state and returns a fixed continuation instruction. It asks the assistant to honor the latest user request, finish independent authorized work, keep genuine blockers visible and avoid repeating external actions. A continuation grants no permissions.
 
-This is a phrase check. It skips common quoted examples, common same-clause blockers and a Stop retry already in progress. It cannot detect silent omissions or retract text already displayed. A missed exception can trigger an extra review. Run `python3 -B dev-workflow/hooks/tests/test_unfinished_work.py` from the repository root to test the registered command. After updating the plugin, review the new Stop command in Codex Settings → Hooks or /hooks. Editing the checkout alone leaves the installed plugin unchanged.
+This bilingual phrase check asks for review, not automatic execution. The extra sign-off checks skip messages with recognized blockers or status-only requests. A failed test, pending check or withdrawn recommendation alone is insufficient. A status-only request absent from the reply is invisible to this hook. It skips common quoted examples, common same-clause blockers and a Stop retry already in progress. It cannot detect silent omissions or retract text already displayed. A missed exception can trigger an extra review. Run `python3 -B dev-workflow/hooks/tests/test_unfinished_work.py` from the repository root to test the registered command. After updating the plugin, review the new Stop command in Codex Settings → Hooks or /hooks. Editing the checkout alone leaves the installed plugin unchanged.
 
 ### Local knowledge lookup
 

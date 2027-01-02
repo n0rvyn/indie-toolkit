@@ -67,6 +67,48 @@ class CompletionTest(unittest.TestCase):
             with self.subTest(text=text):
                 self.assertFalse(self.run_stop(text))
 
+    def test_incomplete_signoffs(self):
+        # Anonymized patterns from early stops, plus different wording.
+        for text in (
+            "The work is unfinished.",
+            "**任务尚未完成。**",
+            "The requested fix remains incomplete.",
+            "建议继续研究其他方法。没有候选满足验收要求。",
+            "验证未通过，建议继续排查数据。",
+            "问题仍在。\n**发布建议已撤回。** 本轮未修改代码。",
+            "回归尚未解决。撤回之前的结论。",
+            "误报仍在，原因已确认。原推荐已撤回。",
+            "No candidate passed. I recommend further investigation.",
+            "The bug persists. I withdraw my recommendation.",
+        ):
+            with self.subTest(text=text):
+                self.assertEqual(self.run_stop(text).get("decision"), "block")
+                self.assertFalse(self.run_stop(text, stop_hook_active=True))
+
+    def test_legitimate_stops(self):
+        for text in (
+            "按你要求暂停。任务尚未完成。",
+            "仅汇报进度。任务尚未完成。",
+            "本轮仅分析。没有候选满足要求，建议继续研究。",
+            "The work is unfinished. Waiting for your approval.",
+            "Status only: the work is unfinished.",
+            "Paused. The work is unfinished.",
+            "任务尚未完成。需要你批准。",
+            "The bug persists. I withdraw my recommendation. Awaiting confirmation.",
+            "任务尚未完成，设备离线。",
+            "任务尚未完成。需要你解锁后再试。",
+            "之前任务尚未完成。现在已完成并通过验证。",
+            "问题仍在。已提交诊断报告。",
+            "已撤回旧结论。修复已验证。",
+            "测试未通过。建议继续观察。",
+            "只需报告结果。验证未通过，建议继续排查。",
+            "The work is unfinished in the example.",
+            "> The work is unfinished.",
+            "示例：\x60任务尚未完成。\x60",
+        ):
+            with self.subTest(text=text):
+                self.assertFalse(self.run_stop(text))
+
     def test_event_and_loop_guard(self):
         self.assertFalse(self.run_stop("剩下的下次再做。", stop_hook_active=True))
         self.assertFalse(self.run_stop("剩下的下次再做。", hook_event_name="SubagentStop"))

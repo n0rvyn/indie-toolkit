@@ -33,6 +33,52 @@ BLOCKED = re.compile(
     r"|not authorized|out of scope|read[ -]only review|captcha|device (?:is )?offline)\b",
     re.I,
 )
+# A sign-off can drop the task without offering to resume. A bare test
+# failure or status update is not enough. Keep this path separate from DEFER.
+OPEN_TASK = re.compile(
+    r"(?:^|[。！？!?\n.,，:：])\s*(?:"
+    r"(?:当前|本次|这项|整个)?(?:工作|任务|修复)(?:尚未|仍未|还没|没有)完成"
+    r"|(?:the |this )?(?:requested )?(?:work|task|fix) (?:is|remains) (?:still )?(?:unfinished|incomplete)"
+    r")(?=\s*(?:$|[。！？!?\n.,，]))", re.I,
+)
+UNMET_GOAL = re.compile(
+    r"(?:没有|暂无|没有一个|无)(?:任何)?(?:候选|方案|版本).{0,12}(?:满足|通过|达标)"
+    r"|(?:验收|验证|测试|回归)(?:仍|尚)?未通过"
+    r"|\b(?:no (?:candidate|build|solution)s? (?:passed|met)|(?:tests?|validation) (?:failed|did not pass))\b",
+    re.I,
+)
+NEXT_ACTION = re.compile(
+    r"建议继续(?:研究|排查|修复|验证|调查|尝试|检查)"
+    r"|\brecommend (?:further |continuing (?:to )?)(?:research|investigat|debug|test)", re.I,
+)
+WITHDRAWN = re.compile(
+    r"(?:建议|推荐|结论).{0,8}撤回|撤回.{0,8}(?:建议|推荐|结论)"
+    r"|\b(?:withdraw|withdrew|retract(?:ed)?) (?:my |the )?(?:recommendation|conclusion)\b", re.I,
+)
+UNRESOLVED = re.compile(
+    r"(?:问题|回归|缺陷)(?:尚未解决|仍在|仍然存在)|仍在(?=[,，。])"
+    r"|\b(?:issue|bug|regression) (?:persists|remains unresolved|is still present)\b", re.I,
+)
+LIMITED = re.compile(
+    r"(?:仅|只)(?:需|要)?(?:汇报|报告|分析|讨论|审阅|看进度)|(?:用户|你)要求(?:暂停|停止)"
+    r"|(?:等待|需要)(?:用户|你)(?:明确)?(?:批准|确认|授权)|已(?:暂停|叫停)|已按要求停止"
+    r"|\b(?:paused|you asked me to (?:wait|stop)|awaiting (?:your )?(?:approval|confirmation))\b"
+    r"|(?:按要求|按你的要求|按你要求)(?:先)?(?:停|暂缓)|(?:已|现已)全部完成"
+    r"|\b(?:status (?:only|update)|progress report|report only|you asked for (?:a )?(?:status|review))\b",
+    re.I,
+)
+
+
+def incomplete_signoff(text):
+    if BLOCKED.search(text) or LIMITED.search(text):
+        return False
+    if OPEN_TASK.search(text):
+        return True
+    if UNMET_GOAL.search(text) and NEXT_ACTION.search(text):
+        return True
+    return bool(WITHDRAWN.search(text) and UNRESOLVED.search(text))
+
+
 REASON = (
     "检查是否提前收尾。先核对用户最新指令、范围和已完成证据。若用户叫停、只需状态或工作已完成，"
     "尊重原意，不重启任务。对仍获授权且可执行的工作，实际完成并验证后再答复，不能只改措辞。"
@@ -70,7 +116,7 @@ def should_continue(message):
                 if not BLOCKED.search(part) and not BLOCKED.search(previous):
                     return True
             previous = part
-    return False
+    return incomplete_signoff(text)
 
 
 def main():

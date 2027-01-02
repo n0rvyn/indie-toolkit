@@ -46,6 +46,16 @@ class ReviewTests(unittest.TestCase):
         self.check("ask", "Write", file_path="MEMORY.md", content="⚠️ AI 补充\n"+DIRECT)
         self.check("ask", "Write", file_path="AGENTS.md", content="Source: unrelated\n\n"+DIRECT)
 
+    def test_simulation_and_proposals(self):
+        example = f"Path('README.md').write_text({DIRECT!r})"
+        self.check(None, "Bash", command=f"python3 - <<'PY'\nprint({example!r})\nPY")
+        self.check("ask", "Bash", command=f"python3 - > README.md <<'PY'\nprint({example!r})\nPY")
+        for body in ("建议评估是否禁止自动重试。", "昨日平台禁止了这次请求。",
+                     "Consider whether to stop using this runner."):
+            self.check(None, "Write", file_path="docs/handoff.md", content=body)
+        self.check("ask", "Write", file_path="docs/handoff.md", content="Proposal for discussion: "+DIRECT)
+        self.check("ask", "Write", file_path="docs/handoff.md", content="建议评估是否禁止自动重试。后续不得再运行。")
+
     def test_controls(self):
         for path in ["~/.agents/candidates.md", "docs/rule-candidates.md", "src/test.py"]:
             self.check(None, "Write", file_path=path, content=DIRECT)

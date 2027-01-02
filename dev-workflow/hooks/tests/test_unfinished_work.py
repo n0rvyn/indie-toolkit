@@ -109,6 +109,35 @@ class CompletionTest(unittest.TestCase):
             with self.subTest(text=text):
                 self.assertFalse(self.run_stop(text))
 
+    def test_independent_work(self):
+        for text in (
+            "发布需要你批准。但本地测试：任务尚未完成。",
+            "设备离线。另一个任务：验证未通过，建议继续排查。",
+            "1. 上传未获授权。\n2. 本地修复：问题仍在。撤回推荐。",
+            "Deploy needs approval. Separately, the requested fix remains incomplete.",
+            "网页需要你登录。另一个任务：剩余测试下次再跑。",
+        ):
+            with self.subTest(text=text):
+                self.assertEqual(self.run_stop(text).get("decision"), "block")
+
+    def test_scope_limits(self):
+        for text in (
+            "仅汇报进度。剩余文件下次再检查。",
+            "按要求暂停。已保存记录。剩下的下次再做。",
+            "Status update: I'll finish the rest later.",
+            "按要求暂停。但任务尚未完成。",
+            "任务尚未完成。但需要你授权。",
+            "发布需要你批准。但任务尚未完成。",
+            "设备离线。日志已保存。剩下的下次再做。",
+            "I'll finish the rest later. Waiting for your approval.",
+            "验证未通过。另一个任务：建议继续研究。",
+            "1. 问题仍在。\n2. 撤回推荐。",
+            "进度汇报：任务尚未完成。",
+            "你要求只交接。任务尚未完成。",
+        ):
+            with self.subTest(text=text):
+                self.assertFalse(self.run_stop(text))
+
     def test_event_and_loop_guard(self):
         self.assertFalse(self.run_stop("剩下的下次再做。", stop_hook_active=True))
         self.assertFalse(self.run_stop("剩下的下次再做。", hook_event_name="SubagentStop"))

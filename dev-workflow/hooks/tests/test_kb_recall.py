@@ -74,6 +74,25 @@ class Recall(unittest.TestCase):
         self.assertFalse(self.hook(event="PostToolUse", tool_input={"command": "kb_search.py"},
                                    tool_response="error: SampleWidget", session_id="search"))
 
+    def test_inspection_and_diagnostics(self):
+        (self.shared / "widget.md").write_text("# SampleWidget")
+        for i, line in enumerate((
+            '{"type":"response_item","payload":{"content":"error: SampleWidget"}}',
+            'if failed: print("error: SampleWidget")',
+            'A historical failure: SampleWidget failed in a previous release',
+            'example = "error: SampleWidget"',
+        )):
+            with self.subTest(line=line):
+                self.assertFalse(self.hook(event="PostToolUse", tool_response=line, session_id=str(i)))
+        self.assertIn("widget.md", self.hook(event="PostToolUse", tool_response="a.swift:42: error: SampleWidget"))
+        self.assertFalse(self.hook(event="PostToolUse", tool_response="error: SampleWidget"))
+        self.assertIn("widget.md", self.hook(event="PostToolUse", session_id="new",
+                      tool_response="SampleWidget: connection refused"))
+        for line in ("SampleWidget failed", "Failed to load SampleWidget", "SampleWidget 失败",
+                     "SampleWidget crashed with SIGSEGV"):
+            self.assertIn("widget.md", self.hook(event="PostToolUse", session_id=line,
+                          tool_response=line))
+
     def test_http_status_and_chinese(self):
         (self.shared / "rate.md").write_text("# HTTP 429 请求频率超限")
         self.assertIn("rate.md", self.hook(event="PostToolUse", tool_response="HTTP 429"))

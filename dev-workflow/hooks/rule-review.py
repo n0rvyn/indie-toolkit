@@ -37,13 +37,19 @@ def shell_parts(command):
     for chunk in chunks:
         if not WRITE.search(chunk):
             continue
-        if "write_text" in chunk or "open(" in chunk:
+        header = chunk.splitlines()[0]
+        if (("write_text" in chunk or "open(" in chunk)
+                and re.match(r"^python3?\s+.*<<", header) and not re.search(r"[>|]", header)):
             program = re.sub(r"^python3?\s+[^\n]*<<[^\n]*\n", "", chunk)
             try:
                 tree = ast.parse(program)
             except SyntaxError:
                 pass
             else:
+                calls = [node for node in ast.walk(tree) if isinstance(node, ast.Call)]
+                if calls and all(isinstance(c.func, ast.Name) and c.func.id == "print"
+                                 and not c.keywords for c in calls):
+                    continue
                 for node in ast.walk(tree):
                     if isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute) and node.func.attr == "replace" and len(node.args) >= 2:
                         node.args[0] = ast.Constant("")
@@ -72,6 +78,22 @@ def edits(tool, args):
             yield path, edit.get("new_string") or edit.get("content") or edit.get("new_source") or ""
 
 
+def restriction(block):
+    if SOURCE.search(block):
+        return False
+    for sentence in re.split(r"[。！？；;\n]|(?<=\.)\s+", block):
+        if not BAN.search(sentence):
+            continue
+        if (re.match(r"(?i)^\s*(?:建议(?:评估|讨论)是否|consider whether to stop using\b)", sentence)
+                and len(BAN.findall(sentence)) == 1):
+            continue
+        if (re.match(r"^\s*(?:昨日|昨天|当时|上次).{0,12}禁止了", sentence)
+                and len(BAN.findall(sentence)) == 1):
+            continue
+        return True
+    return False
+
+
 def review(event):
     # Codex rejects "ask" and continues the write. Claude also sends tool_use_id.
     codex = (event.get("tool_name") == "apply_patch" or "turn_id" in event
@@ -80,7 +102,7 @@ def review(event):
         if not watched(path):
             continue
         for block in re.split(r"\n\s*\n", text):
-            if BAN.search(block) and not SOURCE.search(block):
+            if restriction(block):
                 return {
                     "hookSpecificOutput": {
                         "hookEventName": "PreToolUse",

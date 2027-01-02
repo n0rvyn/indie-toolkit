@@ -31,9 +31,24 @@ def evidence(data):
     if event == "PostToolUseFailure":
         return str(output)[-2048:]
     lines = str(output)[-16384:].splitlines()
-    signal = (r"(?i:http\s+[45]\d\d|\berror\b|exception|failed|fatal|panic|crash|\b[A-Z]+Error\b)"
-              r"|错误|失败|异常|\b[A-Z][a-z]+[A-Z]\w+\s*[(.{]|\bE[A-Z_]{4,}\b")
-    return "\n".join(line[:320] for line in lines if re.search(signal, line))[-2048:]
+    diagnostic = re.compile(
+        r"\bhttp\s+[45]\d\d\b|\b(?:\w*error|\w*exception|fatal|panic|failed|crash)\s*:"
+        r"|\b(?:failed to|unhandled exception|crashed with|crash report|SIGSEGV|SIGABRT)\b"
+        r"|^\s*(?:\S+:\s*)?\S+\s+(?:failed|crashed|失败|异常)[.!。]?\s*$"
+        r"|\b(?:connection refused|permission denied|segmentation fault|timed out)\b"
+        r"|(?:错误|失败|异常)[：:]|\b(?-i:E[A-Z_]{4,})\b", re.I,
+    )
+    api = re.compile(r"\b[A-Z][a-z]+[A-Z]\w+\s*[(.{]")
+    signals = []
+    for line in lines:
+        # Historical messages and quoted fixtures are not fresh diagnostics.
+        if re.search(r'"(?:response_item|event_msg|session_meta|turn_context)"', line):
+            continue
+        if re.search(r"""^\s*(?:\w+\s*=\s*["']|(?:if|def|class|import|from|return)\s|#|//|print\()""", line):
+            continue
+        if diagnostic.search(line) or api.search(line):
+            signals.append(line[:320])
+    return "\n".join(signals)[-2048:]
 
 
 def first(session, path):

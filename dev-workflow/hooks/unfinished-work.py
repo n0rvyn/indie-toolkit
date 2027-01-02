@@ -67,6 +67,17 @@ LIMITED = re.compile(
     r"|\b(?:status (?:only|update)|progress report|report only|you asked for (?:a )?(?:status|review))\b",
     re.I,
 )
+REPORT_OR_PAUSE = re.compile(
+    r"(?:仅|只)(?:需|要)?(?:汇报|报告|交接|分析|讨论|审阅|看进度)|进度汇报|"
+    r"(?:按(?:你的?|用户)?(?:要求|指示)|你(?:明确)?要求|已)(?:先)?(?:暂停|停止|停下|到此为止)|"
+    r"\b(?:paused|status (?:only|update)|progress report|report only|you asked (?:for (?:a )?status|me to (?:pause|stop|wait)))\b",
+    re.I,
+)
+TASK_BREAK = re.compile(
+    r"(?m)^[ \t]*(?:[-+•]|\d+[.)、])\s+|"
+    r"[,，。.;；\n]\s*(?:另一个任务[：:]|独立任务[：:]|separately,\s*|"
+    r"但(?:是)?(?:独立的|另一个|本地)(?:测试|验证|修复|任务)[：:])", re.I,
+)
 
 
 def incomplete_signoff(text):
@@ -105,16 +116,24 @@ def should_continue(message):
     text = "\n".join(outside_fences(text))
     text = re.sub(r"(?m)^[ \t]*>.*$|\x60[^\x60\n]*\x60|「[^」\n]*」|“[^”\n]*”|\x22[^\x22\n]*\x22", "", text)
     text = re.sub(r"[*_\u200b]", "", text)
-    # A follow-up question can refer to the immediately preceding sentence.
-    # Reset at a contrast so one blocked task cannot excuse another.
-    for group in re.split(r"[,，。.]\s*(?:但|而|(?:however|but)\b)\s*", text, flags=re.I):
+    if REPORT_OR_PAUSE.search(text):
+        return False
+    return any(unfinished_task(task) for task in TASK_BREAK.split(text) if task.strip())
+
+
+def unfinished_task(text):
+    # Reset deferral context at a contrast. An unfinished status alone
+    # needs a distinct task boundary to separate it from a blocker.
+    groups = re.split(r"[,，。.]\s*(?:但(?:是)?|而|(?:however|but)\b)\s*", text, flags=re.I)
+    for group in groups:
+        if BLOCKED.search(group) or LIMITED.search(group):
+            continue
         previous = ""
         for part in re.split(r"[。！？!?\n；;]+|(?<=\.)\s+", group):
             if not part.strip():
                 continue
             if DEFER.search(part) and UNFINISHED.search(previous + " " + part):
-                if not BLOCKED.search(part) and not BLOCKED.search(previous):
-                    return True
+                return True
             previous = part
     return incomplete_signoff(text)
 

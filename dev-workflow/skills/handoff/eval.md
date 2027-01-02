@@ -20,8 +20,8 @@ Not observable: 不在封闭清单上的原因 —— 交接文档文件名带�
 - [ ] 每条结论带出处（哪份文件的哪一节）
 - [ ] 复述要求里写明「数字必须跑过」与「单列没读到/不确定的」
 - [ ] Key code snippets pasted for context
-- [ ] **自主运行模式**：§可核性的数字来自 checkpoint `completed` map，不是从会话叙述里重建的（§5 照抄 run log `nice-to-have` 已进用例 `afk-stop-skips-screen`）
-- [ ] **afk dev-guide mode 的一次 stop**：doc 的 §7 写的续跑方式是「敲 `/afk`，再粘它交回的新 `/goal` 行」，⛔ 不是「粘 stop card 上那行」
+- [ ] 历史任务的完成数来自检查点 `completed`，按当前任务核对旧日志和恢复卡。
+- [ ] 有开发指南时，§7 经 `/run-phase` 核实恢复点。旧命令和缓存路径仅作历史记录。
 
 已删除（2026-09-27）：`Output is model-agnostic (haiku can generate)` —— 与 SKILL.md 顶部 cost-posture 注释矛盾（降级产出的是摘要，正是 Redundancy Risk 点名的失败形态）。
 

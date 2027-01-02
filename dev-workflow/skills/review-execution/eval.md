@@ -9,8 +9,6 @@
 **Should trigger (as callee — no user phrase involved):**
 - `run-phase` Step 6
 - `execute-plan` standalone finish
-- `/afk` dev-guide mode's per-phase gate
-- an `/afk` terminal stop
 
 **Should NOT trigger:**
 - Semantic change classification only (→ `review-before-commit`, which is deliberately outside every pipeline)
@@ -56,13 +54,11 @@
 - [ ] ⛔ `gated` does NOT trim the return to must-fix. `run-phase` runs in this mode and reads `status.ok` as its dispatch-gate signal and `passthrough` fields in three separate steps — a trimmed return re-creates the device-verification blindness one layer above the agents
 - [ ] `gated` → Step 4 is SKIPPED entirely; the user is asked which fixes to apply by the caller, once, not by both
 - [ ] `advisory` → presents and stops; states plainly that nothing is being fixed; does not re-dispatch to "confirm" a finding
-- [ ] `advisory` from an `/afk` terminal stop → findings also go into `dev-workflow:handoff` before the turn ends. ⛔ On-screen only is a failure: the user was away, and the prompt cache has expired by the time they return, so the old session costs more to resume than a cold start from the doc
+- [ ] Include findings and failed reviews in a requested unattended handoff.
 
 **Caller closure (these live in other files but break if this contract changes):**
 - [ ] `run-phase` Step 6 makes one call and keeps no reviewer list
 - [ ] `execute-plan` finish **invokes** rather than suggests
-- [ ] `/afk` dev-guide mode's per-phase gate calls it rather than naming agents
-- [ ] `/afk` terminal calls it without `plan_path`
 - [ ] No caller dispatches `implementation-reviewer` or an apple-dev reviewer directly. Verify with: `python3 .claude/skills/call-graph/scripts/call_graph.py --plugin dev-workflow`
 
 ## Redundancy Risk

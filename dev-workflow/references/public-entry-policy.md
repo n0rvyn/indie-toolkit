@@ -25,13 +25,10 @@ Policy for this pass:
 - `issue`
 - `finish-branch`
 - `execute-plan` (also auto-invoked by `run-phase`; kept user-visible for direct re-runs after manual fixes)
-- `handoff` (moved from manual 2026-08-26, commit `1c70b5b`: model-invocation is load-bearing for the AFK path — "keep going, handoff if you hit a real block" with no `/afk` run governing has nothing governing it, so without description-match routing nothing fires at the block. Also invoked as a callee by `/afk` at every stop. Since 2026-09-27 it is also the session-end entry for 'handoff or done', which must route by description too.)
+- `handoff` (session close or explicitly requested transfer, including unattended work)
 
 `dev-workflow` manual entries:
 - `generate-design-prompt`
-- `afk` (goal-oriented unattended driver — walking away and suppressing stops must be a deliberate user choice, never model-routed. Invokes `handoff` as a callee at every stop.)
-- `self-pacing` (pointer to `/afk` dev-guide mode. Same rule: deliberate user choice, never model-routed)
-
 
 `apple-dev` daily entries for the follow-up task:
 - `project-kickoff`

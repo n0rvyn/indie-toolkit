@@ -1,6 +1,6 @@
 ---
 name: handoff
-description: "Use when ending the current session: the user says 'handoff', '交接', 'handoff or done', or '收尾' to close the session. It decides between writing a full transfer doc for a new session (next day, different person) and closing with nothing to hand off, and in both cases screens the session for a lesson worth saving through dev-workflow:kb-collect, defaulting to none. Also invoked by dev-workflow:afk at every stop (its only handoff outlet), where it reads the run's disk artifacts instead of the conversation and skips the lesson screen. Not for a bare 'done' mid-task ('done with step 2', 'ok done, next'), not for mid-session orthogonal splits (use /fork-this), and not for the thin locator card afk dev-guide mode writes (`guide.py card` writes that itself)."
+description: "Use when the user asks for a handoff, 交接, handoff or done, or session close. Honor an explicit request to hand off at a real blocker while the user is away. Recover existing run records and checkpoints from disk. Screen for lessons with dev-workflow:kb-collect when the user is present. Skip intermediate task completions and separate mid-session work (/fork-this)."
 disable-model-invocation: false
 effort: medium
 ---
@@ -8,11 +8,6 @@ effort: medium
 <!-- cost-posture: inherit — this is synthesis, not transcription: deciding what was reversed,
      what only the user can decide, and what the next session will trip on. Downgrading it
      produces a summary, which is the failure mode eval.md's Redundancy Risk section names. -->
-
-<!-- ⚠️ model-invocation is deliberately ON. It is load-bearing for the AFK path where the user
-     says "keep going, handoff if you hit a real block" WITHOUT typing /afk — nothing is
-     governing there, so without description-match routing nothing fires at the block.
-     When /afk dev-guide mode is governing, it decides; this skill is the callee. -->
 
 
 <!-- attribution-gate: exempt — 本文件是交接 skill 的规则原文，第 11 条逐字复述
@@ -25,17 +20,17 @@ effort: medium
 - 复杂问题需要跨会话追踪
 - 会话收尾：用户说「handoff or done」，由本 skill 判断要不要交接，并筛一遍有没有值得入库的教训
 
-## 入口：交接、收尾，还是被 afk 调起
+## 入口与教训筛选
 
 先做下面的「智能工作区整理检查」，再按原有判据定走哪一支、动笔。检查只提出建议，不通过清理文件把 dirty tree 变成 clean 来跳过交接。
 
 | 进来的方式 | 交接文档 | 教训筛选 |
 |---|---|---|
-| `/afk` 在一次 stop 调起；或用户原话说了自己不在（「跑到 block 就 handoff」「我走了」） | 写 | ⛔ 跳过 |
+| 用户明确要求离席期间遇阻交接，且已到约定交接点 | 写 | 跳过 |
 | 用户说 `handoff` / `交接` | 写 | 做 |
 | 用户说 `handoff or done` / `收尾` | 按下面的判据二选一 | 做 |
 
-**跳过筛选看的是「谁调起、人在不在」，不看磁盘上有没有 afk 产物。** `.claude/afk/<slug>.md` 可能是更早一次 run 留下的，用户此刻就坐在这里说「handoff or done」；按文件判断，筛选恰好在用户要它的时候不跑。无人值守时跳过，避免每次停下都重复筛选。
+按本轮指令与用户是否在场决定筛选。历史日志本身不代表当前无人值守。
 
 **`handoff or done` 的判据（机械的，不靠感觉）**，满足任一条走交接，否则走收尾：
 
@@ -49,7 +44,7 @@ effort: medium
 
 ## 智能工作区整理检查（所有入口；只判断，不自动清理）
 
-在现有 handoff 流程内做一次简短的收尾判断，不新增 hook、不调用清理脚本，也不把它扩展成全仓审计。人工与 afk 入口都做；无人值守时把待确认项留在交接里，不等回复、不擅自执行。
+仅审阅本次工作的产物。无人值守时把待确认项留在交接里，不等回复、不擅自执行。
 
 1. **限定范围、先看证据**：只检查本次任务实际产生或接触的文件，结合 `git status`、差异、本轮产物和已有引用判断用途。需要续跑的 run log / checkpoint / stop card 先按下方「自主运行模式」读取；不扫整个 home、不追查无关项目，不按年龄、文件名、后缀或大小机械判断。
 2. **区分一次性与长期价值**：读取[工作区产物判断规则](../../references/workspace-artifact-decisions.md)，用它判断产物用途、是否可重建及是否仍有依赖。交接只记录建议和保留理由。
@@ -76,18 +71,15 @@ effort: medium
 
 ## 自主运行模式（来源是磁盘，不是聊天）
 
-**触发条件是产物在不在，不是谁调起的**：手上这摊活对应的 `.claude/afk/<slug>.md`（`/afk` 的 run log）**或** `.claude/self-pacing/<slug>.md`（legacy；`self-pacing` 已退役为指向 `/afk` dev-guide mode 的指针 stub，见其 SKILL.md）存在 → **先读产物，不要从会话叙述里重建**。两条路径等价触发本节；`/afk` 在**每一次** STOP 都调用本 skill（goal mode 与 dev-guide mode 都是），所以这一节是它唯一的交接产出口。`/afk` 明文禁止 narrative reconstruction from chat（`afk/SKILL.md` § Artifacts：代码 + 这些文件才是 source of truth，chat 不是；设计缘由见 `afk/DESIGN-dev-guide-mode.md`），这一条在这里同样成立。
-
-⛔ **不要写成「只在被 skill 调起时才适用」**。用户「自主推进，遇到重大 block 就 handoff」而**没有**敲 `/afk` 时，没有任何 skill 在管，本 skill 是按 description 匹配直接触发的 —— 那正是最需要读产物的场合（它连自己在一次被跟踪的 run 里都不知道）。按调用方设条件会让这一节在唯一真正需要它的路径上失效。
-
-产物不存在 → 本节不适用，按正常流程从会话上下文写。产物存在但明显属于更早的一摊活 → 照读，但在 §6 注明它是哪一轮的，⛔ 不要把旧 run 的结论当本轮的。
+先核实与本次工作相关的运行日志、旧恢复卡和检查点。以磁盘证据为准，区分历史记录与当前任务。
+没有运行产物时按正常流程交接。旧卡上的启动命令已失效。§7 根据当前状态写明恢复动作。有开发指南时通过 `/run-phase` 核实恢复点，单份计划核对现有执行检查点，其他任务直接描述剩余目标和证据。
 
 按序读，读完再动笔：
 
 | 读什么 | 它是什么的权威 |
 |---|---|
-| `.claude/afk/<slug>.md`（`/afk` run log） | **发生了什么**——它自己做的每个裁决、被绕过的东西、`[判据]` 每次跑的结果。goal mode 不写 stop card，本 doc 就是它的全部交接；dev-guide mode 另写 `.claude/afk/<slug>-handoff.md` |
-| `.claude/afk/<slug>-handoff.md`（dev-guide mode 的 stop card） | 停在哪、为什么停（本次 STOP 的 delta）；`Resume with` = 敲 `/afk`（dev-guide mode 从 state 续跑，交回新的 `/goal` 行再粘），卡上附的旧 goal 行仅供参考。doc 的 §7 照这个写续跑方式，⛔ 不要写成「粘卡上那行」 |
+| `.claude/afk/<slug>.md`（历史日志） | 当时的裁决、判据结果和待办 |
+| `.claude/afk/<slug>-handoff.md`、同名 `-constraints.json` 和 `-crystal.txt`（如有） | 中断位置、原始条件与决策指针。重新核实仍有效的授权 |
 | `.claude/self-pacing/<slug>-handoff.md`（legacy） | 停在哪、为什么停（本次 STOP 的 delta） |
 | `.claude/self-pacing/<slug>.md`（legacy run log） | **发生了什么**——自动裁决、被延后的 nice-to-have、跨过的 seam、flake、截图路径 |
 | `docs/11-crystals/*-crystal.md` | **该做什么**——用户锁定的决策 |
@@ -101,7 +93,7 @@ effort: medium
 - 自动裁决（`recommended` DP 采纳了哪个）进 §1；用户裁决在 crystal 里，进 §6 指针，不重抄
 - run log 里同一条判据红了两次、或修了又红——那是 §3「尝试与证据」的原料
 
-⛔ **交接文档必须指向原始记录**。§6 列出 run log 和已有的 checkpoint。dev-guide mode 和旧 self-pacing 另列 stop card，goal mode 没有 stop card。
+§6 列出实际存在的运行日志、检查点与旧恢复卡路径。
 
 长期建议按 [候选说明](../../references/rule-candidates.md) 处理。
 
@@ -231,9 +223,8 @@ ArtLens 的 `CLAUDE.md` 里 `HANDOFF` 出现 **22 次**，从第 70 行铺到第
 - 实测记录和「需裁决」项分开了？
 - 自己犯的错写进去了？
 - 落盘的话，文件名带 `-HHMM` 了？`CLAUDE.md` 必读顺序里的 `HANDOFF-` 条目**恰好一条**？
-- 自主运行模式（afk 或旧 self-pacing 产物）下：§6 有没有 run-log / checkpoint 路径？dev-guide mode（或 legacy self-pacing）下有没有 stop card 路径？§5 是不是照抄了
-  run log 里被延后的 `nice-to-have`，而不是自己重判的？
-- 入口选对了？afk 调起 / 用户不在 → 没做教训筛选；`handoff or done` → 按判据选的分支，并说了判据为何成立或不成立？
+- §6 是否引用了现有日志、检查点和旧恢复卡，§5 是否保留了日志里未解决的事项？
+- 用户离席时是否跳过教训筛选？`handoff or done` 是否说明了分支选择依据？
 - 教训筛选：零条时写了一行结论？有候选时说明了依据和出处、保留了第二条候选、遵守了用户的保存范围？
 
 ## ⚠️ 改这份 skill 之后

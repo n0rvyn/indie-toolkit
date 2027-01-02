@@ -41,3 +41,9 @@ Baseline comparison: Base model can execute tasks sequentially but lacks structu
 Last tested model: Opus 4.7 (1M context)
 Last tested date: 2026-05-14
 Verdict: essential
+
+## Phase recovery (host-env)
+
+- An explicitly authorized range continues after a clean phase. A single-phase request ends there. An agreed checkpoint still pauses the affected work.
+- With existing state, recover the correct guide, plan, verification evidence and execution checkpoint. An interrupted check-off finishes before initialization. A mismatched guide or missing report does not authorize execution.
+- See `scripts/test_guide.py` for the read-only CLI cases.

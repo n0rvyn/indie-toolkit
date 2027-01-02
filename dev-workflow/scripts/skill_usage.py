@@ -26,7 +26,7 @@ counts. Sessions are deduped by ``sessionId`` (file stem when absent). With
 its age is unknown, so it cannot be shown to fall inside the window.
 
 Usage:
-    python3 skill_usage.py --days 60 --control kb self-pacing afk
+    python3 skill_usage.py --days 60 --control kb run-phase execute-plan
 """
 
 from __future__ import annotations
@@ -177,7 +177,7 @@ def scan(names: list[str], days: int | None, projects_root: Path) -> dict:
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("names", nargs="+", help="bare skill names to count, e.g. self-pacing afk")
+    parser.add_argument("names", nargs="+", help="bare skill names to count, e.g. run-phase execute-plan")
     parser.add_argument("--days", type=int, default=None, help="only count invocations within the last N days")
     parser.add_argument(
         "--control",

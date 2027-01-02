@@ -12,7 +12,7 @@ A readback is a short plain-language restatement of what the user asked, so a mi
 ## When not to
 
 - The instruction is clear and the next step follows from it. Just do the work.
-- The user already told this session to run on its own (`/loop`, `/afk`, `/goal`, "你自己跑", "别问我"). Write the readback into your reply as a record and keep going.
+- The user already told this session to run on its own (`/loop`, `/goal`, "你自己跑", "别问我"). Write the readback into your reply as a record and keep going.
 
 ## Shape
 

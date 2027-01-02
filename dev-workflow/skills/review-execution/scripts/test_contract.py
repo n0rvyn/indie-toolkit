@@ -9,7 +9,7 @@ schema field the agent drops makes StructuredOutput reject the return). What is 
 unchecked at runtime is FIELD NAMES: whether the `CONTRACT` object's headings still
 match what each producer agent actually emits in its **Return** block, and whether
 every `passthrough['<agentType>'].<field>` citation in the consumer docs (run-phase,
-afk, review-execution/eval.md) names a field CONTRACT actually has.
+review-execution/eval.md) names a field CONTRACT actually has.
 
 This test proves the three ends agree on names. It does not prove the chain runs end
 to end — the Apple half only actually executes in an Apple project with a
@@ -54,7 +54,6 @@ RUN_PHASE_SKILL = ROOT / "dev-workflow/skills/run-phase/SKILL.md"
 CONSUMER_FILES = {
     "run-phase/SKILL.md": RUN_PHASE_SKILL,
     "run-phase/eval.md": ROOT / "dev-workflow/skills/run-phase/eval.md",
-    "afk/SKILL.md": ROOT / "dev-workflow/skills/afk/SKILL.md",
     "review-execution/eval.md": ROOT / "dev-workflow/skills/review-execution/eval.md",
 }
 

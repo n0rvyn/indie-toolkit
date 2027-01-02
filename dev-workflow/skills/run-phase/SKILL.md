@@ -1,12 +1,12 @@
 ---
 name: run-phase
-description: "Use when the user says 'run phase', 'start phase N', 'next phase', '继续开发', '跑下一阶段', '开始第N阶段', or when continuing development guided by a dev-guide. Orchestrates the plan-execute-review cycle for one phase of a development guide: write-plan → verify-plan → execute-plan → test-changes → review agents in parallel → fix issues. Produces: phase completion report + updated workflow state (via scripts/phase.py, the sole writer of .claude/dev-workflow-state.json). Not when: no dev-guide exists — run write-dev-guide first."
+description: "Use when the user says 'run phase', 'start phase N', 'next phase', '继续开发', '跑下一阶段', '开始第N阶段', or when continuing development guided by a dev-guide. Orchestrates the plan-execute-review cycle for a phase or an authorized sequence of phases in a development guide: write-plan → verify-plan → execute-plan → test-changes → review agents in parallel → fix issues. Produces: phase completion report + updated workflow state (via scripts/phase.py, the sole writer of .claude/dev-workflow-state.json). Not when: no dev-guide exists — run write-dev-guide first."
 effort: high
 ---
 
 ## Overview
 
-This skill orchestrates one iteration of the development cycle. The main context handles orchestration, user gates, plan writing (at `write-plan`'s own pin) and applying fixes. Judgment that needs high effort runs in dispatched agents whose `effort:` pin always applies: plan verification, the reviewers, and root-cause diagnosis of execution and test failures (`dev-workflow:bug-diagnoser`, Step 7). Sonnet handles mechanical execution as a dispatched agent.
+One iteration covers one phase. For an explicitly authorized range, repeat through the requested endpoint, preserving each phase’s tests, reviews and explicit checkpoints. The main context handles orchestration, user gates, plan writing (at `write-plan`'s own pin) and applying fixes. Judgment that needs high effort runs in dispatched agents whose `effort:` pin always applies: plan verification, the reviewers, and root-cause diagnosis of execution and test failures (`dev-workflow:bug-diagnoser`, Step 7). Sonnet handles mechanical execution as a dispatched agent.
 
 ```
 Locate/Resume Phase
@@ -67,6 +67,8 @@ Skip notifications when the user has been actively responding within the last mi
 ### Step 1: Resume or Locate Phase
 
 1. Run `python3 ${CLAUDE_PLUGIN_ROOT}/skills/run-phase/scripts/phase.py status`.
+   - For existing valid state, after any required migration, check the recorded guide against the requested one. Run `python3 ${CLAUDE_PLUGIN_ROOT}/skills/run-phase/scripts/guide.py resume-point --dev-guide <path>` before resuming or initializing. A guide or phase mismatch requires resolving the target before changing state. On `check-off` verify the completed phase's evidence and finish Step 8 from item 2 without reinitializing. On `all-complete` report completion after checking for conflicting in-progress state. Handle invalid state below. Recover missing inputs before proceeding.
+   - On `resume` with a recorded plan, inspect `guide.py sweep-dps --dev-guide <path> --plans <plan>` and `guide.py unit-signals --plan <plan>` from the same scripts directory. Include `--verify-report <path>` on both for each associated report. Inspect missing files, unresolved decisions and explicit checkpoints against the original records. For `enter_at: pre-execute-gate` reconcile the existing verification report with the plan and Step 3 before execution. A report path alone grants no approval. Preserve the execution checkpoint.
    - `exists:false` → proceed to step 2 (starting fresh).
    - `ok:false` → the state file exists but is unusable. Pick the branch by what `errors` says:
      - **The file itself cannot be used** — `unparseable: …` (JSON or legacy `.yml` syntax error, or not UTF-8), `duplicate keys: …`, or `state is not an object`: show the error to the user and ask which of two they want: (a) they fix the file by hand, then re-run this step; or (b) run `python3 ${CLAUDE_PLUGIN_ROOT}/skills/run-phase/scripts/phase.py quarantine` (moves the file it failed on aside as `dev-workflow-state.broken-<timestamp>.<ext>`) and start the phase again with `init` (step 2 below). Do not repair the file yourself — the guard hook denies direct edits and shell rewrites of it.
@@ -78,17 +80,17 @@ Skip notifications when the user has been actively responding within the last mi
    - `ok:true` with `legacy_alias_applied:true`: the on-disk `phase_step` was `spec` or `build-test` (legacy); `step` already reports the aliased value (`review`/`test`) — proceed with that.
    - `ok:true` and `legacy_leftover:true` (both `.json` and `.yml` exist): run `python3 ${CLAUDE_PLUGIN_ROOT}/skills/run-phase/scripts/phase.py migrate` (archives the leftover `.yml`) before continuing.
    - `ok:true` and `step` is not `done`/`finalized`:
-     - Present: "Phase {current_phase} ({phase_name}) in progress — step: {step}. Resume?"
-     - If user accepts:
+     - Honor an explicit resume request. Otherwise present: "Phase {current_phase} ({phase_name}) in progress — step: {step}. Resume?"
+     - If resuming:
        - **Scope drift check** (only when `step` is `plan` AND `state.plan_file` is not null): Read the Phase's current scope from the dev-guide and compare with the plan file's `Scope:` section. If they differ: "Dev-guide scope has changed since the plan was written. Re-run scope confirmation (Step 1.5)?" If user accepts: `python3 ${CLAUDE_PLUGIN_ROOT}/skills/run-phase/scripts/phase.py step plan --reason "scope drift — re-confirming"` and `python3 ${CLAUDE_PLUGIN_ROOT}/skills/run-phase/scripts/phase.py set plan_file=null`, then run Step 1.5. If user declines: proceed with existing plan. For steps after `plan` (verify/execute/review/fix): no check needed — the plan is the working document.
-       - Skip to the step indicated by `step`
+       - Resume at `enter_at` from `resume-point`. For `pre-execute-gate`, use the existing report to finish Step 3's decision checks without rerunning verification. Continue to Step 4 only after satisfying those checks. For `enter_at: verify` without a report, resume at Step 3.
      - If user declines: ask which Phase to start
 2. If no state file or starting fresh:
    - `python3 ${CLAUDE_PLUGIN_ROOT}/skills/run-phase/scripts/phase.py guide` — picks `docs/06-plans/*-dev-guide.md` (`current: true` in frontmatter breaks ties). `ok:false` with `candidates` → ask the user which one.
    - `python3 ${CLAUDE_PLUGIN_ROOT}/skills/run-phase/scripts/phase.py locate --dev-guide <path>` — the first Phase with `complete:false`. `all_complete:true` → all Phases are done; tell the user and stop.
    - Read the dev-guide's Goal, Scope, Architecture decisions, Acceptance criteria for that Phase (judgment: presenting this well is not `phases`' job, it only counts checkboxes).
    - Present Phase summary: Goal, Scope, Architecture decisions, Acceptance criteria
-   - Ask: "Start Phase N?"
+   - Ask "Start Phase N?" only if starting this phase is outside the existing authorization.
 3. Initialize state: `python3 ${CLAUDE_PLUGIN_ROOT}/skills/run-phase/scripts/phase.py init --phase <N> --name "<Phase name>" --dev-guide <path> --project "<from dev-guide title>"`.
 
 If the user specifies a different Phase number, use that instead.
@@ -280,7 +282,7 @@ When `auto_approve:true`, skip full agent verification. Instead:
 
 1. Update state: `python3 ${CLAUDE_PLUGIN_ROOT}/skills/run-phase/scripts/phase.py step verify`
 2. Invoke `dev-workflow:verify-plan` with the plan from Step 2 (pass `--fast` flag if set in Step 2)
-3. Update state: `python3 ${CLAUDE_PLUGIN_ROOT}/skills/run-phase/scripts/phase.py set verification_report="<summary>"`
+3. Update state: `python3 ${CLAUDE_PLUGIN_ROOT}/skills/run-phase/scripts/phase.py set verification_report="<summary> — <report path>"` when a report exists, otherwise record the summary with `phase.py set verification_report="<summary>"`
 
 **If "Must revise" and a blocking item cannot be revised in the plan** (it needs a decision or information you do not have):
 Present the remaining issues to the user:
@@ -556,7 +558,8 @@ If any of the following have issues: execution report (blocked/failed tasks), te
    **If more phases remain:**
    > Phase N complete.
    > Next: Phase N+1 — [name]: [goal].
-   > Run `/run-phase` to continue, or `/commit` to save progress first.
+
+   If the next phase is authorized and no agreed checkpoint or unresolved product decision intervenes, continue at Step 1 after item 6. Otherwise report the boundary and any required decision.
 
    **If all phases are complete:**
    > Phase N complete. All phases done.

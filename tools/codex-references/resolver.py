@@ -109,9 +109,15 @@ def signal(p, cfg, library):
             tags.add("read")
         elif not any(line in output for line in source.splitlines() if len(line) >= 64):
             return set()
+        command = (p.get("tool_input") or {}).get("command", "")
+        if re.search(r"(?:hooks\.json|/hooks/|AGENTS\.md|CLAUDE\.md|harness-and-gates\.md)\b", command):
+            tags.add("audit")
         text = ""
     elif event == "UserPromptSubmit":
         text = re.sub(r"(?s)<(pasted_content|agent-message)>.*?</\1>|\x60{3}.*?\x60{3}", "", p["prompt"]).strip()
+        # Python word boundaries treat adjacent Han and Latin letters as one word.
+        text = re.sub(r"(?<=[\u4e00-\u9fff])(?=[a-zA-Z])|(?<=[a-zA-Z])(?=[\u4e00-\u9fff])", " ", text)
+        text = re.sub(cfg["unrelated"], "", text, flags=re.I)
         if re.search(cfg["exclude"], text, re.I):
             return {"reset"}
         if re.search(cfg["review"], text, re.I):
@@ -149,6 +155,10 @@ def resolve(p, home, codex, cfg=None):
             db.execute("DELETE FROM sessions WHERE id=?", (key,))
             return ""
         state = json.loads(row[0]) if row else {"topics": [], "sent": {}}
+        if "audit" in tags:
+            if "design" not in state["topics"]:
+                return ""
+            tags.remove("audit")
         if "restore" in tags:
             if not row:
                 return ""

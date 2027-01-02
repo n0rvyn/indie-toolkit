@@ -67,6 +67,15 @@ class Pilot(unittest.TestCase):
         self.assertIn("视觉层级不只靠字号", encoded)
         self.assertNotIn(text, encoded)
 
+    def test_mixed_audit(self):
+        args = dict(event="PostToolUse", tool_name="Bash", tool_response=self.ui,
+                    tool_input={"command": "cat ~/.codex/hooks.json; tail -5 ~/.agents/references/ui.md"})
+        self.assertFalse(self.call(**args))
+        self.assertFalse(self.compact())
+        self.assertTrue(self.call("redesign the page"))
+        (self.home / "Example.xcodeproj").mkdir()
+        self.assertIn("iOS UI 规则", self.call(**args))
+
     def test_review(self):
         self.call("改版 iOS 页面")
         result = self.call("验收界面")
@@ -79,6 +88,20 @@ class Pilot(unittest.TestCase):
                      "change the database", "杀掉后台进程", "git status", "review the code"):
             self.assertFalse(self.call(text), text)
         self.assertFalse(self.compact())
+
+    def test_related_words(self):
+        for prompt in ("review the database design", "check the disk layout",
+                       "不要改按钮，只查日志", "解释日志为什么被截断", "检查目录布局"):
+            with self.subTest(prompt=prompt):
+                self.assertFalse(self.call(prompt, sid=prompt))
+        for prompt in ("review the UI design", "调整iOS按钮", "fix the login button",
+                       "请修复SwiftUI视图", "检查iOS界面"):
+            with self.subTest(prompt=prompt):
+                result = self.call(prompt, sid=prompt)
+                self.assertIn(self.ui, result)
+                if "iOS" in prompt or "SwiftUI" in prompt:
+                    self.assertIn("iOS UI 规则", result)
+                self.assertFalse(self.call(prompt, sid=prompt))
 
     def test_scope(self):
         self.assertNotIn("iOS UI 规则", self.call("redesign the web layout"))

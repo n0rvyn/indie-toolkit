@@ -1666,6 +1666,13 @@ class Item11FallbackYamlTests(_RootCase):
            "review_reports: []\nreview_findings:\n  must_fix: 2\n  nice_to_have: 1\n"
            "notes:\n  - \"first\"\ntest_report: null\ngaps_remaining: 0\n")
 
+    def test_incomplete_collections_without_pyyaml(self):
+        for value in ("[unclosed", "{missing", "[mismatch}"):
+            with self.subTest(value=value), mock.patch.dict(sys.modules, {"yaml": None}):
+                r = self.mk()
+                self.write_raw(r, "phase_step: " + value + "\n", name="dev-workflow-state.yml")
+                self.assertFalse(phase.load(r.root)["ok"])
+
     def test_nested_mapping_without_pyyaml(self):
         r = self.mk()
         self.write_raw(r, self.YML, name="dev-workflow-state.yml")

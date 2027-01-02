@@ -120,7 +120,9 @@ def _flat_yaml_value(val):
         return False
     if len(val) >= 2 and ((val.startswith('"') and val.endswith('"')) or (val.startswith("'") and val.endswith("'"))):
         return val[1:-1]
-    if (val.startswith("[") and val.endswith("]")) or (val.startswith("{") and val.endswith("}")):
+    if val.startswith(("[", "{")):
+        if not val.endswith("]" if val.startswith("[") else "}"):
+            raise ValueError("unterminated YAML flow collection")
         # Inline flow collections: `[]`, `{}`, `["a", "b"]`, `{"must_fix": 1}`.
         if val in ("[]", "{}"):
             return [] if val == "[]" else {}
